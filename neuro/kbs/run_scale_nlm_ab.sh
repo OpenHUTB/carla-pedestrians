@@ -1,9 +1,23 @@
 #!/bin/bash
 set -e
-cd ../../neuro
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Locate the MATLAB executable: $MATLAB_BIN, then PATH, then common install roots.
+find_matlab() {
+  if [ -n "${MATLAB_BIN:-}" ] && [ -x "$MATLAB_BIN" ]; then printf '%s\n' "$MATLAB_BIN"; return 0; fi
+  if command -v matlab >/dev/null 2>&1; then command -v matlab; return 0; fi
+  for c in "$HOME"/MATLAB/*/bin/matlab /usr/local/MATLAB/*/bin/matlab \
+           /opt/MATLAB/*/bin/matlab "$HOME"/MATLAB/*/matlab_*/bin/matlab \
+           "$HOME"/下载/MATLAB/*/matlab_*/bin/matlab; do
+    [ -x "$c" ] && { printf '%s\n' "$c"; return 0; }
+  done
+  return 1
+}
+M="$(find_matlab)" || { echo "matlab not found: export MATLAB_BIN=/path/to/matlab" >&2; exit 1; }
+
+cd "$HERE/../../neuro"
 DATA=data
 BK=data/_p11_backup_20261014
-M=$HOME/下载/MATLAB/matlab_2021b_linux_clean/matlab_2021b/bin/matlab
 QS=07_test/test_imu_visual_slam/quickstart
 for s in Town03 Town05 Town07 Town10HD; do
   d=${DATA}/${s}Data_IMU_Fusion
