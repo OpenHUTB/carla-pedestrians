@@ -1,8 +1,21 @@
 #!/bin/bash
-cd ../07_test/test_imu_visual_slam/quickstart
-MATLAB="$HOME/下载/MATLAB/matlab_2021b_linux_clean/matlab_2021b/bin/matlab"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+find_matlab() {
+  if [ -n "${MATLAB_BIN:-}" ] && [ -x "$MATLAB_BIN" ]; then printf '%s\n' "$MATLAB_BIN"; return 0; fi
+  if command -v matlab >/dev/null 2>&1; then command -v matlab; return 0; fi
+  for c in "$HOME"/MATLAB/*/bin/matlab /usr/local/MATLAB/*/bin/matlab \
+           /opt/MATLAB/*/bin/matlab "$HOME"/MATLAB/*/matlab_*/bin/matlab \
+           "$HOME"/下载/MATLAB/*/matlab_*/bin/matlab; do
+    [ -x "$c" ] && { printf '%s\n' "$c"; return 0; }
+  done
+  return 1
+}
+MATLAB="$(find_matlab)" || { echo "matlab not found: export MATLAB_BIN=/path/to/matlab" >&2; exit 1; }
+
 DS="$1"
-if [ -z "$DS" ]; then echo "用法: $0 <dataset>"; exit 1; fi
+if [ -z "$DS" ]; then echo "usage: $0 <dataset>"; exit 1; fi
+cd "$HERE/../07_test/test_imu_visual_slam/quickstart" || { echo "quickstart dir not found under $HERE/.." >&2; exit 1; }
 
 n=0
 for vt in 0.04 0.06 0.08 0.10 0.12; do
