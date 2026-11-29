@@ -1,7 +1,6 @@
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Locate the MATLAB executable: $MATLAB_BIN, then PATH, then common install roots.
 find_matlab() {
   if [ -n "${MATLAB_BIN:-}" ] && [ -x "$MATLAB_BIN" ]; then printf '%s\n' "$MATLAB_BIN"; return 0; fi
   if command -v matlab >/dev/null 2>&1; then command -v matlab; return 0; fi

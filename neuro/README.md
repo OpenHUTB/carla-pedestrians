@@ -79,6 +79,12 @@ addpath(genpath('.'));
 savepath;
 ```
 
+The shell scripts under `neuro/kbs` locate the interpreter via `$MATLAB_BIN`, then `matlab` on `PATH`, then `~/MATLAB`, `/usr/local/MATLAB` and `/opt/MATLAB`. If yours sits elsewhere:
+
+```bash
+export MATLAB_BIN=/usr/local/MATLAB/R2021b/bin/matlab
+```
+
 ---
 
 ## 🚀 Quick Start
