@@ -1,174 +1,33 @@
-# NeuroLocMap: Brain-Inspired 4-DoF Localization-Mapping
+# Pedestrian stereo / gyro quality-weighted rotation experiments
 
-A brain-inspired 4-DoF localization-mapping system: hippocampal-entorhinal spatial representations, dual-stream visual processing, vestibular IMU fusion on a fixed-dimension 10-state EKF core, and a learned loop-closure line.
+This portable staging bundle preserves the actual quality mechanism. B uses q_v from four temporal/PnP support measurements and q_g from blind gyro high-frequency residual quality. Target gyro weight=clip(q_g/(q_g+q_v),0.10,0.90); EMA beta=0.25. IMU roughness entry/recovery thresholds=2.5/2.0, each requiring2 completed quality windows. Rotation disagreement appears only inside SO(3) interpolation, never as the weight signal. Frozen policies and frontend parameters are in configs.
 
-## 🎯 Key Features
+本轮主要观察到旋转误差改善。三方法采用相同冻结视觉XYZ，ATE没有额外改善；SE3平移RPE变化可能来自姿态耦合。seed是同一路线噪声/RNG重复，不等同独立人体样本或独立路线。完整B相对固定权重的平均旋转RPE下降31.18%；EMA减少权重反转但未证明精度收益；当前9组门控均未激活，无法证明门控或迟滞收益。既有IMU退化负结果和快速振荡反例仍有效。本包不是完整位置VIO、人体补偿、原生NLM回环或真实IMU验证。
 
-- **IMU-Visual Fusion**: Complementary filter-based sensor fusion for robust odometry
-- **HART+Transformer**: Hierarchical Attentive Recurrent Tracking with Transformer for visual template matching
-- **3D Grid Cell Network**: Biologically-inspired spatial representation
-- **Multi-layer Experience Map**: Topological mapping with loop closure detection
-- **Multi-dataset Validation**: Tested on CARLA, KITTI, and EuRoC datasets
+## Test
 
-## 📁 Project Structure
-
-```
-neuro/
-├── 00_collect_data/          # Data collection and preprocessing
-├── 01_conjunctive_pose_cells_network/  # 3D grid cell network
-├── 02_multilayered_experience_map/     # Experience map implementation
-├── 03_visual_odometry/       # Visual odometry module
-├── 04_visual_template/       # Visual template matching (HART+Transformer)
-├── 05_tookit/                # Utility functions and tools
-├── 06_main/                  # Main SLAM system
-├── 07_test/                  # Testing and experiments
-├── 08_draw_fig_for_paper/    # Paper figure generation
-├── 09_vestibular/            # IMU processing and fusion
-└── kbs/                      # Paper source and reproduction scripts (KBS)
-```
-
-## 📊 Datasets
-
-### Public Datasets Used
-
-1. **CARLA Simulator Datasets**
-   - Town01, Town02, Town10 scenarios
-   - RGB images + IMU data + Ground truth
-   - Download: [CARLA Official Website](https://carla.org/)
-
-2. **KITTI Odometry Dataset**
-   - Sequence 07 (outdoor driving)
-   - Stereo images + IMU + GPS ground truth
-   - Download: [KITTI Vision Benchmark](http://www.cvlibs.net/datasets/kitti/eval_odometry.php)
-
-3. **EuRoC MAV Dataset**
-   - MH_01_easy, MH_03_medium (indoor MAV)
-   - Stereo images + IMU + Vicon ground truth
-   - Download: [EuRoC MAV Dataset](https://projects.asl.ethz.ch/datasets/doku.php?id=kmavvisualinertialdatasets)
-
-### Our Processed Datasets
-
-We provide pre-processed datasets with aligned IMU-visual data:
-- **Format**: MATLAB `.mat` files with synchronized timestamps
-- **Structure**: RGB images, IMU measurements, ground truth trajectories
-- **Download**: [Coming soon - will be hosted on cloud storage]
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- **Python 3.8+**
-- **CARLA Simulator 0.9.8+** (for data collection)
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/OpenHUTB/carla-pedestrians.git
-cd carla-pedestrians
-```
-
-2. Install Python dependencies:
-```bash
-pip install -r neuro/requirements.txt
-```
-
-3. Install CARLA Python API:
-```bash
-pip install <CARLA_DIR>\PythonAPI\carla\dist\carla-*.whl
-```
-
-### One-Click Run
+Python3.12，依赖版本见requirements.txt。准备和检查不安装新依赖。
 
 ```bash
-# 1. Start CARLA server (in a separate terminal)
-cd <CARLA_DIR>
-CarlaUE4.exe -RenderOffScreen -quality-level=Low
-
-# 2. Run the full pipeline
-cd carla-pedestrians
-python main.py
+python -B -m unittest discover -s tests -v
+python -B scripts/check_release.py --require-manifest
 ```
 
-This will automatically:
-- Collect 5000 frames of IMU + Visual data from CARLA Town01
-- Run ablation study (Pure IMU / Pure VO / EKF Fusion)
-- Generate comparison charts
-
-### Available Options
-
-| Command | Description |
-|---------|-------------|
-| `python main.py` | Full pipeline: collect + evaluate |
-| `python main.py --skip-collect` | Skip collection, only evaluate existing data |
-| `python main.py --collect-only` | Only collect data, skip evaluation |
-| `python main.py --keep` | Keep existing data, re-collect new data (append instead of deleting old data) |
-| `python main.py --host 192.168.1.1` | Connect to remote CARLA server |
-
-### Core Components (Python)
-
-1. **Data Collection**: `neuro/00_collect_data/IMU_Vision_Fusion_EKF.py`
-2. **One-Click Entry**: `neuro/main.py`
-3. **Ablation Study**: `neuro/07_test/run_ablation.py`
-4. **Visual Odometry**: `neuro/00_collect_data/visual_odometry_opencv.py`
-
-## 📊 Experiments
-
-### Run Ablation Study
+## Explicit offline entries
 
 ```bash
-cd carla-pedestrians
-python main.py --skip-collect    # Use existing data
+python -B scripts/run_stereo.py --help
+python -B scripts/prepare_inputs.py --help
+python -B scripts/run_vab.py --help
+python -B scripts/run_ablation.py --help
+python -B scripts/evaluate.py --help
+python -B scripts/plot_results.py --help
 ```
 
-Results are saved to `neuro/data/`:
-- `ablation_comparison.png` — comparison chart
-- `ablation_results.json` — detailed metrics
+路径均由CLI参数提供。prepare不读真值，V/A/B和实际质量消融只消费冻结数组；evaluate先核验输出manifest/时键，再读取用户提供且SHA匹配的独立真值。任何输出已存在即拒绝覆盖，纯V缺失时不以gyro冒充视觉跟踪成功。相机/body转换和gyro中点积分保留原数学定义，没有重调参数。合成测试不需要原始数据。
 
-## 📝 Paper
+原始PNG、完整IMU/真值、状态数组、完整实验结果、失败日志、历史版本均不随仓库提交。results仅含正式紧凑摘要，figures仅含论文图；结果哈希和源函数提取说明见CLEAN_RELEASE_MANIFEST.json。原始绝对路径映射留在私有发布审计目录，不包含于本提交目录。
 
-**Title**: NeuroLocMap: Brain-Inspired 4-DoF Localization-Mapping with Hippocampal--Entorhinal Spatial Representations
+## Publication status
 
-**Status**: Under review (Knowledge-Based Systems)
-
-**LaTeX Source**: `neuro/kbs/NeuroSLAM_KBS.tex`
-
-**PDF**: `neuro/kbs/NeuroSLAM_KBS.pdf`
-
-
-## 🔧 Requirements
-
-### Python
-- Python 3.8+
-- numpy >= 1.19.0
-- opencv-python >= 4.5.0
-- scipy >= 1.5.0
-- matplotlib >= 3.3.0
-- pandas >= 1.1.0
-
-### CARLA
-- CARLA Simulator 0.9.8+
-- CARLA Python API (`carla` wheel)
-
-### MATLAB (Legacy)
-- MATLAB R2020b or later
-- Computer Vision Toolbox
-- Image Processing Toolbox
-- Statistics and Machine Learning Toolbox
-
-See `neuro/requirements.txt` for complete Python dependencies.
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
+LICENSE目前仅记录授权链待核验，不是有效开源授权。目标公开仓库 https://github.com/OpenHUTB/carla-pedestrians 标注MIT，但未获得可核验的完整原许可证和本批源码归属确认。本目录技术可审查，发布仍受许可证来源核验阻塞。未提交或推送Git。
