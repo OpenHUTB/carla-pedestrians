@@ -1,0 +1,62 @@
+[
+  {
+    "sequence": "Town05Data_IMU_Fusion",
+    "duration_s": 250.0,
+    "imu_hz": 20.0,
+    "gt_frames": 5000,
+    "final_err_m": 695.5,
+    "rmse_m": 285.0,
+    "max_err_m": 695.5,
+    "route_m": 485.6,
+    "err_at_10s_m": 1.28,
+    "err_at_30s_m": 6.51,
+    "err_at_60s_m": 23.8,
+    "err_at_120s_m": 101.8,
+    "err_at_250s_m": 695.5
+  },
+  {
+    "sequence": "Town03Data_IMU_Fusion",
+    "duration_s": 250.0,
+    "imu_hz": 20.0,
+    "gt_frames": 5000,
+    "final_err_m": 1288.6,
+    "rmse_m": 481.0,
+    "max_err_m": 1288.6,
+    "route_m": 473.5,
+    "err_at_10s_m": 1.54,
+    "err_at_30s_m": 7.57,
+    "err_at_60s_m": 28.5,
+    "err_at_120s_m": 118.8,
+    "err_at_250s_m": 1288.6
+  },
+  {
+    "sequence": "Town07Data_IMU_Fusion",
+    "duration_s": 250.0,
+    "imu_hz": 20.0,
+    "gt_frames": 5000,
+    "final_err_m": 98680.6,
+    "rmse_m": 39807.0,
+    "max_err_m": 98680.6,
+    "route_m": 617.9,
+    "err_at_10s_m": 1.58,
+    "err_at_30s_m": 4.68,
+    "err_at_60s_m": 413.7,
+    "err_at_120s_m": 12818.1,
+    "err_at_250s_m": 98680.6
+  },
+  {
+    "sequence": "Town10HDData_IMU_Fusion",
+    "duration_s": 250.1,
+    "imu_hz": 20.0,
+    "gt_frames": 5000,
+    "final_err_m": 1338.3,
+    "rmse_m": 525.1,
+    "max_err_m": 1338.3,
+    "route_m": 452.3,
+    "err_at_10s_m": 1.07,
+    "err_at_30s_m": 6.09,
+    "err_at_60s_m": 26.1,
+    "err_at_120s_m": 142.5,
+    "err_at_250s_m": 1337.6
+  }
+]

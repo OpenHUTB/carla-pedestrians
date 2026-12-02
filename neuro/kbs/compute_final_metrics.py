@@ -103,7 +103,7 @@ META = {
 with open('../kbs/final_metrics.json', 'w') as f:
     json.dump({'_meta': META, **OUT}, f, indent=2, ensure_ascii=False)
 
-print('════ Table 1 (full Sim(3), Town05/03/07/10HD + KITTI07) ════')
+print('════ Table 5 (full Sim(3), Town05/03/07/10HD + KITTI07) ════')
 print(f"{'set':24s} {'NLM':>7s} {'EKF':>7s} {'VO':>7s} | {'drift NLM/EKF':>14s} | nodes/tpl/loop | GTlen")
 for d, r in t1.items():
     n = r['nlm']; e = r.get('ekf'); v = r.get('vo')

@@ -212,26 +212,29 @@
   },
   "KITTI09Data_IMU_Fusion": {
     "gt_len_m": 1705.1,
+    "note": "regenerated 2026-12-01 from the raw drive; supersedes the 2026-10 carried row",
     "VO": {
-      "se3_rmse": 211.74,
-      "se3_drift": 17.81,
-      "sim3_rmse": 206.28,
-      "sim3_drift": 20.16,
-      "sim3_fitted_scale": 2.0551
+      "se3_rmse": 212.50,
+      "se3_drift": 206.46,
+      "sim3_rmse": 207.83,
+      "sim3_drift": 232.89,
+      "sim3_fitted_scale": 1.9801
     },
     "EKF": {
-      "se3_rmse": 54.77,
-      "se3_drift": 8.28,
-      "sim3_rmse": 42.34,
-      "sim3_drift": 6.74,
-      "sim3_fitted_scale": 1.1853
+      "se3_rmse": 57.07,
+      "se3_drift": 9.55,
+      "sim3_rmse": 40.13,
+      "sim3_drift": 7.29,
+      "sim3_fitted_scale": 1.2228
     },
     "NLM-loopline": {
-      "se3_rmse": 54.63,
-      "se3_drift": 8.28,
-      "sim3_rmse": 42.37,
-      "sim3_drift": 6.75,
-      "sim3_fitted_scale": 1.1836
+      "se3_rmse": 57.42,
+      "se3_drift": 9.98,
+      "sim3_rmse": 37.40,
+      "sim3_drift": 7.81,
+      "sim3_fitted_scale": 1.2425,
+      "embedding": "untuned 384-d DINOv2-S",
+      "accepted_loops": 1
     }
   },
   "_meta": {
@@ -242,7 +245,7 @@
     },
     "data_root": "$NLM_DATA_ROOT/",
     "data_root_note": "token for the directory that was evaluated: the released bundle dataset root (NLM_Repro_Assets_*/datasets/) in place of $NLM_DATA_ROOT, or the repo default ../data/01_NeuroSLAM_Datasets/",
-    "note": "Keys computed from the data root are plain. Keys with \"carried\": true were computed in an earlier batch and their artifact is NOT under the data root (EKF+scale needs _p11_backup_20261014/<seq>/fp_head030.txt, NLM-fullsystem needs slam_results_scale_nlm/, ORB-only needs slam_results_orbonly/); they are carried over from the previous JSON so that Table 4 stays complete, and are replaced the moment the artifact is present.",
+    "note": "Keys computed from the data root are plain. Keys with \"carried\": true were computed in an earlier batch and their artifact is NOT under the data root (EKF+scale needs _p11_backup_20261014/<seq>/fp_head030.txt, NLM-fullsystem needs slam_results_scale_nlm/, ORB-only needs slam_results_orbonly/); they are carried over from the previous JSON so that Table 6 stays complete, and are replaced the moment the artifact is present.",
     "configs_computed": [
       "KITTI07Data_IMU_Fusion/EKF",
       "KITTI07Data_IMU_Fusion/NLM-loopline",
@@ -280,7 +283,7 @@
     "table3_notes": [
       "KITTI07 Ours cell (18.45 / 29.99) equals NLM-loopline: the scale branch is inactive zero-shot on real imagery (Supplementary S.1), so the full system there IS the loop line.",
       "Town10HD Ours == EKF+scale (14.44): the single accepted loop link is inert on the open layout.",
-      "Table 4 EKF+scale and ORB-only cells come from artifacts outside the released asset bundle unless export_repro_bundle.py has been run over the original run tree."
+      "Table 6 EKF+scale and ORB-only cells come from artifacts outside the released asset bundle unless export_repro_bundle.py has been run over the original run tree."
     ]
   }
 }

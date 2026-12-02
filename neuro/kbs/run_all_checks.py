@@ -194,27 +194,27 @@ def main():
             for k in ('nodes', 'templates', 'loop edges'):
                 mark('file', None, f'{sd} {k}')
 
-    # ── B Table 3 ──
-    print('\n── B Table 3 (Sim(3) RMSE / drift) ' + '─' * 40)
+    # ── B Table 5 ──
+    print('\n── B Table 5 (Sim(3) RMSE / drift) ' + '─' * 40)
     for sd in SETS:
         s = per_set[sd]; e = exp['table1'][sd]
         if s['gt'] is None:
-            mark('Table 3', None, sd); continue
+            mark('Table 5', None, sd); continue
         for nm, arr, kr, kd in [('NLM', s['lo'], 'nlm_rmse', 'nlm_drift'),
                                 ('EKF', s['ek'], 'ekf_rmse', 'ekf_drift'),
                                 ('VO', s['vo'], 'vo_rmse', 'vo_drift')]:
             if arr is None:
-                mark('Table 3', None, f'{sd} {nm}'); continue
+                mark('Table 5', None, f'{sd} {nm}'); continue
             r, dr = sim3(arr, s['gt'])
             cmp(f'{sd} {nm} sim3 RMSE', round(r, 2), e[kr])
             cmp(f'{sd} {nm} sim3 drift', round(dr, 2), e[kd])
 
-    # ── C Table 4 ──
-    print('\n── C Table 4 (Sim(3) upper bound | SE(3) rigid) ' + '─' * 28)
+    # ── C Table 6 ──
+    print('\n── C Table 6 (Sim(3) upper bound | SE(3) rigid) ' + '─' * 28)
     for sd in SETS:
         s = per_set[sd]; e = exp['table3'][sd]
         if s['gt'] is None:
-            mark('Table 4', None, sd); continue
+            mark('Table 6', None, sd); continue
         cfg = [('Ours', s['full'] if (s['full'] is not None or sd.startswith('KITTI'))
                 else None, 'ours_sim3', 'ours_se3', s['full'] is not None),
                ('EKF+scale', s['fph'], 'ekfs_sim3', 'ekfs_se3', s['fph'] is not None),
@@ -224,16 +224,16 @@ def main():
             cfg[0] = ('Ours (=loop line)', s['lo'], 'ours_sim3', 'ours_se3', True)
         for nm, arr, ks, kse, present in cfg:
             if e[ks] is None and e[kse] is None:
-                mark('Table 4', None, f'{sd} {nm} (paper n/a)'); continue
+                mark('Table 6', None, f'{sd} {nm} (paper n/a)'); continue
             if arr is None:
-                mark('Table 4', None, f'{sd} {nm} (artifact missing)'); continue
+                mark('Table 6', None, f'{sd} {nm} (artifact missing)'); continue
             r, _ = sim3(arr, s['gt'])
             rr, _ = se3(arr, s['gt'])
             cmp(f'{sd} {nm} Sim(3)', round(r, 2), e[ks])
             cmp(f'{sd} {nm} SE(3)', round(rr, 2), e[kse])
         if e.get('orb_sim3') is not None:
             if s['orb'] is None:
-                mark('Table 4', None, f'{sd} ORB-only Sim(3) (slam_results_orbonly missing)')
+                mark('Table 6', None, f'{sd} ORB-only Sim(3) (slam_results_orbonly missing)')
             else:
                 r, _ = sim3(s['orb'], s['gt'])
                 cmp(f'{sd} ORB-only Sim(3)', round(r, 2), e['orb_sim3'])
@@ -287,15 +287,15 @@ def main():
         cmp('worst event frame', worst['frame'], 9970, 'count')
         cmp('worst event delta (m)', worst['delta_m'], 349.41)
 
-    # ── F Table 6 (external comparison, our rows) ──
-    print('\n── F Table 6 (external comparison, our rows) ' + '─' * 24)
+    # ── F Table 10 (external comparison, our rows) ──
+    print('\n── F Table 10 (external comparison, our rows) ' + '─' * 24)
     t6 = exp.get('table6')
     kit = os.path.join(root, 'KITTI07Data_IMU_Fusion')
     labels = ('EKF RTE raw', 'EKF RTE aligned', 'EKF ATE', 'EKF RTE excl. top-50',
               'NLM RTE raw', 'NLM RTE aligned', 'NLM ATE', 'NLM RTE excl. top-50')
     if t6 is None or not os.path.exists(os.path.join(kit, 'ground_truth.txt')):
         for k in labels:
-            mark('Table 6', None, k)
+            mark('Table 10', None, k)
     else:
         import importlib.util
         here = os.path.dirname(os.path.abspath(__file__))
@@ -317,7 +317,7 @@ def main():
         for nm, got, e in res['fails']:
             print(f'  ! {nm}: got {got}, expected {e}')
     if res['skips']:
-        print('\n因缺产物跳过 (不含 Table 3 的 Ours/EKF+scale/ORB-only):')
+        print('\n因缺产物跳过 (不含 Table 6 的 Ours/EKF+scale/ORB-only):')
         for nm in res['skips']:
             print(f'  - {nm}')
 

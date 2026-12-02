@@ -4,8 +4,8 @@
     "batch": "2026-10-14 main sequences; Town01 closed-loop re-collected 2026-11",
     "tolerance": 0.011,
     "table_map": {
-      "table1": "Table 3 in the compiled manuscript (dataset characteristics)",
-      "table3": "Table 4 in the compiled manuscript (main results)",
+      "table1": "Table 5 in the compiled manuscript (dataset characteristics)",
+      "table3": "Table 6 in the compiled manuscript (main results)",
       "closed_loop": "§4.5 closed-loop benchmark (no numbered table)"
     }
   },
@@ -147,7 +147,7 @@
     "ratio": 15.07
   },
   "table6": {
-    "_note": "Table 6: our rows only; published rows are literature values and are not recomputable",
+    "_note": "Table 10: our rows only; published rows are literature values and are not recomputable",
     "gt_len_m": 692.1,
     "ekf": {
       "rte_raw": 94.72,
