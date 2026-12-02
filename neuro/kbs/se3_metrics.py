@@ -120,7 +120,7 @@ OUT['_meta'] = {
             'computed in an earlier batch and their artifact is NOT under the data root '
             '(EKF+scale needs _p11_backup_20261014/<seq>/fp_head030.txt, NLM-fullsystem needs '
             'slam_results_scale_nlm/, ORB-only needs slam_results_orbonly/); they are '
-            'carried over from the previous JSON so that Table 4 stays complete, and are '
+            'carried over from the previous JSON so that Table 6 stays complete, and are '
             'replaced the moment the artifact is present.',
 }
 present, carried = set(), set()
@@ -137,7 +137,7 @@ OUT['_meta']['table3_notes'] = [
     'KITTI07 Ours cell (18.45 / 29.99) equals NLM-loopline: the scale branch is inactive '
     'zero-shot on real imagery (Supplementary S.1), so the full system there IS the loop line.',
     'Town10HD Ours == EKF+scale (14.44): the single accepted loop link is inert on the open layout.',
-    'Table 4 EKF+scale and ORB-only cells come from artifacts outside the released asset bundle '
+    'Table 6 EKF+scale and ORB-only cells come from artifacts outside the released asset bundle '
     'unless export_repro_bundle.py has been run over the original run tree.',
 ]
 

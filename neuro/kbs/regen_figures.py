@@ -71,7 +71,7 @@ def _pick(sub, ds, name):
             if i > 0 and ds not in _FALLBACK_WARNED:
                 _FALLBACK_WARNED.add(ds)
                 print(f'[WARN] {ds}: {dirs[0]}/ 缺失，改用 {d}/ —— 该图中的 NLM 为闭环线口径，'
-                      f'与正文 Table 3 的 Ours 列不是同一条轨迹', file=sys.stderr)
+                      f'与正文 Table 6 的 Ours 列不是同一条轨迹', file=sys.stderr)
             return p
     return None
 
