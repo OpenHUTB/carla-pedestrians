@@ -50,13 +50,15 @@ Table~\ref{tab:comparison_bioslam} compares representative bio-inspired framewor
                      RatSLAM~\cite{milford2008mapping} & 2D & PC+HDC & Vis. & Scanline & Exp. & - \\
                      BatSLAM~\cite{steckel2013batslam} & 2D & PC+HDC & Sonar & Echo & Exp. & - \\
                      NeuroSLAM~\cite{Yu2019} & 3D & 3D-GC & Vis. & CNN & Exp. & LSTM \\
+                     ORB-NeuromSLAM & 6D & 3D-GC+M-HDC & Vis. & ORB & Exp. & - \\
+                     Hybrid-NeuroSLAM & 6D & GC+HDC & Vis.+IMU & VIO & - & - \\
                      \midrule
-                     \textbf{NeuroLocMap (Ours)} & \textbf{4D} & \textbf{3D-GC+M-HDC} & \textbf{Comp.} & \textbf{Dual+HART} & \textbf{Exp.} & \textbf{Trans.} \\
+                     \textbf{NeuroLocMap} & \textbf{4D} & \textbf{3D-GC+M-HDC} & \textbf{Comp.} & \textbf{Dual+HART} & \textbf{Exp.} & \textbf{Trans.} \\
                      \bottomrule
               \end{tabular}
               \begin{tablenotes}
                      \scriptsize
-                     \item \textbf{Abbreviations}: PC: Place Cells; HDC: Head Direction Cells; GC: Grid Cells; M-HDC: Multilayered HDC; Exp.: Experience map; Comp.: Complementary filtering; Trans.: Transformer-inspired temporal modelling, meaning a gated recurrence whose gates are held constant together with a global-statistics attention term, so the label names the architecture family rather than a trained Transformer; Vis.: Visual only; Dual+HART: Dual-stream (ventral/dorsal) visual processing with HART-inspired spatial attention.
+                     \item \textbf{Abbreviations}: PC: Place Cells; HDC: Head Direction Cells; GC: Grid Cells; M-HDC: Multilayered HDC; Exp.: Experience map; Comp.: Complementary filtering; Trans.: Transformer-inspired temporal modelling, meaning a gated recurrence whose gates are held constant together with a global-statistics attention term, so the label names the architecture family rather than a trained Transformer; Vis.: Visual only; VIO: Visual-inertial odometry; Dual+HART: Dual-stream (ventral/dorsal) visual processing with HART-inspired spatial attention. A dash marks a quantity the source does not report, not a quantity the system lacks. The two rows added after NeuroSLAM follow the published descriptions of ORB-NeuromSLAM~\cite{shen2024orbneuro} and Hybrid-NeuroSLAM~\cite{lu2025hybridneuro}.
                      \item \textbf{Note}: Our feature enhancement uses global statistical modulation ($\mathcal{O}(N)$ complexity) to approximate self-attention effects, rather than full Query-Key-Value operations ($\mathcal{O}(N^2)$), enabling real-time performance without training.
               \end{tablenotes}
        \end{threeparttable}
