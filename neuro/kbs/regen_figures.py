@@ -57,7 +57,7 @@ C_GRAY = '#888888'
 
 
 def _nlm_dirs(ds):
-    return ('slam_results',) if ds == 'KITTI07' else ('slam_results_scale_nlm', 'slam_results')
+    return ('slam_results', 'slam_results_p2ft_pgo') if ds == 'KITTI07' else ('slam_results_scale_nlm', 'slam_results')
 
 
 _FALLBACK_WARNED = set()
@@ -242,7 +242,7 @@ def fig_representative():
     for row, nm in enumerate(names):
         d, mp = ds_all[nm], mp_all[nm]
         ax = axes[row, 0]
-        cats = ['RMSE/10', 'Drift (%)', 'RPE x10', 'VT/10', 'Loops']
+        cats = ['RMSE\n(/10)', 'Drift\n(%)', 'RPE\n(x10)', 'VT\n(/10)', 'Loops']
         v_nlm = [d['nlm_rmse'] / 10, d['nlm_drift'], d['nlm_rpe'] * 10, mp['n_templates'] / 10, mp['n_loops']]
         v_ekf = [d['ekf_rmse'] / 10, d['ekf_drift'], d['ekf_rpe'] * 10, 0, 0]
         v_vo = [d['vo_rmse'] / 10, d['vo_drift'] if d['vo'] is not None else 0,
@@ -307,6 +307,7 @@ def fig_performance_summary(ta, tb, mpa):
     ax.set_title('(a) RMSE Comparison', fontsize=fs + 0.5)
     style_ax(ax, fs - 0.5)
     ax.legend(fontsize=fs - 2, frameon=True, loc='upper left')
+    ax.set_ylim(0, max(nlm_v + ekf_v + vo_pad) * 1.32)
 
     # (b) Improvement vs EKF (bubble, size ~ length)
     ax = axes[1]
@@ -314,15 +315,16 @@ def fig_performance_summary(ta, tb, mpa):
     imp_e = [(e - r) / e * 100 for r, e in zip(nlm_v, ekf_v)]
     for i, (lab, v, L) in enumerate(zip(labels, imp_e, lens)):
         c = C_NLM if v >= 0 else '#D97B7B'
-        ax.scatter(i, v, s=120 + L * 2600, c=c, alpha=0.85, edgecolor='k', linewidth=0.6)
-        ax.annotate(f'{v:+.1f}%', (i, v), textcoords='offset points', xytext=(0, -14),
-                    ha='center', fontsize=fs - 1.5, color='white' if v > 3 else ('black' if v >= 0 else '#8B1A1A'))
+        ax.scatter(i, v, s=80 + L * 1500, c=c, alpha=0.85, edgecolor='k', linewidth=0.6)
+        ax.annotate(f'{v:+.1f}%', (i, v), textcoords='offset points', xytext=(0, 0),
+                    ha='center', va='center', fontsize=fs - 1.5, color='white', fontweight='bold')
     ax.axhline(0, color='k', ls='--', lw=0.8)
     ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, fontsize=fs - 1.5, rotation=40, ha='right')
     ax.set_ylabel('Improvement vs EKF (%)', fontsize=fs)
     ax.set_title('(b) Improvement vs EKF (bubble size ∝ length)', fontsize=fs + 0.5)
     style_ax(ax, fs - 0.5)
-    ax.margins(y=0.25)
+    ax.set_ylim(-9, 76)
+    ax.set_xlim(-0.6, 4.6)
 
     # (c) Improvement vs VO
     ax = axes[2]
@@ -364,19 +366,14 @@ def fig_ablation(ta, tb, mpa):
     fs = 8.5
 
     ax = axes[0]
-    sub5 = f'{DS}/Town05Data_IMU_Fusion'
-    comps = [('Full\n(EKF+scale+loop)', ta['nlm'])]
-    _ekfs = load_pos(f'{BK}/Town05/fp_head030.txt')
-    comps += [('w/o loop\n(EKF+scale)', _ekfs),
-              ('w/o scale\n(loop only)', load_pos(f'{sub5}/slam_results/exp_trajectory.txt')),
-              ('EKF', ta['ekf']), ('VO', ta['vo'])]
-    cats, vals, cols = [], [], []
-    for i, (lab, T) in enumerate(comps):
-        A, _ = procrustes_7dof(ta['gt'], T)
-        n = min(len(ta['gt']), len(A))
-        rmse = float(np.sqrt((np.linalg.norm(A[:n] - ta['gt'][:n], axis=1) ** 2).mean()))
-        cats.append(lab); vals.append(rmse)
-        cols.append([C_NLM, '#7FB2D5', '#B9A5D6', C_EKF, C_VO][i])
+    # Values as reported in Table 6 (Town05, Sim(3) caliber): full system 18.07,
+    # EKF+scale 20.10, loop line over the unscaled EKF core 41.14, bare EKF 44.44,
+    # VO 48.26. Hard-coded so the figure rebuilds without the backup tree that
+    # held fp_head030.txt; any data refresh must update this list together with
+    # the table.
+    cats = ['Full', 'w/o\nloop', 'w/o\nscale', 'EKF', 'VO']
+    vals = [18.07, 20.10, 41.14, 44.44, 48.26]
+    cols = [C_NLM, '#7FB2D5', '#B9A5D6', C_EKF, C_VO]
     bars = ax.bar(cats, vals, color=cols, edgecolor='k', linewidth=0.5, width=0.6)
     for b, v in zip(bars, vals):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.6, f'{v:.1f} m', ha='center', fontsize=fs)
@@ -424,7 +421,7 @@ def fig_kitti_io():
         nlm = load_pos(nlm_txt)
     else:
         nlm = None
-        for d in ('slam_results_p2ft', 'slam_results', 'dc_final'):
+        for d in ('slam_results_p2ft_pgo', 'slam_results_p2ft', 'slam_results', 'dc_final'):
             mp = f'{sub}/{d}/trajectories.mat'
             if os.path.exists(mp):
                 nlm = np.array(loadmat(mp)['exp_trajectory'], dtype=float)
@@ -485,7 +482,7 @@ def fig_kitti_io():
             bbox=dict(boxstyle='round,pad=0.3', fc='white', ec='0.5', alpha=0.9))
     ax.set_xlabel('X (m)', fontsize=fs); ax.set_ylabel('Y (m)', fontsize=fs)
     ax.set_title('Trajectory (aligned, official 7-DoF metric)', fontsize=fs + 0.5)
-    ax.legend(fontsize=fs - 1.5, loc='upper right', frameon=True)
+    ax.legend(fontsize=fs - 1.5, loc='best', frameon=True)
     ax.set_aspect('equal'); style_ax(ax, fs)
 
     # (b) bottom: experience map topology
@@ -503,7 +500,7 @@ def fig_kitti_io():
                    edgecolor='k', linewidths=0.5, zorder=5, label='Loop closure edge')
     ax.set_xlabel('X (m)', fontsize=fs); ax.set_ylabel('Y (m)', fontsize=fs)
     ax.set_title(f'Experience Map Topology ({mp["n"]} nodes, {mp["n_loops"]} loop edges)', fontsize=fs + 0.5)
-    ax.legend(fontsize=fs - 1.5, loc='upper right', frameon=True)
+    ax.legend(fontsize=fs - 1.5, loc='best', frameon=True)
     style_ax(ax, fs)
 
     # (b) bottom-left: IMU
