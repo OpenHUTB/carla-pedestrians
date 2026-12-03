@@ -1,0 +1,22 @@
+{
+  "status": "ACTUAL_QUALITY_ABLATION_SYNTHETIC_PASS",
+  "tests": {
+    "logging_preserves_exact_rotations": true,
+    "logging_preserves_legacy_fields": true,
+    "original_gate_requires_two_entry_windows": true,
+    "single_threshold_uses_existing_entry_value": true,
+    "no_gate_preserves_clear_quality": true,
+    "no_ema_exact_target": true,
+    "original_ema_exact_formula": true,
+    "no_quality_matches_fixed_A": true,
+    "B_full_xyz_and_finite": true,
+    "B_no_ema_xyz_and_finite": true,
+    "B_no_gate_xyz_and_finite": true,
+    "B_no_hysteresis_xyz_and_finite": true,
+    "sensor_fallback_preserved": true,
+    "no_gate_missing_quality_not_fabricated": true,
+    "deterministic": true
+  },
+  "real_images_or_PnP_used": false,
+  "truth_read": false
+}
