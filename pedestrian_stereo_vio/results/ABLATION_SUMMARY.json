@@ -1,0 +1,67 @@
+{
+  "status": "ACTUAL_QUALITY_ABLATION_COMPLETE",
+  "algorithms_frozen_before_truth": true,
+  "original_files_modified": false,
+  "blocked_methods": [],
+  "methods": [
+    "B_full",
+    "B_no_quality",
+    "B_no_ema",
+    "B_no_gate",
+    "B_no_hysteresis",
+    "A_fixed"
+  ],
+  "groups": 9,
+  "trajectories": 54,
+  "metrics_rows": 54,
+  "XYZ_equal_all_methods": true,
+  "baseline_reproduction_pass": true,
+  "all_input_output_hashes_verified": true,
+  "gate_active_steps_by_method": {
+    "B_full": 0,
+    "B_no_quality": 0,
+    "B_no_ema": 0,
+    "B_no_gate": 0,
+    "B_no_hysteresis": 0,
+    "A_fixed": 0
+  },
+  "overall": [
+    {
+      "scope": "overall_scene_means",
+      "reference_method": "B_no_quality",
+      "B_full_mean": 0.31391059155735285,
+      "reference_mean": 0.4561613810640522,
+      "improvement_percent": 31.18431226573411
+    },
+    {
+      "scope": "overall_scene_means",
+      "reference_method": "B_no_ema",
+      "B_full_mean": 0.31391059155735285,
+      "reference_mean": 0.31295328529646177,
+      "improvement_percent": -0.3058942998422969
+    },
+    {
+      "scope": "overall_scene_means",
+      "reference_method": "B_no_gate",
+      "B_full_mean": 0.31391059155735285,
+      "reference_mean": 0.31391059155735285,
+      "improvement_percent": 0.0
+    },
+    {
+      "scope": "overall_scene_means",
+      "reference_method": "B_no_hysteresis",
+      "B_full_mean": 0.31391059155735285,
+      "reference_mean": 0.31391059155735285,
+      "improvement_percent": 0.0
+    },
+    {
+      "scope": "overall_scene_means",
+      "reference_method": "A_fixed",
+      "B_full_mean": 0.31391059155735285,
+      "reference_mean": 0.4561613810640522,
+      "improvement_percent": 31.18431226573411
+    }
+  ],
+  "causal_conclusion": "quality feedback and EMA evaluated descriptively; gate/hysteresis not identifiable because inactive; no statistical significance claim",
+  "original_results_unchanged": true
+}
