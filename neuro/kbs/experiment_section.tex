@@ -295,7 +295,7 @@ Figure~\ref{fig:kitti_input_output} shows what the loop line does on the KITTI~0
     \centering
     \setlength{\tabcolsep}{4pt}
     \footnotesize
-    \caption{Loop-gate sweep on KITTI~07. The similarity threshold is the only varied parameter; every other setting is the value fixed by the five-sequence A/B of Table~\ref{tab:results}. Candidates are frames proposed after the arc and gap rules, accepted are those that reached the experience graph, and true revisits are the accepted ones that land within 0.1~m of the historical pose.}
+    \caption{Loop-gate sweep on KITTI~07. The similarity threshold is the only varied parameter; every other setting is the value fixed by the five-sequence A/B of Table~\ref{tab:results}. Candidates are the distinct candidate events that assemble the persistence streak after the arc and gap rules, accepted are those among them that also clear the orientation gate, the 300-frame separation and the budget and so reach the experience graph, and true revisits are the accepted ones that land within 0.1~m of the historical pose.}
     \label{tab:gate_sweep}
     \begin{tabular}{@{}ccccc c@{}}
         \toprule
