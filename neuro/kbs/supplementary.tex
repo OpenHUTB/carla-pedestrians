@@ -41,10 +41,10 @@ The comparison is instructive in both directions. Under the shape-only Sim(3) ca
 
 \subsection*{S.3 KITTI~09: Zero-Shot Transfer on a Second Real Sequence}
 
-KITTI~09 (1591 frames, 1705.1~m of ground-truth path, a large urban loop driven in the same city as 07) is the one sequence in this paper that nothing was tuned on. Its raw drive was assembled with the released tools (\texttt{kitti09\_assemble\_raw.py}, \texttt{kitti\_prepare\_fusion.py}) and evaluated with the identical filter, gates and correction budget of the main runs, the embedding left untuned and $\tau=0.94$ carried over unchanged. The gate fires once, at frame 1582 against frame~9, on an embedding similarity of 0.982 and a residual of 68.4~m against the drifted track; seventy-six other frames clear the similarity threshold and none of them is admitted, seventy-three never forming the 15-frame persistence streak and three forming it but sitting closer than the 300-frame minimum separation to the matched frame, so on this sequence the temporal gates, not the embedding test, are what separate the one true revisit from the rest.
+KITTI~09 (1591 frames, 1705.1~m of ground-truth path, a large urban loop driven in the same city as 07) is the one sequence in this paper that nothing was tuned on. Its raw drive was assembled with the released tools (\texttt{kitti09\_assemble\_raw.py}, \texttt{kitti\_prepare\_fusion.py}) and evaluated with the identical filter, gates and correction budget of the main runs, the embedding left untuned and $\tau=0.94$ carried over unchanged. The gate fires once, at frame 1582 against frame~9, on an embedding similarity of 0.982 and a closure offset of 68.4~m against the drifted track; seventy-six other frames clear the similarity threshold and none of them is admitted, seventy-three never forming the 15-frame persistence streak and three forming it but sitting closer than the 300-frame minimum separation to the matched frame, so on this sequence the temporal gates, not the embedding test, are what separate the one true revisit from the rest.
 
 \begin{center}
-\footnotesize
+\small
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}l c c c c c c c@{}}
 \toprule
@@ -70,7 +70,7 @@ The same zero-shot configuration run on KITTI~07 instead of 09 reaches 17.20~m a
 The working point is a plateau on this sequence rather than the cliff it is on 07. Sweeping $\tau$ across 0.92--0.96 releases the same single event every time, the trigger sliding from frame 1578 at 0.92 through 1582 at 0.94 to 1585 at 0.96, and the shape-only error moving only between 37.22 and 37.53~m, all three well separated from the 40.13~m of the run whose constraint is switched off. No spurious candidate clears the gate at any of the three settings, which is why the sweep costs nothing here, whereas on 07 the same 0.02 step admitted two matches that closed 74 and 117~m away. The rigid caliber behaves the same way, staying within 0.5~m of its baseline across the interval (57.28 to 57.62 against 57.07), so the sign of that caliber does not depend on where the threshold sits either. What this sweep adds that the 07 sweep cannot is a separation of two things the earlier reading conflated: the narrowness measured on 07 belongs to that sequence's candidate distribution, where a false match scores within 0.04 of the true one, and not to the gate chain, which on a sequence with a cleaner revisit holds a 0.04-wide interval without moving. The robustness it demonstrates is over the threshold, not over the event, since all three settings release the same revisit; a second event of the same kind would be needed before anything could be said about whether the gate admits the right closures or merely the one that exists here.
 
 \begin{center}
-\footnotesize
+\small
 \begin{tabular}{@{}l c c c c@{}}
 \toprule
 $\tau$ & fired at & similarity & residual (m) & Sim(3) / SE(3) \\
@@ -192,22 +192,26 @@ Both terms live in the same $(x,y,z,\psi)$ parameterisation, so the subtraction 
 \end{equation}
 where $\mathbf{1}$ is the all-ones vector: every increment loses the same share of the residual and the sum reproduces $\mathbf{T}_{loop}$ in one application, leaving nothing for a second pass. Read as geometry, this is the orthogonal projection of $\boldsymbol{\delta}$ onto the set of increment sequences that close the loop, so the even split is the minimum-norm correction, the only one that moves the increments as little as consistency allows and therefore preserves the shape of the path apart from the drift it must shed. Node positions follow from the prefix sum, $\mathbf{X}_{k} = \mathbf{X}_{j} + \sum_{i<k}\boldsymbol{\delta}_{i}$. Yaw enters additively, so the correction is first order in $\psi$; a closure needing more than that is handled by the Sim(3) operator of the main text rather than by relaxing the linearisation. The spatial layers are re-anchored by writing the corrected pose back as a bump, $A^{\mathrm{g}}\leftarrow\mathcal{I}(\hat{\mathbf{p}}_{\mathrm{corr}})$, so path integration restarts from the corrected reference instead of carrying the error forward.
 
-\subsection*{S.7 ORB-SLAM3 External Baseline}
+\subsection*{S.7 External SLAM Baselines}
 
-\textbf{Setup.} We ran the public ORB-SLAM3 implementation (master branch, C++17, Pangolin 0.8, OpenCV 4.6) on the Town03 sequences of the main experiments. The 5{,}000 frames were converted to the EuRoC monocular layout, each image renamed to its nanosecond timestamp because the \texttt{mono\_euroc} loader builds file names from the times file, and the camera was configured as a pinhole with $f_x=f_y=80$, $c_x=80$, $c_y=60$, zero distortion, $160\times120$ at 20~Hz, 1{,}000 features and eight pyramid levels. The monocular-inertial run used the same camera plus the collected 20~Hz IMU, with the camera-to-IMU transform taken from the collector (camera at $x=0.2$~m, $z=4.2$~m, pitch $-20^\circ$, IMU at the vehicle origin) and noise terms of $0.001$~rad\,s$^{-1}$ and $0.01$~m\,s$^{-2}$.
+\textbf{Setup.} We ran the public ORB-SLAM3 implementation (master branch, C++17, Pangolin 0.8, OpenCV 4.6) on the archived Town03 sequences. The 5{,}000 frames were converted to the EuRoC monocular layout ($160\times120$, 20~Hz, 1{,}000 features, eight pyramid levels; pinhole $f_x=f_y=80$, $c_x=80$, $c_y=60$, zero distortion). The monocular-inertial run used the same camera and the collected 20~Hz IMU; both sensors were spawned at the same vehicle location ($x=0.2$~m, $z=4.2$~m), the IMU had zero rotation, and the camera was pitched $-20^\circ$, so the camera-to-IMU transform is a pure rotation (noise $0.001$~rad\,s$^{-1}$ and $0.01$~m\,s$^{-2}$). The stereo run required a second view absent from the original acquisition, so we re-rendered a synchronised pair at $640\times480$ and downsampled it to $160\times120$ (0.6~m baseline, same mount, $90^\circ$ field of view); it contains no background traffic and idealised motion, and is reported as such.
 
-The stereo run required a second view that the original acquisition does not contain, so we re-rendered a synchronised pair in the same simulator (CARLA 0.9.16, Town03\_Opt, quality level Low) by replaying the recorded ground-truth poses frame by frame and attaching two RGB cameras to the vehicle at $y=\pm0.3$~m (0.6~m baseline), keeping the original mount ($x=0.2$~m, $z=4.2$~m, pitch $-20^\circ$) and a $90^\circ$ field of view. Frames were rendered at $640\times480$ and downsampled to $160\times120$ with the same interpolation as the original capture, so the stereo input matches the resolution of the monocular sequences; the pair was rendered without background traffic and with idealised motion, so the stereo run is cleaner than the recorded sequences and is reported as such. The EuRoC stereo layout and the settings file (\texttt{carla\_t03\_stereo160.yaml}, $f_x=f_y=80$, $c_x=80$, $c_y=60$, \texttt{Stereo.T\_c1\_c2} translation $[0.6,0,0]$) accompany the assets.
+\textbf{Results.} Table~\ref{tab:orb3} reports the outcome. The monocular run initialises after 388 frames and tracks 2{,}496 of the 5{,}000 frames, but accumulates only 0.06 map units over 224~m of ground-truth travel (Sim(3) scale $6{,}336$; aligned ATE 39.69~m, drift 28.84\%); it is a shape-only reference. The stereo configuration is the only ORB run that completes a route with metric scale: on the archived 473~m route it tracks all 5{,}000 frames (547 keyframes, no relocalisation) with 19.33~m ATE and 7.78\% drift under SE(3), in the same error range as 17.31~m for NeuroLocMap and 17.47~m for EKF+scale; on the second repeat it returns 20.32~m with 7.60\% drift. Because the stereo run uses two rendered views and no IMU, while NeuroLocMap uses one view and the IMU, these rows are compared in magnitude, not ranked, and this does not show that NeuroLocMap outperforms ORB-SLAM3. The monocular-inertial run produced no complete trajectory and is excluded from the quantitative comparison.
 
-\textbf{Results.} Table~\ref{tab:orb3} reports the outcome. The monocular run initialises after 388 frames and then tracks 2{,}496 of the 5{,}000 frames, but the estimate accumulates only 0.06 map units over 224~m of ground-truth travel, so the Sim(3) scale factor needed to align it is $6{,}336$ and the aligned error on the covered window is 39.69~m with 28.84\% drift. On the same window the EKF core reads 27.00~m and monocular VO 23.06~m; the EKF also consumes the IMU that the monocular run does not, so these rows are not ranked either. Tracking is lost permanently at 275.2~s and never recovers.
+\textbf{ORB-SLAM3 controls and exclusion.} At $640\times480$ and 10~Hz the pure-monocular mode tracks the 145--205~s window with 587 poses and 0.26~m Sim(3) ATE (136.4~m path against 132.0~m of ground truth), and the same binary initialises on EuRoC MH\_01 after header-stamp repair of its record times (227 poses, 2.15~m SE(3) ATE). The monocular-inertial configuration used here reset the map before a metric seed survived; we therefore exclude the row from Table~\ref{tab:orb3} rather than score zero. The exclusion is confined to the monocular-inertial initialisation as configured here; it is not evidence that ORB-SLAM3 fails as an implementation, nor that the sequence is geometrically unobservable. The stereo run removes the scale ambiguity with a fixed 0.6~m baseline, which is why it is the only ORB configuration that completes the route with a metric scale.
 
-The stereo configuration is the only one that completes a sequence. On the archived 473~m route used in the main table it tracks all 5{,}000 frames with 547 keyframes and no relocalisation, reaching 19.33~m ATE and 7.78\% drift under the rigid SE(3) caliber, against 17.31~m for NeuroLocMap and 17.47~m for EKF+scale on the same route and ground truth. On the second repeat, where the filter core itself diverges (EKF+scale 35.49~m), the same stereo configuration tracks 4{,}999 frames with 571 keyframes and returns 20.32~m with 7.60\% drift, so the stereo run is stable across both routes and its error is ordinary drift rather than a scale collapse. These rows are not ranked against NeuroLocMap: the stereo run uses two views and no IMU, NeuroLocMap one view and the IMU, and the same-input monocular-inertial run above yields no trajectory; the stereo number is an order-of-magnitude reference.
+\textbf{Configuration search.} On the 145--205~s window we varied the IMU time offset ($\pm60$~ms), the camera-to-IMU lever arm, the initialization thresholds (50/15, 30/15 and 30/5), the feature budget (1{,}000 and 2{,}000), the camera resolution ($160\times120$ and $640\times480$) and the frame rate (10 and 20~Hz). A $+60$~ms offset improved the first-initialization match count, but the map still reset near 165~s; the lever-arm variant was worse, and the remaining variants also ended in repeated resets without a complete trajectory. We do not claim a root cause; this is a bounded negative result for the configuration used here.
 
-\begin{table}[!htbp]
+\textbf{Additional mono-inertial controls.} Table~\ref{tab:vi_diag} collects the diagnostic runs. VINS-Fusion initialises 20.2~s into the route and emits 2{,}299 poses, but its Sim(3) scale is 0.0064 and its aligned path is a nearly straight 165.8~m against 435.8~m of ground truth (41.96~m Sim(3) ATE), so it is a failure-mode record rather than a baseline. On the archived Town03 sequence, OpenVINS loses scale at both resolutions; a separate 120~s re-collection with static initialisation and a 6~s zero-velocity-update window does complete the route, and is reported in the main text as an upper-bound reference rather than as a re-run of these controls. Same-clock capture, an ideal IMU, $640\times480$ rendering and 10~Hz downsampling do not yield a full-route metric trajectory on the archived sequence: at 10~Hz the VINS run is bounded only over a 20~s window (11.76~m) and diverges by 60~s (196.64~m). None of these controls supplies a same-input monocular-inertial baseline; they document the failure mode, not an estimator ranking.
+
+\begin{sloppypar}\textbf{Reproduction.} The EuRoC conversions, the three settings files (\texttt{carla\_t03\_mono.yaml}, \texttt{carla\_t03\_vi\_fix.yaml}, \texttt{carla\_t03\_stereo160.yaml}), the renderer (\texttt{render\_stereo.py}) and the evaluation scripts (\texttt{eval\_orb.py}, \texttt{eval\_stereo.py}) accompany the asset bundle; the commands are \texttt{mono\_euroc}, \texttt{mono\_inertial\_euroc} and \texttt{stereo\_euroc} with the released ORBvoc vocabulary. The VINS-Fusion run uses the released HKUST-Aerial-Robotics repository with the same camera and IMU streams, the configuration \texttt{carla\_mono\_imu\_fix.yaml} (zero camera-to-IMU translation) and the bag builder \texttt{make\_bag.py}; the evaluation script \texttt{eval\_vins.py} and the trajectory \texttt{vins\_fix\_full.csv} accompany the assets. The bag is replayed with \texttt{rosbag play -r 0.25} so that the 10~Hz estimator keeps pace with the 20~Hz images.\end{sloppypar}
+
+\begin{table}[!ht]
 \centering
-\caption{ORB-SLAM3 against the internal baselines. The first block is the second Town03 repeat (475~m) over the monocular window; the second block is the archived 473~m route used in the main table.}
+\caption{External SLAM baselines against internal ones. Top block: second Town03 repeat (475~m) over the monocular window; bottom block: archived 473~m route used in the main table.}
 \label{tab:orb3}
 \begin{threeparttable}
-\small
+\footnotesize
 \begin{tabular}{lcccc}
 \toprule
 Configuration & Frames & Caliber & ATE RMSE (m) & Drift (\%) \\
@@ -215,21 +219,46 @@ Configuration & Frames & Caliber & ATE RMSE (m) & Drift (\%) \\
 ORB-SLAM3 monocular & 2{,}496 & Sim(3) & 39.69 & 28.84 \\
 EKF core, same window & 2{,}435 & Sim(3) & 27.00 & 5.58 \\
 Monocular VO, same window & 2{,}435 & Sim(3) & 23.06 & 16.73 \\
-ORB-SLAM3 monocular-inertial & 0 & --- & --- & --- \\
 ORB-SLAM3 stereo & 4{,}999 & SE(3) & 20.32 & 7.60 \\
 \midrule
 ORB-SLAM3 stereo, archived route & 5{,}000 & SE(3) & 19.33 & 7.78 \\
+VINS-Fusion mono-inertial (degenerate)$^{\dagger}$ & 2{,}299 & Sim(3) & 41.96 & 11.03 \\
 NeuroLocMap, archived route & 5{,}000 & SE(3) & 17.31 & --- \\
 EKF+scale, archived route & 5{,}000 & SE(3) & 17.47 & --- \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
-\small
-\item Entries are nearest-timestamp associated at 0.05~s. The monocular rows use Sim(3) alignment because the estimate has no metric scale; the stereo and internal rows use SE(3), so the calibrated and rigid calibers are not mixed within a comparison. The monocular-inertial row produces no trajectory, because the inertial refinement rejects the map before it can be scored. On the archived route NeuroLocMap reads 15.31~m under Sim(3). The stereo rows differ from NeuroLocMap in sensor suite, two views without an IMU against one view with the IMU, so they are compared in magnitude, not ranked.
+\footnotesize
+\item Entries are nearest-timestamp associated at 0.05~s. Monocular rows and the VINS-Fusion row use Sim(3) alignment because the estimate has no metric scale; stereo and internal rows use SE(3), so calibers are not mixed within a comparison. The ORB-SLAM3 monocular-inertial row is omitted: this configuration reset the map before a metric seed survived; Section~S.7 explains why this is not evidence against ORB-SLAM3 and why it is not scored as zero. On the archived sequence, the OpenVINS, $640\times480$ and same-clock controls are reported in the text and unranked, as none yields a full-route trajectory with stable scale; the separate 120~s re-collection that does complete a mono-inertial trajectory is reported in the main text. The VINS-Fusion row ($^{\dagger}$) covers 39.99--269.79~s (2{,}299 poses at 10~Hz, 46.0\% of frames) after initialising 20~s in; its Sim(3) scale is 0.0064, aligned length 165.8~m against 435.8~m of ground truth, and path length 1.07 times the straight-line endpoint distance, so it is a degenerate extrapolation, not a ranked baseline. On the archived route NeuroLocMap reads 15.31~m under Sim(3) and 17.31~m under SE(3), the value carried in the table. Stereo rows differ in sensor suite (two views, no IMU) from NeuroLocMap (one view, IMU), so they are compared in magnitude, not ranked.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
-\textbf{Why the monocular runs fail.} The median inter-frame displacement of the monocular estimate is $4\times10^{-7}$ map units, i.e.\ the camera is modelled as almost stationary while the vehicle advances. At 12~km/h on a straight boulevard the parallax accumulated inside the initialisation window is too small to triangulate the distant facades, so depth is unobservable and the map collapses onto a near-rotation solution; the scale then drifts monotonically until tracking breaks. Supplying the IMU does not repair the initialisation: the inertial refinement returns \emph{scale too small} and the map is reset repeatedly, because the same visual initialiser must first produce a metric seed. Raising the capture resolution would add texture but not triangulation baseline, so the failure is geometric and is reported as such rather than as a tuning result. The stereo run removes exactly that ambiguity: a fixed 0.6~m baseline makes the first map metric, tracking no longer depends on accumulated parallax, and the residual error is ordinary drift.
+\begin{table}[!ht]
+\centering
+\caption{Diagnostic monocular-inertial controls (unranked), public and CARLA sequences.}
+\label{tab:vi_diag}
+\begin{threeparttable}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Run & Segment & Poses & ATE (m) & Outcome \\
+\midrule
+ORB-SLAM3 VI, EuRoC MH\_01 & 11--13~s & 227 & 2.15 & bounded \\
+VINS-Fusion VI, EuRoC MH\_01 & 11--13~s & 130 & 2.54 & bounded \\
+VINS-Fusion VI, CARLA 10~Hz & 145--165~s & 90 & 11.76 & 20~s only \\
+VINS-Fusion VI, CARLA 10~Hz & 145--205~s & 290 & 196.64 & diverged after 30~s \\
+VINS-Fusion VI, CARLA 10~Hz & 120--180~s & 274 & 457.30 & wrong from 125~s \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item EuRoC rows use the header-stamp record time; the 11--13~s window is the evaluable tail of MH\_01 after IMU initialisation. The CARLA 10~Hz rows use $640\times480$ images at 10~Hz and the original 200~Hz IMU; the 20~s row is a separate bag, the 60~s rows are different start points of the same archive. The ORB-SLAM3 CARLA monocular-inertial run is not tabulated: the configuration used here reset the map before a metric seed. The same binary initialises on EuRoC (first row), and the pure-monocular mode tracks the $640\times480$ sequence with 587 poses and 0.26~m Sim(3) ATE, so the exclusion is not evidence of an estimator defect.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
 
-\textbf{Reproduction.} The EuRoC conversions, the three settings files (\texttt{carla\_t03\_mono.yaml}, \texttt{carla\_t03\_vi.yaml}, \texttt{carla\_t03\_stereo160.yaml}), the renderer (\texttt{render\_stereo.py}) and the evaluation scripts (\texttt{eval\_orb.py}, \texttt{eval\_stereo.py}) accompany the asset bundle; the commands are \texttt{mono\_euroc}, \texttt{mono\_inertial\_euroc} and \texttt{stereo\_euroc} with the released ORBvoc vocabulary.
+
+
+
+

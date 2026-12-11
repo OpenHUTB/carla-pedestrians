@@ -1,0 +1,120 @@
+%% Response to Reviewer 1 -- Knowledge-Based Systems submission
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{url}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.15em,topsep=0.25em}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Response to Reviewer 1}\\[0.45em]
+{\large \emph{Knowledge-Based Systems} submission}\\[0.7em]
+\textbf{Manuscript:} Brain-Inspired 4-DoF Localization-Mapping with Hippocampal--Entorhinal Spatial Representations
+\end{center}
+
+\vspace{0.4em}
+
+\noindent 10 December 2026
+
+\vspace{0.3em}
+
+We thank Reviewer 1 for the careful reading and for separating the claims that the evidence can support from those it cannot. The revision keeps the performance claims within what the reported runs support, records the bounded monocular-inertial configuration search in Supplementary Section~S.7, and states the boundary of the knowledge layer through the worked query trace drawn from the already reported KITTI~09 gate record. A separate 120~s re-collection is reported as a mono-inertial boundary case, not as a population estimate. The remaining points are corrected in place.
+
+Page numbers below refer to the revised manuscript (\texttt{NeuroSLAM\_KBS.pdf}, 85 pages); supplementary page numbers refer to \texttt{supplementary\_KBS.pdf} (8 pages).
+
+\section*{Major concerns}
+
+\subsection*{R1-M1 [claim-moderation]: stereo result reads as a ranking}
+
+\begin{quote}
+\small\itshape
+The paragraph gives the stereo number first and then says it is not a ranking. The word ``against'' and the immediate listing of the two lower internal numbers still invite the reader to read a ranking. \ldots\ The current disclaimer is correct but arrives after the rhetorical comparison.
+\end{quote}
+
+We agree with the diagnosis. The paragraph now introduces stereo as a context point rather than an opponent. The revised sentence reads:
+
+\begin{quote}
+\small
+``Stereo is the only ORB run with metric scale; its 19.33~m ATE is in the range of 17.31~m (NeuroLocMap) and 17.47~m (EKF+scale). With two views and no IMU against NeuroLocMap's one view and IMU, this is context, not a ranking, and does not show that NeuroLocMap outperforms ORB-SLAM3.''
+\end{quote}
+
+The explicit non-superiority sentence is now part of the same paragraph, not a later qualification. No new comparison or numerical claim was added. \textbf{Location:} main text p55--56.
+
+\subsection*{R1-M2 [mechanism-evidence]: configuration search was not recorded}
+
+\begin{quote}
+\small\itshape
+The manuscript establishes that the ORB implementation works on pure monocular and EuRoC, but it does not say what was varied in the monocular-inertial configuration search. \ldots\ A referee can accept the exclusion as transparent, but may still ask whether the configuration was explored or simply abandoned.
+\end{quote}
+
+We added a short \textbf{Configuration search} paragraph to Supplementary Section~S.7 (p6--7). It records the axes that were varied on the 145--205~s window: IMU time offset ($\pm60$~ms), camera-to-IMU lever arm, initialization thresholds (50/15, 30/15, 30/5), feature budget (1{,}000 and 2{,}000), camera resolution ($160\times120$ and $640\times480$), and frame rate (10 and 20~Hz). A $+60$~ms offset improved the first-initialization match count, but the map still reset near 165~s; the lever-arm variant was worse; the remaining variants also ended in repeated resets without a complete trajectory. The paragraph states explicitly: ``We do not claim a root cause; this is a bounded negative result for the configuration used here.''
+
+This distinguishes a bounded negative result from a single abandoned run. We did not add the full debug log, and we do not attribute the failure to CARLA or to geometric unobservability. \textbf{Location:} Supplementary Section~S.7, p6--7.
+
+\subsection*{R1-M3 [journal-fit]: knowledge-layer claim was conceptual}
+
+\begin{quote}
+\small\itshape
+The manuscript argues that the state and loop records are inspectable, and it explicitly says it does not measure whether explanations are easier for a human to use. That is honest, but it leaves the decision-support claim at the level of a conceptual example. There is no decision task, worked case, or user-facing evaluation showing what a planner or driver would do differently because of the graph.
+\end{quote}
+
+We agree that an unimplemented decision layer should not be presented as evaluated decision support. The revision therefore narrows the claim to an auditable spatial knowledge substrate: the stored fields support three declared query schemas, but the paper does not implement a planner, rank alternatives, or measure a user benefit. The paragraph \textbf{A worked query trace} in Section~4 uses the single accepted KITTI~09 event reported in the audit table; it shows how the recorded fields are consumed at the interface level, not a downstream decision task.
+
+The trace makes the brain-inspired chain explicit in four stages:
+
+\begin{itemize}
+\item \textbf{Recognise the place.} At frame 1582 the grid/head-direction state supplies the current pose belief, and the visual template returns frame 9 as a candidate with pooled similarity 0.982.
+\item \textbf{Recall a route.} The experience map supplies the place together with its local transition, so the candidate arrives as a remembered path rather than as a single landmark.
+\item \textbf{Check the memory.} The gate applies its recorded fields---pooled similarity, ORB inlier share, heading difference, and persistence streak---together with the frame-separation and correction-budget checks, and writes a verdict. On this candidate the inlier share is 260/400 and the closure faces a 68.4~m offset against the drifted track; the same record carries the ground-truth residual of 3.4~m as a diagnostic, which the gate does not read. The accept is the stated gate rule, not a hidden policy; the audit table carries a verdict column for every candidate record.
+\item \textbf{Re-anchor under the gate.} Because the verdict is accept, the pull-back re-anchors the tail on the remembered place; the 68.4~m offset is removed and the shape-only error moves from 40.13 to 37.40~m. A reject would keep dead reckoning; a sustained reject pattern would be a relocalisation signal for a downstream layer that this paper does not implement.
+\end{itemize}
+
+The paragraph states its boundary in the same place: this is a worked example of the interface, not a user study, and it does not claim a driver or planner benefit; the layer above the interface remains unimplemented. The introduction states that the pose ``is not itself a driving policy'', that the paper does ``not claim a driver or planner benefit'', and that the records expose the evidence a downstream decision module could consume. \textbf{Location:} main text p60--61 and p4.
+
+\section*{Minor comments}
+
+\subsection*{R1-m1: Table S1 note mixes Sim(3) and SE(3) values}
+
+The note now states that 15.31~m is the Sim(3) value and 17.31~m is the SE(3) value used in the table, so the two numbers are labeled by caliber in the same note. \textbf{Location:} Supplementary Table~S1, p7--8.
+
+\subsection*{R1-m2: ``record-time repair'' was undefined}
+
+The main text now says ``after header-stamp repair of its record times'', which names the operation rather than relying on the supplement. \textbf{Location:} main text p55.
+
+\subsection*{R1-m3: ``same implementation'' was ambiguous}
+
+The sentence now says ``the same ORB-SLAM3 binary'', which is the intended meaning: same binary, not same CARLA configuration. \textbf{Location:} main text p55.
+
+\subsection*{R1-m4: town comparisons could read as established findings}
+
+The \textbf{Quantitative Performance} paragraph now opens by stating that the town rows are archived single runs, so the percentages describe those runs rather than a population-level gain. The limitations section repeats that the town comparisons are single runs and that repeats cover only two of the four towns. \textbf{Location:} main text p45 and p70.
+
+\section*{Consistency and scope}
+
+\begin{itemize}
+\item The abstract, introduction, and conclusion now use the same structural-interpretability scope. No sentence claims that NeuroLocMap outperforms stereo ORB-SLAM3 or that the system has demonstrated a driver/planner benefit.
+\item The ORB exclusion remains a bounded negative result. The paper does not score the failed monocular-inertial run as zero and does not diagnose its root cause beyond the recorded configuration search.
+\item The worked query trace uses only the already reported KITTI~09 gate record: frame 1582$\rightarrow$9, similarity 0.982, inlier share 260/400, ground-truth residual 3.4~m (diagnostic), closure offset 68.4~m, and shape-only error 40.13$\rightarrow$37.40~m.
+\end{itemize}
+
+We hope the revision now gives the reviewer a checkable audit record without overstating what has been demonstrated. We are happy to clarify any point or adjust the presentation further.
+
+\vspace{0.5em}
+
+\noindent Sincerely,\\[0.3em]
+Haidong Wang (Corresponding author)\\
+School of Artificial Intelligence and Robotics, Hunan University of Technology and Business\\
+Xiangjiang Laboratory\\
+Email: \url{open@hutb.edu.cn}
+
+\vspace{0.4em}
+
+\noindent On behalf of all authors\\
+Haidong Wang, Rongbo Yang, Caixia Ning, Yang Gao, Xiangyu Liu
+
+\end{document}

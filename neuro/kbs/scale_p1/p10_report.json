@@ -1,37 +1,37 @@
 {
-  "KITTI09": {
-    "n_frames": 1591,
+  "Town03Recap": {
+    "n_frames": 2399,
     "win": 50,
-    "s_star": 2.055064894365529,
-    "gt_perframe_median": 10.592381998239764,
-    "scale_drift_spread": 0.24682990108917696,
+    "s_star": 0.7821925309708594,
+    "gt_perframe_median": 1.151767769665502,
+    "scale_drift_spread": 0.3057524391792868,
     "kinematics_perframe": {
-      "n_valid": 616,
-      "bias": -0.04015958457969093,
-      "bias_mean": -0.010505959414163879,
-      "consistency": 0.2508287533399892,
-      "degenerate": 0.6125786163522012
+      "n_valid": 666,
+      "bias": 0.11877012894056893,
+      "bias_mean": 0.2807399374791226,
+      "consistency": 1.0497611189125897,
+      "degenerate": 0.7222685571309424
     },
     "kinematics_windowed": {
-      "n_valid": 1590,
-      "bias": -0.026822207164238332,
-      "bias_mean": -0.013197508624497867,
-      "consistency": 0.23349419422187895,
+      "n_valid": 2398,
+      "bias": 0.22237936525802082,
+      "bias_mean": 0.555696926425421,
+      "consistency": 1.4135285163254834,
       "degenerate": 0.0
     },
     "davn2_perframe": {
-      "n_valid": 1589,
-      "bias": -0.11548219854965458,
-      "bias_mean": -0.12879254043701927,
-      "consistency": 0.26856365099153984,
-      "degenerate": 0.0006289308176100628,
-      "n_ok": 1589
+      "n_valid": 2270,
+      "bias": 0.6894327515751457,
+      "bias_mean": 0.8834555255256675,
+      "consistency": 2.5580133454212413,
+      "degenerate": 0.05337781484570481,
+      "n_ok": 2332
     },
     "davn2_windowed": {
-      "n_valid": 1590,
-      "bias": -0.09294431801695358,
-      "bias_mean": -0.1384745772475885,
-      "consistency": 0.19633082761092535,
+      "n_valid": 2398,
+      "bias": 0.7252775261197282,
+      "bias_mean": 0.7570138873614198,
+      "consistency": 0.3816618723383698,
       "degenerate": 0.0
     }
   }
