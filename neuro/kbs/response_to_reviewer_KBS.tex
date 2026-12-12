@@ -19,13 +19,13 @@
 
 \vspace{0.4em}
 
-\noindent 10 December 2026
+\noindent 12 December 2026
 
 \vspace{0.3em}
 
-We thank Reviewer 1 for the careful reading and for separating the claims that the evidence can support from those it cannot. The revision keeps the performance claims within what the reported runs support, records the bounded monocular-inertial configuration search in Supplementary Section~S.7, and states the boundary of the knowledge layer through the worked query trace drawn from the already reported KITTI~09 gate record. A separate 120~s re-collection is reported as a mono-inertial boundary case, not as a population estimate. The remaining points are corrected in place.
+We thank Reviewer 1 for the careful reading and for separating the claims that the evidence can support from those it cannot. The revision keeps the performance claims within what the reported runs support, records the bounded monocular-inertial configuration search in Supplementary Section~S.7, and states the boundary of the knowledge layer more sharply than before: the policy above the pipeline is not implemented, while the two actions the layer does drive, the gate's verdict and the envelope's alarm, are evaluated on records already reported. A separate 120~s re-collection is reported as a mono-inertial boundary case, not as a population estimate. The remaining points are corrected in place.
 
-Page numbers below refer to the revised manuscript (\texttt{NeuroSLAM\_KBS.pdf}, 85 pages); supplementary page numbers refer to \texttt{supplementary\_KBS.pdf} (8 pages).
+Page numbers below refer to the revised manuscript (\texttt{NeuroSLAM\_KBS.pdf}, 89 pages); supplementary page numbers refer to \texttt{supplementary\_KBS.pdf} (9 pages).
 
 \section*{Major concerns}
 
@@ -43,7 +43,7 @@ We agree with the diagnosis. The paragraph now introduces stereo as a context po
 ``Stereo is the only ORB run with metric scale; its 19.33~m ATE is in the range of 17.31~m (NeuroLocMap) and 17.47~m (EKF+scale). With two views and no IMU against NeuroLocMap's one view and IMU, this is context, not a ranking, and does not show that NeuroLocMap outperforms ORB-SLAM3.''
 \end{quote}
 
-The explicit non-superiority sentence is now part of the same paragraph, not a later qualification. No new comparison or numerical claim was added. \textbf{Location:} main text p55--56.
+The explicit non-superiority sentence is now part of the same paragraph, not a later qualification. No new comparison or numerical claim was added. \textbf{Location:} main text p60.
 
 \subsection*{R1-M2 [mechanism-evidence]: configuration search was not recorded}
 
@@ -52,9 +52,9 @@ The explicit non-superiority sentence is now part of the same paragraph, not a l
 The manuscript establishes that the ORB implementation works on pure monocular and EuRoC, but it does not say what was varied in the monocular-inertial configuration search. \ldots\ A referee can accept the exclusion as transparent, but may still ask whether the configuration was explored or simply abandoned.
 \end{quote}
 
-We added a short \textbf{Configuration search} paragraph to Supplementary Section~S.7 (p6--7). It records the axes that were varied on the 145--205~s window: IMU time offset ($\pm60$~ms), camera-to-IMU lever arm, initialization thresholds (50/15, 30/15, 30/5), feature budget (1{,}000 and 2{,}000), camera resolution ($160\times120$ and $640\times480$), and frame rate (10 and 20~Hz). A $+60$~ms offset improved the first-initialization match count, but the map still reset near 165~s; the lever-arm variant was worse; the remaining variants also ended in repeated resets without a complete trajectory. The paragraph states explicitly: ``We do not claim a root cause; this is a bounded negative result for the configuration used here.''
+We added a short \textbf{Configuration search} paragraph to Supplementary Section~S.7. It records the axes that were varied on the 145--205~s window: IMU time offset ($\pm60$~ms), camera-to-IMU lever arm, initialization thresholds (50/15, 30/15, 30/5), feature budget (1{,}000 and 2{,}000), camera resolution ($160\times120$ and $640\times480$), and frame rate (10 and 20~Hz). A $+60$~ms offset improved the first-initialization match count, but the map still reset near 165~s; the lever-arm variant was worse; the remaining variants also ended in repeated resets without a complete trajectory. The paragraph states explicitly: ``We do not claim a root cause; this is a bounded negative result for the configuration used here.''
 
-This distinguishes a bounded negative result from a single abandoned run. We did not add the full debug log, and we do not attribute the failure to CARLA or to geometric unobservability. \textbf{Location:} Supplementary Section~S.7, p6--7.
+This distinguishes a bounded negative result from a single abandoned run. We did not add the full debug log, and we do not attribute the failure to CARLA or to geometric unobservability. \textbf{Location:} Supplementary Section~S.7, p7.
 
 \subsection*{R1-M3 [journal-fit]: knowledge-layer claim was conceptual}
 
@@ -63,41 +63,46 @@ This distinguishes a bounded negative result from a single abandoned run. We did
 The manuscript argues that the state and loop records are inspectable, and it explicitly says it does not measure whether explanations are easier for a human to use. That is honest, but it leaves the decision-support claim at the level of a conceptual example. There is no decision task, worked case, or user-facing evaluation showing what a planner or driver would do differently because of the graph.
 \end{quote}
 
-We agree that an unimplemented decision layer should not be presented as evaluated decision support. The revision therefore narrows the claim to an auditable spatial knowledge substrate: the stored fields support three declared query schemas, but the paper does not implement a planner, rank alternatives, or measure a user benefit. The paragraph \textbf{A worked query trace} in Section~4 uses the single accepted KITTI~09 event reported in the audit table; it shows how the recorded fields are consumed at the interface level, not a downstream decision task.
+We agree that an unimplemented decision layer should not be presented as evaluated decision support. We have not added a planner, a ranking over alternatives, or a user study. What the revision does is narrower and checkable: it separates the actions that are actually wired to the layer from the policy that is not, and it evaluates both wired actions on records already reported.
 
-The trace makes the brain-inspired chain explicit in four stages:
+\textbf{First, the gate's verdict drives re-anchoring.} With the check switched off at $\tau = 0.92$ on KITTI~07, all three candidates are accepted and the shape-only error rises from 15.67 to 20.24~m, against a single acceptance with the check on (Table~18, p80). That is a measured price for the action rather than a description of it, and it is the failure mode the third row of the functional chain predicts.
+
+\textbf{Second, the DriftBound envelope drives a relocalisation alarm}, defined as alarm if and only if $\rho L > \tau$. Over the 184 windows of the four datasets, at $\tau = 100$~m the alarm fires on 21 windows, no window that ends beyond the tolerance stays quiet, and the largest quiet error is 96.3~m; at $\tau = 75$~m it misses two windows that end 86.7 and 75.9~m off; at $\tau = 50$~m it fires on 97\% of windows. The text states that the tolerance was read off these same windows, that the two misses at 75~m come from one run, and that resampling the thirteen runs puts the alarm rate at 100~m between 4.9\% and 21.4\% with no run missing, an absence that thirteen runs bound only at 23\% by the rule of three, so the operating point is descriptive and the layer cannot certify a metre-level claim. The claim is that the query has a decision attached, not that the decision is fine-grained. \textbf{Location:} main text p72, Supplementary Section~S.8 p9, and the sweep is regenerated by \texttt{drift\_bound\_audit/driftbound\_windows.py}.
+
+The worked trace keeps the earlier boundary. The trace makes the brain-inspired chain explicit in four stages:
 
 \begin{itemize}
 \item \textbf{Recognise the place.} At frame 1582 the grid/head-direction state supplies the current pose belief, and the visual template returns frame 9 as a candidate with pooled similarity 0.982.
 \item \textbf{Recall a route.} The experience map supplies the place together with its local transition, so the candidate arrives as a remembered path rather than as a single landmark.
-\item \textbf{Check the memory.} The gate applies its recorded fields---pooled similarity, ORB inlier share, heading difference, and persistence streak---together with the frame-separation and correction-budget checks, and writes a verdict. On this candidate the inlier share is 260/400 and the closure faces a 68.4~m offset against the drifted track; the same record carries the ground-truth residual of 3.4~m as a diagnostic, which the gate does not read. The accept is the stated gate rule, not a hidden policy; the audit table carries a verdict column for every candidate record.
-\item \textbf{Re-anchor under the gate.} Because the verdict is accept, the pull-back re-anchors the tail on the remembered place; the 68.4~m offset is removed and the shape-only error moves from 40.13 to 37.40~m. A reject would keep dead reckoning; a sustained reject pattern would be a relocalisation signal for a downstream layer that this paper does not implement.
+\item \textbf{Check the memory.} The gate applies its recorded fields (pooled similarity, ORB inlier share, heading difference, and persistence streak) together with the frame-separation and correction-budget checks, and writes a verdict. On this candidate the inlier share is 260/400 and the closure faces a 68.4~m offset against the drifted track; the same record carries the ground-truth residual of 3.4~m as a diagnostic, which the gate does not read. The accept is the stated gate rule, not a hidden policy; the audit table carries a verdict column for every candidate record.
+\item \textbf{Re-anchor under the gate.} Because the verdict is accept, the pull-back re-anchors the tail on the remembered place; the 68.4~m offset is removed and the shape-only error moves from 40.13 to 37.40~m.
 \end{itemize}
 
-The paragraph states its boundary in the same place: this is a worked example of the interface, not a user study, and it does not claim a driver or planner benefit; the layer above the interface remains unimplemented. The introduction states that the pose ``is not itself a driving policy'', that the paper does ``not claim a driver or planner benefit'', and that the records expose the evidence a downstream decision module could consume. \textbf{Location:} main text p60--61 and p4.
+The accounting of what each stage can be counted against is stated in the same place (p73): the check row has a lesion on a real drive, the revise row is bounded rather than isolated by the ablation ladder, the recall row is supported in its positive form only, and the recognition row is counted against two true revisits rather than a rate. \textbf{Location:} main text p71--73.
 
 \section*{Minor comments}
 
 \subsection*{R1-m1: Table S1 note mixes Sim(3) and SE(3) values}
 
-The note now states that 15.31~m is the Sim(3) value and 17.31~m is the SE(3) value used in the table, so the two numbers are labeled by caliber in the same note. \textbf{Location:} Supplementary Table~S1, p7--8.
+The note now states that 15.31~m is the Sim(3) value and 17.31~m is the SE(3) value used in the table, so the two numbers are labeled by caliber in the same note. \textbf{Location:} Supplementary Table~S1, p8.
 
 \subsection*{R1-m2: ``record-time repair'' was undefined}
 
-The main text now says ``after header-stamp repair of its record times'', which names the operation rather than relying on the supplement. \textbf{Location:} main text p55.
+The main text now says ``after header-stamp repair of its record times'', which names the operation rather than relying on the supplement. \textbf{Location:} main text p60.
 
 \subsection*{R1-m3: ``same implementation'' was ambiguous}
 
-The sentence now says ``the same ORB-SLAM3 binary'', which is the intended meaning: same binary, not same CARLA configuration. \textbf{Location:} main text p55.
+The sentence now says ``the same ORB-SLAM3 binary'', which is the intended meaning: same binary, not same CARLA configuration. \textbf{Location:} main text p60.
 
 \subsection*{R1-m4: town comparisons could read as established findings}
 
-The \textbf{Quantitative Performance} paragraph now opens by stating that the town rows are archived single runs, so the percentages describe those runs rather than a population-level gain. The limitations section repeats that the town comparisons are single runs and that repeats cover only two of the four towns. \textbf{Location:} main text p45 and p70.
+The \textbf{Quantitative Performance} paragraph now opens by stating that the town rows are archived single runs, so the percentages describe those runs rather than a population-level gain. The limitations section repeats that the town comparisons are single runs and that repeats cover only two of the four towns. \textbf{Location:} main text p49 and p81.
 
 \section*{Consistency and scope}
 
 \begin{itemize}
-\item The abstract, introduction, and conclusion now use the same structural-interpretability scope. No sentence claims that NeuroLocMap outperforms stereo ORB-SLAM3 or that the system has demonstrated a driver/planner benefit.
+\item The abstract, introduction, and conclusion now use the same structural-interpretability scope. No sentence claims that NeuroLocMap outperforms stereo ORB-SLAM3 or that the system has demonstrated a driver or planner benefit.
+''s verdict, priced at 4.6~m when the check is switched off, and the drift envelope's alarm, reported as a sweep over 184 windows with its tolerance chosen post hoc and stated as such. A policy above the pipeline is not evaluated and is not claimed.
 \item The ORB exclusion remains a bounded negative result. The paper does not score the failed monocular-inertial run as zero and does not diagnose its root cause beyond the recorded configuration search.
 \item The worked query trace uses only the already reported KITTI~09 gate record: frame 1582$\rightarrow$9, similarity 0.982, inlier share 260/400, ground-truth residual 3.4~m (diagnostic), closure offset 68.4~m, and shape-only error 40.13$\rightarrow$37.40~m.
 \end{itemize}
