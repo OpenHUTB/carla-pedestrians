@@ -283,7 +283,7 @@ Three further populations are absorbed rather than instantiated. Place cells fir
 
 The release also contains one pathway that no reported run arms: a re-seen template can add energy at the cell where it was created, through a gain that decays with the number of re-matches and vanishes beyond $d_0\approx2.83$. Neither pipeline writes template energy back into the spatial layer, so the term is identically zero on every frame of every sequence and is omitted from the update below; its form is recorded in Supplementary Section~S.6.
 
-The two circular convolutions follow, both kernels unit-sum so that convolution conserves mass,
+The two circular convolutions follow. Each kernel sums to one, so the convolution preserves mass,
 \begin{equation}
 \begin{aligned}
     \mathcal{K}_{\mathrm{exc}}&=\bigotimes_{i=x,y,z}\mathbf{k}_{\sigma_{\mathrm{exc}}}(u_i),\qquad
@@ -292,26 +292,26 @@ The two circular convolutions follow, both kernels unit-sum so that convolution 
 \end{aligned}
     \label{eq:grid_kernel}
 \end{equation}
-evaluated at $\sigma_{\mathrm{exc}}=1.5$ on $r_{\mathrm{exc}}=3$ and $\sigma_{\mathrm{inh}}=2$ on $r_{\mathrm{inh}}=2$, so the excitation footprint is $7^3$ and the inhibition $5^3$. The released code does not factor the kernel: it walks the lattice once and, at every cell that holds activity, adds the kernel into that cell's neighbourhood, so the cost follows the size of the active set rather than the number of lattice sites. The inhibition reads the excited field rather than the input, which keeps the two kernels from cancelling pointwise,
+evaluated at $\sigma_{\mathrm{exc}}=1.5$ on $r_{\mathrm{exc}}=3$ and $\sigma_{\mathrm{inh}}=2$ on $r_{\mathrm{inh}}=2$, giving footprints of $7^3$ and $5^3$ cells. The released code walks the lattice once and, for every cell that holds activity, adds the kernel into that cell's neighbourhood, so the cost tracks the size of the active set and not the number of lattice sites. The inhibition reads the excited field, not the input; had both kernels read the same field, they would cancel pointwise,
 \begin{equation}
     \tilde A_t=\mathcal{K}_{\mathrm{exc}}\circledast A^{\mathrm{g}}_{t-1},\qquad
     A'_t=\tilde A_t-\mathcal{K}_{\mathrm{inh}}\circledast\tilde A_t ,
     \label{eq:grid_conv}
 \end{equation}
-so the carried packet is spread by the excitation before the inhibition sees it. A projection then removes the background and restores unit mass,
+so the packet is spread by the excitation before the inhibition acts on it. A projection then removes the background and restores unit mass,
 \begin{equation}
     P_\theta(A)=\frac{[A-\theta]_+}{\lVert[A-\theta]_+\rVert_1},\qquad
     [\cdot]_+=\max(0,\cdot),\quad \theta_g=2\times10^{-4},
     \label{eq:grid_project}
 \end{equation}
-which is the only step that removes activity, both kernels conserving it. The shift closes the frame,
+This is the only step that removes activity; the two convolutions conserve it. The shift closes the frame,
 \begin{equation}
     A^{\mathrm{g}}_t=\Pi\big(\mathbf{v}^{\mathrm{f}}_t\,\Delta t\big)\,P_{\theta_g}\big(A'_t\big),
     \label{eq:grid_update}
 \end{equation}
-where $\Pi$ interpolates rather than rounds: the plane is turned by the integer quarter-turns of the yaw increment and the remainder is distributed bilinearly over the four neighbouring cells, the vertical displacement being split the same way between its floor and ceiling bins. The layer therefore never leaves the torus while still carrying sub-cell position, which is what lets the readout resolve below the bin size. $A^{\mathrm{g}}_0$ is a single cell at the starting pose, so every later state inherits its unit mass from the projection rather than from the initialisation.
+where $\Pi$ interpolates rather than rounds: the plane is turned by the integer quarter-turns of the yaw increment and the remainder is distributed bilinearly over the four neighbouring cells, the vertical displacement being split the same way between its floor and ceiling bins. The layer therefore never leaves the torus but still carries sub-cell position, so the readout resolves below the bin size. $A^{\mathrm{g}}_0$ is a single cell at the starting pose, so every later state inherits its unit mass from the projection rather than from the initialisation.
 
-The asymmetry of the kernel pair, $7^3$ at $\sigma_{\mathrm{exc}}=1.5$ against $5^3$ at $\sigma_{\mathrm{inh}}=2$ with $\theta_g$ between the two, is what leaves a single packet: a narrower excitation lets the packet split, a wider one lets it spread until the threshold deletes it. This is not proved in continuous time, which is where the formulation parts from the continuous attractor models; it is checked on every frame that the packet stays single and that Eq.~\eqref{eq:grid_update} keeps its mass at one.
+The single packet follows from the asymmetry of the kernel pair, $7^3$ at $\sigma_{\mathrm{exc}}=1.5$ against $5^3$ at $\sigma_{\mathrm{inh}}=2$ with $\theta_g$ between them: a narrower excitation lets the packet split, a wider one lets it spread until the threshold deletes it. This is not proved in continuous time, which is where the formulation parts from the continuous attractor models; it is checked on every frame that the packet stays single and that Eq.~\eqref{eq:grid_update} keeps its mass at one.
 
 \textbf{Head direction.} The head-direction layer applies the same pair of operators on a different lattice, $A^{\mathrm{h}}\in\mathbb{R}^{N_\psi\times N_h}$ with $N_\psi=N_h=36$ and a $10^\circ$ azimuth bin,
 \begin{equation}
