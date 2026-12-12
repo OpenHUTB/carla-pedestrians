@@ -1,0 +1,35 @@
+% SENS09_tau096.m — KITTI09, zero-shot 384-d, tau = 0.96 (everything else = the 09 ZS main run)
+clear all; close all; clc;
+
+script_dir = fileparts(mfilename('fullpath'));
+addpath(fullfile(script_dir, '..', 'core'));
+
+global DATASET_NAME;
+DATASET_NAME = 'KITTI09Data_IMU_Fusion';
+
+global FAST_TEST_MODE FAST_TEST_FRAMES;
+FAST_TEST_MODE = false;
+FAST_TEST_FRAMES = 1591;
+
+global NLM_USE_EKF_ODO;
+NLM_USE_EKF_ODO = true;
+
+global RESULT_SUBDIR;
+RESULT_SUBDIR = 'slam_results_sens09_tau096';
+
+global NLM_USE_PR PR_SIM_THRESHOLD PR_LOOP_RADIUS PR_ARC_GAP PR_MIN_GAP PR_EMB_FILE;
+NLM_USE_PR = true;
+PR_EMB_FILE = 'pr_embeddings.mat';
+PR_SIM_THRESHOLD = 0.96;
+PR_LOOP_RADIUS = 1e9;
+PR_ARC_GAP = 50;
+PR_MIN_GAP = 30;
+
+global NLM_LOOP_CONSTRAINT NLM_SIM3_REANCHOR NLM_SIM3_WIN;
+NLM_LOOP_CONSTRAINT = true;
+NLM_SIM3_REANCHOR = false;
+NLM_SIM3_WIN = 250;
+
+fprintf('=== SENS09 tau=0.96 ===\n');
+test_imu_visual_fusion_slam;
+fprintf('=== SENS09 tau=0.96 DONE ===\n');

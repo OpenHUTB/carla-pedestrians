@@ -1,0 +1,79 @@
+{
+  "weight_policy": {
+    "imu_quality": {
+      "clear_quality": 1,
+      "entry_score_at_least": 2.5,
+      "entry_windows": 2,
+      "exit_score_at_most": 2,
+      "exit_windows": 2,
+      "rough_max": 0.25,
+      "rough_min": 0.05,
+      "rough_scale": 0.25,
+      "score_grid_start_s": 0,
+      "score_window_s": 0.25
+    },
+    "numerics": {
+      "grid_abs_tolerance_s": 1e-12,
+      "log_pi_guard_rad": 1e-06,
+      "rotation_abs_tolerance": 1e-06
+    },
+    "visual_quality": {
+      "combine": "arithmetic_mean_of_four_clipped_components",
+      "floor": 0.1,
+      "ranges": {
+        "inlier_ratio": [
+          0.25,
+          1
+        ],
+        "pnp_correspondences": [
+          30,
+          1250
+        ],
+        "pnp_inliers": [
+          25,
+          1000
+        ],
+        "temporal_matches": [
+          0,
+          2500
+        ]
+      },
+      "ratio_consistency_abs_tolerance": 1e-12
+    },
+    "weight": {
+      "ema_beta": 0.25,
+      "fixed": 0.5,
+      "initial": 0.5,
+      "max_when_both_usable": 0.9,
+      "min_when_both_usable": 0.1,
+      "missing_quality": 0.5
+    }
+  },
+  "detection_policy": {
+    "consecutive_windows": 2,
+    "input_rows": 2000,
+    "local_analysis_interval_s": [
+      0,
+      10
+    ],
+    "max_support_gap_s": 0.0075,
+    "method": "RMS of axis-wise temporal linear interpolation residuals normalized by nominal sample noise and actual interpolation coefficients; no speed term",
+    "min_samples_in_window": 49,
+    "nominal_axis_noise_rad_s": 0.01414213562373095,
+    "schema": "blind_gyro_noise_detection_v1",
+    "score_threshold": 2.5,
+    "window_s": 0.25
+  },
+  "environment": {
+    "numpy": "2.2.6",
+    "opencv": "4.11.0",
+    "pillow": "13.0.0",
+    "python": "3.12.3"
+  },
+  "frames": 200,
+  "steps": 199,
+  "rpe_pairs": 180,
+  "camera_hz": 20,
+  "imu_hz": 200,
+  "interpolation": "frozen Route1 actual timestamp endpoints"
+}

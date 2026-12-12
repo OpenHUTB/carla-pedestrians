@@ -1,5 +1,5 @@
 {
-  "root": "D:\\NLM_2026\\data_1128\\NLM_Repro_Assets_20261128\\datasets",
+  "root": "datasets",
   "rows": [
     {
       "sequence": "Town05Data_IMU_Fusion",

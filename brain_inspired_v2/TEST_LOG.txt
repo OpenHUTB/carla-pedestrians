@@ -1,0 +1,30 @@
+test_EMA_parameter (test_v2.V2Tests.test_EMA_parameter) ... ok
+test_EMA_recovery_clears (test_v2.V2Tests.test_EMA_recovery_clears) ... ok
+test_all_rotations_valid (test_v2.V2Tests.test_all_rotations_valid) ... ok
+test_baseline_source_byte_exact (test_v2.V2Tests.test_baseline_source_byte_exact) ... ok
+test_continuous_pulse_trigger (test_v2.V2Tests.test_continuous_pulse_trigger) ... ok
+test_detector_is_causal (test_v2.V2Tests.test_detector_is_causal) ... ok
+test_detector_two_normal_recovery (test_v2.V2Tests.test_detector_two_normal_recovery) ... ok
+test_deterministic (test_v2.V2Tests.test_deterministic) ... ok
+test_duplicate_time_rejected (test_v2.V2Tests.test_duplicate_time_rejected) ... ok
+test_gap_rejected (test_v2.V2Tests.test_gap_rejected) ... ok
+test_invalid_threshold_rejected (test_v2.V2Tests.test_invalid_threshold_rejected) ... ok
+test_nonfinite_rejected (test_v2.V2Tests.test_nonfinite_rejected) ... ok
+test_normal_detector_no_trigger (test_v2.V2Tests.test_normal_detector_no_trigger) ... ok
+test_normal_output_bit_exact (test_v2.V2Tests.test_normal_output_bit_exact) ... ok
+test_output_refuses_overwrite (test_v2.V2Tests.test_output_refuses_overwrite) ... ok
+test_parameter_drift_rejected (test_v2.V2Tests.test_parameter_drift_rejected) ... ok
+test_positions_unchanged (test_v2.V2Tests.test_positions_unchanged) ... ok
+test_ratio_formula (test_v2.V2Tests.test_ratio_formula) ... ok
+test_recovery_returns_to_baseline (test_v2.V2Tests.test_recovery_returns_to_baseline) ... ok
+test_reversed_time_rejected (test_v2.V2Tests.test_reversed_time_rejected) ... ok
+test_single_sensor_baseline_EMA (test_v2.V2Tests.test_single_sensor_baseline_EMA) ... ok
+test_spike_detector_trigger (test_v2.V2Tests.test_spike_detector_trigger) ... ok
+test_two_emission_entry (test_v2.V2Tests.test_two_emission_entry) ... ok
+test_weights_in_bounds (test_v2.V2Tests.test_weights_in_bounds) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 1.396s
+
+OK
+

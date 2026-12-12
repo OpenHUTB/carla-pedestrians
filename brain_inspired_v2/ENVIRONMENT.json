@@ -1,0 +1,6 @@
+{
+  "python": "3.12.3 | packaged by Anaconda, Inc. | (main, May  6 2024, 19:46:43) [GCC 11.2.0]",
+  "numpy": "2.2.6",
+  "requirements": "Python3.12.3 and NumPy2.2.6 match frozen environment; unittest standard library",
+  "install_performed": false
+}
