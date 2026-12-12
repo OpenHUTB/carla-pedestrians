@@ -492,3 +492,25 @@ The map is treated as a body of knowledge, not only as an estimate. Its schema i
 \end{table}
 
 
+
+\subsection{The Chain and Its Records}
+\label{sec:chain}
+The four modules are not a stack of independent blocks but a chain in which each stage stands for one operation a navigator performs: recognise the place, recall a route through it, check the recall against the current belief, and revise only after the check survives. Table~\ref{tab:chain} sets the four operations against the module that implements each, the state or record field that carries it, and the form a failure takes at that stage. Two properties follow. A failure can be assigned to one stage rather than to the pipeline as a whole, and the assignment is checkable, because the field that carries a stage is the field that would have to be wrong for that stage to have failed. The correspondence is functional and not anatomical: the modules are not claimed to be a model of the hippocampal formation, only to separate the four operations a navigator performs, and it is the separation that makes the attribution possible. Section~\ref{sec:scope_knowledge} reads one run this way.
+
+\begin{table}[!htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \caption{The functional chain: the four operations a navigator performs, the module that implements each, the state or record field that carries it, and the form a failure takes at that stage.}
+    \label{tab:chain}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm}@{}}
+        \toprule
+        Operation & Module & Carried by & Failure at this stage \\
+        \midrule
+        Recognise the place & visual template, head-direction state & pooled similarity $s$ to the recalled node, heading $\theta$ & a true revisit below $\tau$ leaves no candidate, and the miss is silent \\
+        Recall a route through it & experience map & node index $j$ and its sequential edges & the candidate arrives as a single frame without the local transition, or the map is too sparse to hold one \\
+        Check the recall & gate & one record: $s$, inlier share, heading difference, frame gap, budget, verdict & reject(geom) or reject(timing), with every scalar retained \\
+        Revise & EKF re-anchoring and pose-graph solve & the pulled-back tail and the loop edge it is pulled to & the correction costs more than it removes (Town07, $+0.85$~m) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
