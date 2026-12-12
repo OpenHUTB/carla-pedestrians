@@ -1,0 +1,104 @@
+{
+  "_meta": {
+    "caliber": "loop-line configuration (slam_results/), NOT the full system",
+    "table3_source": "se3_metrics.json -> NLM-fullsystem (slam_results_scale_nlm/)",
+    "batch": "2026-10-14; closed-loop Town01 re-collected 2026-11"
+  },
+  "table1": {
+    "Town05Data_IMU_Fusion": {
+      "gt_len_m": 485.6,
+      "frames": 5000,
+      "nlm": {
+        "rmse": 41.14,
+        "drift": 14.3
+      },
+      "ekf": {
+        "rmse": 44.44,
+        "drift": 13.26
+      },
+      "vo": {
+        "rmse": 48.26,
+        "drift": 24.16
+      },
+      "exp_nodes": 175,
+      "templates": 175,
+      "loop_edges": 7
+    },
+    "Town03Data_IMU_Fusion": {
+      "gt_len_m": 473.5,
+      "frames": 5000,
+      "nlm": {
+        "rmse": 22.91,
+        "drift": 5.03
+      },
+      "ekf": {
+        "rmse": 23.36,
+        "drift": 5.14
+      },
+      "vo": {
+        "rmse": 49.1,
+        "drift": 17.59
+      },
+      "exp_nodes": 91,
+      "templates": 91,
+      "loop_edges": 7
+    },
+    "Town07Data_IMU_Fusion": {
+      "gt_len_m": 617.9,
+      "frames": 5000,
+      "nlm": {
+        "rmse": 39.49,
+        "drift": 13.17
+      },
+      "ekf": {
+        "rmse": 40.64,
+        "drift": 12.82
+      },
+      "vo": {
+        "rmse": 50.07,
+        "drift": 14.35
+      },
+      "exp_nodes": 270,
+      "templates": 270,
+      "loop_edges": 7
+    },
+    "Town10HDData_IMU_Fusion": {
+      "gt_len_m": 452.3,
+      "frames": 5000,
+      "nlm": {
+        "rmse": 18.61,
+        "drift": 1.57
+      },
+      "ekf": {
+        "rmse": 18.61,
+        "drift": 1.57
+      },
+      "vo": {
+        "rmse": 35.86,
+        "drift": 15.58
+      },
+      "exp_nodes": 481,
+      "templates": 481,
+      "loop_edges": 1
+    },
+    "KITTI07Data_IMU_Fusion": {
+      "gt_len_m": 692.1,
+      "frames": 1101,
+      "nlm": {
+        "rmse": 18.45,
+        "drift": 9.71
+      },
+      "ekf": {
+        "rmse": 22.09,
+        "drift": 8.33
+      },
+      "vo": {
+        "rmse": 27.84,
+        "drift": 9.86
+      },
+      "exp_nodes": 964,
+      "templates": 964,
+      "loop_edges": 11
+    }
+  }
+}

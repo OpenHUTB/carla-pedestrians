@@ -1,0 +1,50 @@
+{
+  "imu_quality": {
+    "clear_quality": 1,
+    "entry_score_at_least": 2.5,
+    "entry_windows": 2,
+    "exit_score_at_most": 2,
+    "exit_windows": 2,
+    "rough_max": 0.25,
+    "rough_min": 0.05,
+    "rough_scale": 0.25,
+    "score_grid_start_s": 0,
+    "score_window_s": 0.25
+  },
+  "numerics": {
+    "grid_abs_tolerance_s": 1e-12,
+    "log_pi_guard_rad": 1e-06,
+    "rotation_abs_tolerance": 1e-06
+  },
+  "visual_quality": {
+    "combine": "arithmetic_mean_of_four_clipped_components",
+    "floor": 0.1,
+    "ranges": {
+      "inlier_ratio": [
+        0.25,
+        1
+      ],
+      "pnp_correspondences": [
+        30,
+        1250
+      ],
+      "pnp_inliers": [
+        25,
+        1000
+      ],
+      "temporal_matches": [
+        0,
+        2500
+      ]
+    },
+    "ratio_consistency_abs_tolerance": 1e-12
+  },
+  "weight": {
+    "ema_beta": 0.25,
+    "fixed": 0.5,
+    "initial": 0.5,
+    "max_when_both_usable": 0.9,
+    "min_when_both_usable": 0.1,
+    "missing_quality": 0.5
+  }
+}
