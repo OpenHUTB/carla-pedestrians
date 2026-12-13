@@ -24,7 +24,7 @@ plt.rcParams.update({
     'font.family': 'serif',
     'font.serif': ['Times New Roman', 'DejaVu Serif'],
     'mathtext.fontset': 'stix',
-    'font.size': 7,
+    'font.size': 8.6,
     'axes.linewidth': 0.6,
     'xtick.major.width': 0.5,
     'ytick.major.width': 0.5,
@@ -57,17 +57,17 @@ def row_profile(A, B):
 def main():
     z = np.load(CACHE)
 
-    fig = plt.figure(figsize=(5.42, 2.80))
+    fig = plt.figure(figsize=(5.42, 3.30))
     gs = fig.add_gridspec(2, 3, width_ratios=[1.25, 1.0, 0.035],
                           height_ratios=[1.0, 1.0],
-                          left=0.085, right=0.935, top=0.90, bottom=0.265,
-                          wspace=0.26, hspace=0.42)
+                          left=0.125, right=0.93, top=0.895, bottom=0.275,
+                          wspace=0.30, hspace=0.55)
 
     ax = fig.add_subplot(gs[:, 0])
     ax.axvspan(-0.8, 7.5, color='0.93', lw=0)
     ax.axvspan(19.5, 27.8, color='0.93', lw=0)
-    ax.text(3.4, 0.727, 'sky / roofline', ha='center', va='bottom', fontsize=5.4, color='0.4')
-    ax.text(23.6, 0.727, 'road', ha='center', va='bottom', fontsize=5.4, color='0.4')
+    ax.text(3.4, 0.727, 'sky / roofline', ha='center', va='bottom', fontsize=7, color='0.4')
+    ax.text(23.6, 0.727, 'road', ha='center', va='bottom', fontsize=7, color='0.4')
 
     for setname, t, j, label, color, ls, lw in SERIES:
         prof = row_profile(z[f'{setname}:{t - 1}'], z[f'{setname}:{j - 1}'])
@@ -76,11 +76,11 @@ def main():
     ax.set_xlim(-0.8, 27.8)
     ax.set_ylim(0.72, 1.005)
     ax.set_yticks([0.75, 0.80, 0.85, 0.90, 0.95, 1.00])
-    ax.set_xlabel('patch row  (0 = top of frame, 27 = bottom)', fontsize=6.5)
-    ax.set_ylabel('cosine of row-mean token', fontsize=6.5)
-    ax.tick_params(labelsize=6, length=2)
+    ax.set_xlabel('patch row  (0 = top of frame, 27 = bottom)', fontsize=9.2)
+    ax.set_ylabel('cosine of row-mean token', fontsize=9.2)
+    ax.tick_params(labelsize=8.2, length=2.6)
     
-    ax.text(-0.03, 1.05, '(a)', transform=ax.transAxes, fontsize=7.5, fontweight='bold')
+    ax.text(-0.03, 1.05, '(a)', transform=ax.transAxes, fontsize=9, fontweight='bold')
 
     pairs = [('true  1065$\\to$7', 1065, 7), ('false  1101$\\to$148', 1101, 148)]
     maps = [patch_map(z[f'KITTI07Data_IMU_Fusion:{t - 1}'],
@@ -92,21 +92,21 @@ def main():
         im = axb.imshow(P, cmap='viridis', vmin=vmin, vmax=vmax, aspect='auto',
                         interpolation='nearest')
         axb.set_title(f'{label}   {float((P > 0.9).mean()) * 100:.0f}\\% of patches $>0.9$',
-                      fontsize=5.6, pad=2.5)
+                      fontsize=8.4, pad=3)
         axb.set_xticks([0, 18, 36])
-        axb.set_xticklabels(['0', '18', '36'], fontsize=5.5)
+        axb.set_xticklabels(['0', '18', '36'], fontsize=8.0)
         axb.set_yticks([0, 13, 27])
-        axb.set_yticklabels(['0', '13', '27'], fontsize=5.5)
-        axb.tick_params(length=1.8, width=0.5, pad=1.5)
-        axb.set_ylabel('patch row', fontsize=6)
+        axb.set_yticklabels(['0', '13', '27'], fontsize=8.0)
+        axb.tick_params(length=2.4, width=0.5, pad=2.2)
+        axb.set_ylabel('patch row', fontsize=8.8)
     handles, labels = ax.get_legend_handles_labels()
-    fig.legend(handles, labels, loc='lower center', ncol=3, fontsize=5.2, frameon=False,
-               handlelength=1.5, columnspacing=1.6, bbox_to_anchor=(0.5, 0.004))
+    fig.legend(handles, labels, loc='lower center', ncol=3, fontsize=8, frameon=False,
+               handlelength=1.4, columnspacing=1.2, bbox_to_anchor=(0.5, 0.012))
     cax = fig.add_subplot(gs[:, 2])
     cb = fig.colorbar(im, cax=cax)
-    cb.ax.tick_params(labelsize=5.2, length=1.8, width=0.5, pad=1.5)
-    cb.set_label('patch cosine', fontsize=5.8, labelpad=2)
-    fig.text(0.545, 0.955, '(b)', fontsize=7.5, fontweight='bold')
+    cb.ax.tick_params(labelsize=8.0, length=2.4, width=0.5, pad=2)
+    cb.set_label('patch cosine', fontsize=8.6, labelpad=2)
+    fig.text(0.545, 0.945, '(b)', fontsize=9, fontweight='bold')
 
     out = os.path.join(KBS, 'fig', 'patch_agreement.pdf')
     fig.savefig(out, dpi=400)
