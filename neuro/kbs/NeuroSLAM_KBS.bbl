@@ -218,8 +218,8 @@ M.~J. Milford, G.~F. Wyeth, Mapping a suburb with a single camera using a
 
 \bibitem{coelho2025openratslam2}
 F.~Coelho, J.~V.~T. Borges, P.~Padrao, J.~Fuentes, R.~R. Costa, L.~Hsu,
-  L.~Bobadilla, {OpenRatSLAM2}: A bioinspired {SLAM} approach for unmanned
-  surface vehicles, arXiv:2509.19522, \url{https://arxiv.org/abs/2509.19522}
+  L.~Bobadilla, Bioinspired {SLAM} approach for unmanned surface vehicle,
+  arXiv:2509.19522, \url{https://arxiv.org/abs/2509.19522}
   (2025).
 \newblock \href {https://doi.org/10.48550/arXiv.2509.19522}
   {\path{doi:10.48550/arXiv.2509.19522}}.
@@ -437,15 +437,18 @@ I.~Cvi{\v{s}}i{\'c}, I.~Markovi{\'c}, I.~Petrovi{\'c}, Soft2: Stereo visual
 
 \bibitem{Cvisic2017}
 I.~Cvi{\v{s}}i{\'c}, J.~{\v{C}}esi{\'c}, I.~Markovi{\'c}, I.~Petrovi{\'c},
-  Soft-slam: Computationally efficient stereo visual slam for autonomous uavs,
+  {SOFT-SLAM}: Computationally efficient stereo visual simultaneous localization
+  and mapping for autonomous unmanned aerial vehicles,
   Journal of Field Robotics 35~(4) (2018) 578--595.
 \newblock \href {https://doi.org/10.1002/rob.21762}
   {\path{doi:10.1002/rob.21762}}.
 
 \bibitem{VinsFusion2018}
-T.~Qin, J.~Pan, S.~Cao, S.~Shen, Vins-fusion: A robust and versatile
-  visual-inertial-state estimator with automatic configuration, arXiv preprint
-  arXiv:1808.00903 (2018).
+T.~Qin, S.~Cao, J.~Pan, S.~Shen, A general optimisation-based framework for
+  global pose estimation with multiple sensors, IET Cyber-Systems and Robotics
+  7~(1) (2025) e70023.
+\newblock \href {https://doi.org/10.1049/csy2.70023}
+  {\path{doi:10.1049/csy2.70023}}.
 
 \bibitem{MurArtal2017}
 R.~Mur-Artal, J.~D. Tard{\'o}s, {ORB-SLAM2}: An open-source {SLAM} system for

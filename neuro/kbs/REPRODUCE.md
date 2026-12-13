@@ -8,6 +8,22 @@ Environment: `pip install -r neuro/requirements.txt`; for the learned components
 (scale-head training, DINOv2 embeddings) additionally
 `pip install -r neuro/requirements-learned.txt`.
 
+## Release identity
+
+The version this document describes is tagged `kbs-submission-20261211` on
+branch `polish/pre-submission`. Cite the tag, not a bare branch name: the
+branch moves, the tag does not.
+
+```bash
+git fetch --tags && git checkout kbs-submission-20261211
+git rev-parse HEAD          # the exact commit the tagged numbers come from
+```
+
+The asset bundle carries its own `MANIFEST.sha256`; verify with
+`sha256sum -c MANIFEST.sha256` before running anything. Two things are
+deliberately outside the tag and the bundle: the raw CARLA frame trees and the
+SynPerData ground truth (Section 4, rows 1 and 6).
+
 ---
 
 ## 0. Pre-flight
@@ -20,7 +36,7 @@ Environment: `pip install -r neuro/requirements.txt`; for the learned components
 Re-run log against the released bundle (2026-11, six sequences): `check_datasets.py`
 passes on all; `compute_final_metrics.py` and `se3_metrics.py` reproduce the
 committed numbers **cell for cell** — loop-line 41.14 / 22.91 / 39.49 / 18.61 /
-18.45 m (Sim(3)) over the untuned core, the last of these being the bundle's stand-in for the printed KITTI cell (13.81, carried from the fine-tuned run); the `EKF` and `VO` columns are identical to Table 7, cross-check
+18.45 m (Sim(3)) over the untuned core, the last of these being the bundle's stand-in for the printed KITTI cell (13.94, carried from the fine-tuned run); the `EKF` and `VO` columns are identical to Table 7, cross-check
 `PASS`, closed-loop terminal drift 842.54 → 55.92 m (15.07×). What the bundle
 does *not* contain is listed in §1, "What the released asset bundle covers".
 
@@ -137,7 +153,7 @@ Expected (official relative translation error, \% of traversed distance):
 | EKF core | 94.72 | 72.09 | 22.09 | 38.20 |
 | full system | 101.06 | 75.15 | 18.45 | 46.91 |
 
-These eight numbers belong to the untuned core; the printed KITTI 07 entry of the loop-line column is the fine-tuned run (13.81) and is carried. `run_all_checks.py` (section E) recomputes the eight numbers above and compares them
+These eight numbers belong to the untuned core; the printed KITTI 07 entry of the loop-line column is the fine-tuned run (13.94) and is carried. `run_all_checks.py` (section E) recomputes the eight numbers above and compares them
 with `expected_values.json -> table6`, so Table~7 is no longer the one table
 whose rows had no machine check.
 
@@ -191,7 +207,7 @@ flag, and every cell carried over from an earlier batch with `"carried": true`
 |---|---|---|
 | `EKF`, `VO` (both calibers) | **recomputed** | 15 cells, all match Table 7 to the printed precision |
 | `NLM-loopline` (both calibers) | **recomputed** | 41.14 / 46.37 (Town05), 18.45 / 29.99 (KITTI 07, untuned 384-d core) |
-| `Ours` and loop-line on KITTI 07 (13.81 / 19.19) | carried | fine-tuned 128-d and true-VIO-core runs; the bundle's `slam_results_p2ft_t94` is the pre-fix Sim(3) version (23.33) |
+| `Ours` and loop-line on KITTI 07 (13.94 / 17.68) | carried | fine-tuned 128-d and true-VIO-core runs; the bundle's `slam_results_p2ft_t94` is the pre-fix Sim(3) version (23.33) |
 | `Ours` on 4 CARLA sets (18.07 / 15.31 / 28.75 / 14.44 Sim(3)) | carried | needs `slam_results_scale_nlm/`, not in the bundle |
 | `EKF+scale` (20.10 / 16.07 / 27.90 / 14.44) | carried | needs `_p11_backup_20261014/<seq>/fp_head030.txt` |
 | `ORB-only` (44.72 on Town05) | carried | needs `slam_results_orbonly/` |
@@ -374,6 +390,26 @@ depth-scale replay, DINOv2 embedding, the MATLAB NLM run and the S2-off replay;
 they keep the absolute paths of the acquisition machine and are included for
 provenance rather than as turnkey scripts. The replay itself uses the internal
 MATLAB NLM reference (`run_p2s.m`), which is not part of this repository.
+
+---
+
+### Figure 6 / §4.6 — common-window rescoring of the 120 s mono-inertial case
+
+The four rows of Figure 6 are each scored on their own sample set: 2,399 camera
+stamps for NeuroLocMap, the EKF core and pure VO, and OpenVINS's 1,144 poses.
+The text also quotes a re-scoring on the intersection.
+
+```bash
+python3 neuro/kbs/common_window_ate.py     # -> common_window_ate.json
+```
+
+Inputs (full run tree, not the small bundle): the 120 s re-collection
+`times.txt`, the OpenVINS TUM output, the dense ground truth, and
+`slam_results_t03_recap_fix/trajectories.mat`. The script first reproduces the
+published per-set rows (53.76 / 53.91 / 60.80 / 9.73 m Sim(3)) so a mismatch is
+visible immediately, then re-scores all four on the 2,345 stamps inside the
+overlap with OpenVINS interpolated onto that grid. Expected: 53.40 / 53.54 /
+58.55 / 9.66 m Sim(3) and 53.54 / 53.64 / 66.21 / 14.24 m SE(3).
 
 ---
 
