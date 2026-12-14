@@ -51,7 +51,7 @@ neuro/
 We provide pre-processed datasets with aligned IMU-visual data:
 - **Format**: MATLAB `.mat` files with synchronized timestamps
 - **Structure**: RGB images, IMU measurements, ground truth trajectories
-- **Download**: [Coming soon - will be hosted on cloud storage]
+- **Download**: [repro-assets-kbs branch](https://github.com/82540295/carla-pedestrians/tree/repro-assets-kbs) — 1,027 files, 235 MB, checksummed by `MANIFEST.sha256`
 
 ## 🚀 Quick Start
 
