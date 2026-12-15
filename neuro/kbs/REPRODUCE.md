@@ -24,6 +24,22 @@ The asset bundle carries its own `MANIFEST.sha256`; verify with
 deliberately outside the tag and the bundle: the raw CARLA frame trees and the
 SynPerData ground truth (Section 4, rows 1 and 6).
 
+### Table numbers in the 84-page submission build
+
+The build deposited with the journal moves two main-text tables into the
+supplement: the planarity table (Table 9 here) and the five-repeat table
+(Table 12 here) become Supplementary Tables S4 and S5. No number inside any
+table changes; only the numbering shifts. Read this document against that build
+with the mapping below.
+
+| this release (89 pp.) | submission build (84 pp.) |
+|---|---|
+| 1–8 | 1–8 |
+| 9 | Supplement, Table S4 |
+| 10–11 | 9–10 |
+| 12 | Supplement, Table S5 |
+| 13–19 | 11–17 |
+
 ---
 
 ## 0. Pre-flight
