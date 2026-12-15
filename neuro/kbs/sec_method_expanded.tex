@@ -169,9 +169,9 @@ Table~\ref{tab:states} states, for each entry, what the quantity means, what dri
         \midrule
         $(x,y)$ & position & m & IMU prediction; VO position & plotted over the graph; a wrong value leaves the mapped corridor \\
         $z$ & altitude & m & propagated; clamped to $z_0$ & inert by design, never estimated, no claim rests on it \\
-        $(v_x,v_y)$ & planar velocity & m\,s$^{-1}$ & IMU acceleration; VO velocity & must match the VO increment; a persistent offset marks a scale error \\
-        $v_z$ & vertical velocity & m\,s$^{-1}$ & clamped to zero & fixed by the planar motion model \\
-        $(\phi,\theta)$ & roll, pitch & rad & pinned level by row~U & exceeded on a sustained grade; cost measured in Table~\ref{tab:terrain} \\
+        $(v_x,v_y)$ & planar velocity & m/s & IMU acceleration; VO velocity & must match the VO increment; a persistent offset marks a scale error \\
+        $v_z$ & vertical velocity & m/s & clamped to zero & fixed by the planar motion model \\
+        $(\phi,\theta)$ & roll, pitch & rad & pinned level by row~U & exceeded on a sustained grade; cost measured in Supplementary Table~S4 \\
         $\psi$ & heading & rad & gyroscope; VO heading & compared with the head-direction population read-out \\
         $\log s$ & VO scale & -- & depth-scale branch; kinematic fallback & $\exp(\log s)$ converts VO units to metres; drift here leaves the shape right and the length wrong \\
         \bottomrule
@@ -201,7 +201,7 @@ with process noise and initial covariance fixed once for all sequences,
     \mathbf{P}_0&=\mathrm{diag}\big(2,2,0.5,\ 2,2,1,\ 0.05,0.05,0.05,\ 0.64\big),
 \end{aligned}
 \end{equation}
-ordered as $(p,v,\Theta,\log s)$: the entries of $\mathbf{Q}_c$ carry the units $\mathrm{m^2\,s^{-1}}$, $\mathrm{m^2\,s^{-3}}$, $\mathrm{rad^2\,s^{-1}}$ and $\mathrm{s^{-1}}$ (the tenth state is $\log s$, dimensionless, so its noise density is per second), and those of $\mathbf{P}_0$ the units $\mathrm{m^2}$, $\mathrm{m^2\,s^{-2}}$, $\mathrm{rad^2}$ and $1$; the scale variance $0.64$ corresponds to the $\sigma_0=0.8$ log prior, and $\log s$ starts at $0$ (unit scale). A pure-IMU dead-reckoning copy is maintained in parallel for diagnostic purposes; it is not a comparison row in the experiments, but the drift it accumulates over a full route is reported in Section~\ref{sec:experiments} as the measured cost of the frozen channel.
+ordered as $(p,v,\Theta,\log s)$: the entries of $\mathbf{Q}_c$ carry the units m$^2$/s, m$^2$/s$^3$, rad$^2$/s and 1/s (the tenth state is $\log s$, dimensionless, so its noise density is per second), and those of $\mathbf{P}_0$ the units $\mathrm{m^2}$, $\mathrm{m^2\,s^{-2}}$, $\mathrm{rad^2}$ and $1$; the scale variance $0.64$ corresponds to the $\sigma_0=0.8$ log prior, and $\log s$ starts at $0$ (unit scale). A pure-IMU dead-reckoning copy is maintained in parallel for diagnostic purposes; it is not a comparison row in the experiments, but the drift it accumulates over a full route is reported in Section~\ref{sec:experiments} as the measured cost of the frozen channel.
 
 The vertical entries of $\mathbf{Q}_c$ and $\mathbf{P}_0$ are non-zero because the prediction mixes axes through the rotation that maps body acceleration into the world frame, and a zero vertical variance would contradict a non-zero horizontal one. A single ungated update holds altitude and attitude in place: it runs after every visual correction instead of through a gate, observing $(z,\phi,\theta)$ against $(\text{init}_z,0,0)$ with $\mathbf{R}=\mathrm{diag}(25,\,0.01,\,0.01)$: the altitude row deliberately weak, the two attitude rows deliberately strong, and Table~\ref{tab:gates} carries it as row~U for that reason. Its attitude gain is $0.83$ on the first update and settles near $0.2$ at the deployed cadence (0.6 at a thirty-frame cadence), so roll and pitch reach level within a few frames. The altitude row is inert in the reported runs, because its prior is the same $\text{init}_z$ the clamp restores and its residual is therefore zero at every update, but it still compresses $\mathbf{P}_{zz}$ to a fixed point of $0.34$\,m$^2$ at 20\,Hz ($1.9$\,m$^2$ at a thirty-frame cadence), an order below the guard ceilings of $25$\,m$^2$ and $10$\,(m/s)$^2$. Those ceilings matter only if the clamp is lifted, and a 6-DoF filter would have to redesign this block rather than delete one line. The vertical magnitudes are the horizontal ones attenuated rather than separately tuned: $0.09$ against $0.18$ and $0.36$ against $0.72$ in $\mathbf{Q}_c$, $1$ against $2$ in the initial velocity variance, $0.5$ against $2$ in altitude.
 
@@ -298,11 +298,11 @@ Both kernels are separable Gaussians, and each sums to one, so the convolution p
 \end{equation}
 evaluated at $\sigma_{\mathrm{exc}}=1.5$ on $r_{\mathrm{exc}}=3$ and $\sigma_{\mathrm{inh}}=2$ on $r_{\mathrm{inh}}=2$, giving footprints of $7^3$ and $5^3$ cells. The released code walks the lattice once and, for every cell that holds activity, adds the kernel into that cell's neighbourhood, so the cost tracks the size of the active set and not the number of lattice sites. The inhibition reads the excited field, not the input; had both kernels read the same field, they would cancel pointwise,
 \begin{equation}
-    \tilde A_t=\mathcal{K}_{\mathrm{exc}}\circledast A^{\mathrm{g}}_{t-1},\qquad
-    A'_t=\tilde A_t-\mathcal{K}_{\mathrm{inh}}\circledast\tilde A_t ,
+    \tilde A_t=\mathcal{K}_{\mathrm{exc}}\ast A^{\mathrm{g}}_{t-1},\qquad
+    A'_t=\tilde A_t-\mathcal{K}_{\mathrm{inh}}\ast\tilde A_t ,
     \label{eq:grid_conv}
 \end{equation}
-where \(\circledast\) is 3-D circular convolution on the torus, so the packet is spread by the excitation before the inhibition acts on it. A projection then removes the background and restores unit mass,
+where \(\ast\) denotes 3-D circular convolution on the torus, so the packet is spread by the excitation before the inhibition acts on it. A projection then removes the background and restores unit mass,
 \begin{equation}
     P_\theta(A)=\frac{[A-\theta]_+}{\lVert[A-\theta]_+\rVert_1},\qquad
     [\cdot]_+=\max(0,\cdot),\quad \theta_g=2\times10^{-4},
@@ -319,7 +319,7 @@ The single packet follows from the asymmetry of the kernel pair, $7^3$ at $\sigm
 
 \textbf{Head direction.} The head-direction layer repeats the same construction on a different lattice, $A^{\mathrm{h}}\in\mathbb{R}^{N_\psi\times N_h}$ with $N_\psi=N_h=36$ and a $10^\circ$ azimuth bin,
 \begin{equation}
-    A^{\mathrm{h}}_t=P_{\theta_h}\Big(\Pi(\Delta^{\psi}_t)\,\mathcal{K}^{\mathrm{h}}\circledast A^{\mathrm{h}}_{t-1}\Big),\qquad
+    A^{\mathrm{h}}_t=P_{\theta_h}\Big(\Pi(\Delta^{\psi}_t)\,\mathcal{K}^{\mathrm{h}}\ast A^{\mathrm{h}}_{t-1}\Big),\qquad
     \Delta^{\psi}_t=\big(\lfloor\gamma_\psi r^{\mathrm{f}}\Delta t\rfloor,\ \lfloor\gamma_h v^{\mathrm{f}}_z\Delta t\rfloor\big),
     \label{eq:hd_update}
 \end{equation}
@@ -328,7 +328,7 @@ with $\theta_h=\theta_g$ and the gains of Table~\ref{tab:gains}. Height is a nom
 \begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{fig/3d_grid_cell_network.pdf}
-    \caption{The grid-cell layer drawn as the quantities it computes. (a)~A horizontal slice at $\hat z_t$ through the $36^3$ population: path integration keeps a single packet of unit mass, and the centre of mass of that packet is the position readout, so no separate place-cell population is needed. (b)~The excitation kernel of one cell, $7\times7\times7$ with $\sigma=1.5$ cells per axis, applied as a direct stencil around the cells that carry energy, drawn on the torus where the neighbours of index $0$ are the cells at index $35$; the wider $5\times5\times5$ inhibition ($\sigma=2$) is the second half of the same update. (c)~One frame in the order it is executed: the fused kinematics supply the sub-cell shift, excitation and inhibition with $L_1$ renormalisation leave a single bump, and the bump is decoded into $\hat{\mathbf{p}}_t$ and $\hat\psi_t$. The injection of a matched template is drawn where it would act; the released configuration never arms that pathway, so drift is corrected by the experience map of Section~\ref{sec:loop_closure}.}
+    \caption{The grid-cell layer drawn as the quantities it computes. (a)~A horizontal slice at $\hat z_t$ through the $36^3$ population: path integration keeps a single packet of unit mass, and the centre of mass of that packet is the position readout, so no separate place-cell population is needed. (b)~The excitation kernel of one cell, $7\times7\times7$ with $\sigma=1.5$ cells per axis, applied as a direct stencil around the cells that carry energy, drawn on the torus where the neighbours of index $0$ are the cells at index $35$; the wider $5\times5\times5$ inhibition ($\sigma=2$) is the second half of the same update. (c)~One frame in the order it is executed: the fused kinematics supply the sub-cell shift, excitation and inhibition with $L_1$ renormalisation leave a single bump, and the bump is decoded into $\hat{\mathbf{p}}_t$ and $\hat\psi_t$. A matched template would inject $E_0(30-e^{1.2d_m})/30$ at that point; the released configuration never arms that pathway, so drift is corrected by the experience map of Section~\ref{sec:loop_closure}.}
     \label{fig:3D_grid_cell_network}
 \end{figure*}
 
@@ -384,7 +384,7 @@ where $\tau_{VT} = 0.08$ is the visual template matching threshold and $d_{\math
         Sequential edge & relative pose increment between consecutive nodes & m, rad & EKF increment & no \\
         Loop edge & candidate similarity, persistence streak, orientation difference, accepted flag, residual & ---, frames, deg, bool, m & loop module & no \\
         Cell layers & grid-cell and head-direction activity & rate & attractor update & yes (state) \\
-        Constants and calibration & $\tau_{VT}$, $\tau_{loop}$, 15-frame persistence, $60^\circ$ orientation, drift rate $\rho$ and its coverage & ---, frames, deg, m\,m$^{-1}$, share & offline sweep and calibration & only by re-tuning or recalibration \\
+        Constants and calibration & $\tau_{VT}$, $\tau_{loop}$, 15-frame persistence, $60^\circ$ orientation, drift rate $\rho$ and its coverage & ---, frames, deg, m/m, share & offline sweep and calibration & only by re-tuning or recalibration \\
         \bottomrule
     \end{tabularx}
 \end{table}
