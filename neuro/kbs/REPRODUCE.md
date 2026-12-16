@@ -24,21 +24,33 @@ The asset bundle carries its own `MANIFEST.sha256`; verify with
 deliberately outside the tag and the bundle: the raw CARLA frame trees and the
 SynPerData ground truth (Section 4, rows 1 and 6).
 
-### Table numbers in the 84-page submission build
+### Table numbers in the submission build (81 pp.)
 
-The build deposited with the journal moves two main-text tables into the
-supplement: the planarity table (Table 9 here) and the five-repeat table
-(Table 12 here) become Supplementary Tables S4 and S5. No number inside any
-table changes; only the numbering shifts. Read this document against that build
-with the mapping below.
+The build deposited with the journal has 18 tables over 81 pages. This document was
+first written against the 89-page release, whose numbering is retired; two of its
+tables no longer sit in the main text, planarity being Supplementary Table S4 and the
+five-repeat table Supplementary Table S5. The current order is:
 
-| this release (89 pp.) | submission build (84 pp.) |
+| Table | Content |
 |---|---|
-| 1–8 | 1–8 |
-| 9 | Supplement, Table S4 |
-| 10–11 | 9–10 |
-| 12 | Supplement, Table S5 |
-| 13–19 | 11–17 |
+| 1 | comparison of bio-inspired frameworks |
+| 2 | the ten state entries |
+| 3 | observation branches of the fusion core |
+| 4 | path-integration gains and cell sizes |
+| 5 | the five record types |
+| 6 | deployed loop-closure gate set |
+| 7 | the three query schemas |
+| 8 | the functional chain |
+| 9 | dataset characteristics |
+| 10 | ablation ladder |
+| 11 | main results, two calibers |
+| 12 | per-module runtime |
+| 13 | biological ablation |
+| 14 | loop-candidate audit |
+| 15 | closed-loop benchmark |
+| 16 | candidate pairs on KITTI 07 |
+| 17 | loop-gate sweep |
+| 18 | external comparison |
 
 ---
 
@@ -52,7 +64,7 @@ with the mapping below.
 Re-run log against the released bundle (2026-11, six sequences): `check_datasets.py`
 passes on all; `compute_final_metrics.py` and `se3_metrics.py` reproduce the
 committed numbers **cell for cell** — loop-line 41.14 / 22.91 / 39.49 / 18.61 /
-18.45 m (Sim(3)) over the untuned core, the last of these being the bundle's stand-in for the printed KITTI cell (13.94, carried from the fine-tuned run); the `EKF` and `VO` columns are identical to Table 7, cross-check
+18.45 m (Sim(3)) over the untuned core, the last of these being the bundle's stand-in for the printed KITTI cell (13.94, carried from the fine-tuned run); the `EKF` and `VO` columns are identical to Table 11, cross-check
 `PASS`, closed-loop terminal drift 842.54 → 55.92 m (15.07×). What the bundle
 does *not* contain is listed in §1, "What the released asset bundle covers".
 
@@ -60,19 +72,14 @@ does *not* contain is listed in §1, "What the released asset bundle covers".
 
 ## 1. Table by table
 
-Manuscript table numbering (as compiled in `NeuroSLAM_KBS.pdf`): Table 1 =
-related-work comparison, Table 2 = observation branches and thresholds, Table 3 =
-path-integration gains, Table 4 = the deployed loop-closure gate set, Table 5 =
-planarity of the evaluated routes, Table 6 = dataset characteristics, Table 7 =
-main results, Table 8 = per-module runtime, Table 9 = biological ablation,
-Table 10 = closed-loop benchmark, Table 11 = loop-gate threshold sweep, Table 12
-= external comparison. Tables 1, 3, 4, 9 and 11 carry no standalone section
-below; their values live in the JSON files in this directory and are
-cross-checked by `run_all_checks.py` where a machine check exists. The internal JSON keys `table1` / `table3` in
-`expected_values.json` predate the renumbering and refer to the datasets and
+Manuscript table numbering (as compiled in `NeuroSLAM_KBS.pdf`, 81 pp.) follows the list
+above. Tables 1, 2, 4--8, 10, 13, 14, 16 and 17 have no standalone section below; their
+values live in the JSON files in this directory and are cross-checked by
+`run_all_checks.py` where a machine check exists. The internal JSON keys `table1` /
+`table3` in `expected_values.json` predate the renumbering and refer to the datasets and
 results tables respectively.
 
-### Table 5 — planarity of the evaluated routes
+### Table S4 — planarity of the evaluated routes
 
 `python3 neuro/kbs/src/terrain_stats.py --root <repro_assets>/datasets --json terrain.json`
 reads each sequence's `ground_truth.txt` and writes the per-sequence extremes of
@@ -96,7 +103,7 @@ the vertical excursion over route length: Town05 0.44 / 0.000 / 0.00,
 Town03 9.58 / 0.113 / 0.97, Town07 5.05 / 0.013 / 0.91,
 Town10HD 0.43 / 0.000 / 0.00, KITTI 07 3.64 / 0.000 / 0.06.
 
-### Dead-reckoning bound (the paragraph after Table 5)
+### Dead-reckoning bound (the dead-reckoning paragraph)
 
 `python3 neuro/kbs/src/imu_dead_reckoning.py --root <repro_assets>/datasets --json imu_dr.json`
 integrates each route's `aligned_imu.txt` with no visual, depth or map input:
@@ -109,13 +116,13 @@ reaching 414 m at 60 s and 98.7 km at 250 s. The verified output is `imu_dr.json
 in this directory. The first record of every IMU file is a device-initialisation
 artefact and is filtered out by an acceleration-magnitude test.
 
-### Table 6 — dataset characteristics
+### Table 9 — dataset characteristics
 Not a computed table: lengths and frame counts come from the collection logs,
 and the template/node/link counts are the ones written into
 `neuro/kbs/final_metrics.json` by step 2 below (`NUM_EXPS`, template count,
 accepted-link count per sequence).
 
-### Table 2 — observation branches and thresholds
+### Table 3 — observation branches and thresholds
 The thresholds are source constants, not a produced table. Authoritative file:
 `neuro/00_collect_data/IMU_Vision_Fusion_EKF.py`, constant block at the top
 (`R_heading`, `R_vel`, `R_att`, `R_pos`, `R_Z_PRIOR`, `SCALE_R_BASE`,
@@ -141,9 +148,9 @@ those numbers (17.75 / 44.01 / 23.13 / 23.12 / 40.99 m) cannot be recomputed her
 are recorded in the same JSON for traceability and are available from the authors on
 request.
 
-### Table 8 — per-module runtime and throughput
+### Table 12 — per-module runtime and throughput
 The timing numbers (67--76~FPS on the four CARLA towns, 39~FPS / 25.6~ms on
-KITTI~07, and the per-module shares in Table~8) come from full `matlab -batch`
+KITTI~07, and the per-module shares in Table~12) come from full `matlab -batch`
 wall-clock runs plus one MATLAB-profiler pass on a 250-frame KITTI~07 subset;
 the underlying measurements (per-town frame counts, wall clock, ms/frame,
 profiler shares) are kept in the internal measurement log that is not part of
@@ -154,7 +161,7 @@ shares are quoted from the profiler pass because profiler overhead inflates
 absolute times (34.4 vs 25.6~ms/frame); the end-to-end FPS numbers are from the
 clean wall-clock runs.
 
-### Table 12 — external comparison (our rows)
+### Table 18 — external comparison (our rows)
 Only our own rows are recomputable; the published rows are literature values
 taken from the KITTI odometry leaderboard and from the original papers.
 
@@ -170,13 +177,13 @@ Expected (official relative translation error, \% of traversed distance):
 | full system | 101.06 | 75.15 | 18.45 | 46.91 |
 
 These eight numbers belong to the untuned core; the printed KITTI 07 entry of the loop-line column is the fine-tuned run (13.94) and is carried. `run_all_checks.py` (section E) recomputes the eight numbers above and compares them
-with `expected_values.json -> table6`, so Table~7 is no longer the one table
+with `expected_values.json -> table6`, so Table~11 is no longer the one table
 whose rows had no machine check.
 
-### Table 7 — main results (5 scenarios × 2 calibers)
+### Table 11 — main results (5 scenarios × 2 calibers)
 ```bash
-python3 neuro/kbs/se3_metrics.py               # -> se3_metrics.json : Table 7, all four configurations × both calibers
-python3 neuro/kbs/compute_final_metrics.py     # -> final_metrics.json : loop-line caliber only (Table 6 counts + §4.4 ablation row)
+python3 neuro/kbs/se3_metrics.py               # -> se3_metrics.json : Table 11, all four configurations × both calibers
+python3 neuro/kbs/compute_final_metrics.py     # -> final_metrics.json : loop-line caliber only (Table 9 counts + §4.4 ablation row)
 ```
 
 Both scripts honour `NLM_DATA_ROOT`, so the released bundle can be evaluated in place
@@ -192,16 +199,16 @@ full system.** Prepare them per sequence before running either script:
 
 | directory / file | configuration it holds | used by |
 |---|---|---|
-| `slam_results_scale_nlm/trajectories.mat` | **full system** (EKF core + scale head + loop line) — this is the `Ours` column of Table 7 | `se3_metrics.py` → `NLM-fullsystem` |
+| `slam_results_scale_nlm/trajectories.mat` | **full system** (EKF core + scale head + loop line) — this is the `Ours` column of Table 11 | `se3_metrics.py` → `NLM-fullsystem` |
 | `slam_results/trajectories.mat` | loop line only, no scale branch | `se3_metrics.py` → `NLM-loopline`; `compute_final_metrics.py` → `nlm` |
 | `slam_results_orbonly/trajectories.mat` | loop line with classical ORB descriptors (§4.4 ablation) | `se3_metrics.py` → `ORB-only` |
 | `_p11_backup_20261014/<seq>/fp_head030.txt` | EKF core + scale head, no loop (dead-band 0.30 replay) | `se3_metrics.py` → `EKF+scale` |
 
 Consequently `final_metrics.json` reports the **loop-line** value (Town05:
-41.14 m), not the 18.07 m quoted in Table 7; the full-system column must be
+41.14 m), not the 18.07 m quoted in Table 11; the full-system column must be
 read from `se3_metrics.json`. Run both scripts, and compare against
-`se3_metrics.json` for Table 7 and against `final_metrics.json` only for the
-Table 6 counts and the "loop line over the unscaled EKF core" ablation row.
+`se3_metrics.json` for Table 11 and against `final_metrics.json` only for the
+Table 9 counts and the "loop line over the unscaled EKF core" ablation row.
 
 Data roots are overridable, so the released asset bundle can be evaluated
 without copying it into `neuro/data/`:
@@ -221,13 +228,13 @@ flag, and every cell carried over from an earlier batch with `"carried": true`
 
 | column | status in the asset bundle | note |
 |---|---|---|
-| `EKF`, `VO` (both calibers) | **recomputed** | 15 cells, all match Table 7 to the printed precision |
+| `EKF`, `VO` (both calibers) | **recomputed** | 15 cells, all match Table 11 to the printed precision |
 | `NLM-loopline` (both calibers) | **recomputed** | 41.14 / 46.37 (Town05), 18.45 / 29.99 (KITTI 07, untuned 384-d core) |
 | `Ours` and loop-line on KITTI 07 (13.94 / 17.68) | carried | fine-tuned 128-d and true-VIO-core runs; the bundle's `slam_results_p2ft_t94` is the pre-fix Sim(3) version (23.33) |
 | `Ours` on 4 CARLA sets (18.07 / 15.31 / 28.75 / 14.44 Sim(3)) | carried | needs `slam_results_scale_nlm/`, not in the bundle |
 | `EKF+scale` (20.10 / 16.07 / 27.90 / 14.44) | carried | needs `_p11_backup_20261014/<seq>/fp_head030.txt` |
 | `ORB-only` (44.72 on Town05) | carried | needs `slam_results_orbonly/` |
-| KITTI 09 row (Table 7 and Supplementary S.3) | **regenerated** | sequence assembled from the public raw drive on 2026-12-01; the four rows are rerunnable, see the S.3 note above |
+| KITTI 09 row (Table 11 and Supplementary S.3) | **regenerated** | sequence assembled from the public raw drive on 2026-12-01; the four rows are rerunnable, see the S.3 note above |
 
 To close the three carried groups, run this on the machine that holds the
 original run tree — it copies what the evaluator needs (inputs, the closed-loop
@@ -310,10 +317,10 @@ only sensitive route (5 true / 5 false at 0.88, 3 true / 1 false at 0.94, 2 true
 ground-truth spacing of each accepted pair, and **not** ATE: the relaxation that
 turns an event set into a trajectory lives in the MATLAB reference, so this is
 the part of the sweep the released features alone can answer. It backs no table.
-Table 11 is the KITTI 07 sweep and is reproduced through the MATLAB drivers, and
+Table 17 is the KITTI 07 sweep and is reproduced through the MATLAB drivers, and
 the 09 sweep is Supplementary S.3.
 
-### Table 10 — closed-loop benchmark (§4.5; six repeats and the archived run)
+### Table 15 — closed-loop benchmark (§4.5; six repeats and the archived run)
 Route: Town01 **turnaround** (out-and-back on the same streets), re-collected as
 an empty town — same sensor suite, 20 Hz logging and 12 km/h speed command as the
 five main sequences, but no background traffic, so the measured drift is
@@ -322,7 +329,7 @@ realized average 6.3 km/h; 36 accepted loop-closure events.
 
 Caliber: **anchored Sim(3)** — the similarity transform is fitted on the first
 100 frames and then applied unchanged to the whole trajectory (stricter than the
-full-Sim(3) refit of Table 7, which would absorb the drift the benchmark is meant
+full-Sim(3) refit of Table 11, which would absorb the drift the benchmark is meant
 to expose). The quantity reported in §4.5 is the **terminal error** (last-frame
 position error after the anchored fit), *not* the RMSE over the whole trajectory.
 `kb_s2_se3_check` prints both and labels the caliber, because an earlier version
@@ -360,7 +367,7 @@ Ground truth length 881.5 m over 10000 frames; 36 accepted events
 842.54 / 55.92 = 15.07, the "15x" of §4.5; it is the smallest of the seven
 pairings, because the archived core drift exceeds every repeat.
 
-### Table 10, upper block — six repeats and the two controls
+### Table 15, upper block — six repeats and the two controls
 
 The six closed-loop repeats, the length-matched one-way control, the s1
 re-acquisition and the five Town05 repeats are distributed as
@@ -490,12 +497,12 @@ Cover letter: `cover_letter_KBS.tex`. Highlights: `highlights.tex`.
 |---|---|
 | processed CARLA sequences not hosted | minimal asset bundle (six sequences, ground truth + EKF/VO + loop-line trajectories) is released; full raw frames available on request |
 | `Ours` column on the 4 CARLA sets, `EKF+scale` column, `ORB-only` ablation | artifacts not in the released bundle; use `export_repro_bundle.py` on the original run tree to package them, then re-run `se3_metrics.py` |
-| KITTI 09 row (Table 7 and Supplementary S.3) | regenerated from the public raw drive on 2026-12-01 (6.55 GB download, assembled by `kitti09_assemble_raw.py`); rerun the two `P2FT94_KITTI09*.m` drivers to reproduce all four rows |
+| KITTI 09 row (Table 11 and Supplementary S.3) | regenerated from the public raw drive on 2026-12-01 (6.55 GB download, assembled by `kitti09_assemble_raw.py`); rerun the two `P2FT94_KITTI09*.m` drivers to reproduce all four rows |
 | EKF gate thresholds not swept by a shipped script | fixed before the ablation runs, values are source constants |
 | `*.m` legacy scripts | kept for provenance; published numbers come from the Python path |
 | SynPerData ground truth (`01_SynPerData_GT.txt`) | not in the repository nor in the asset bundle; point `NLM_GT_ROOT` at your own copy if you rerun `neuro/06_main/run_main.m` |
 | Repeat replay (`run_p2s.m`) | part of the internal MATLAB NLM reference, not shipped; `repeats/` carries the acquisition and evaluation scripts, and the bundle carries the archived trajectories |
-| Table 8 raw timing runs | the two MATLAB drivers (`FPS_CLEAN_RUN.m`, `FPS_PROBE_RUN.m`) were session scripts under `/tmp` and are not in the repository; the measured values are kept in an internal log, but the measurement cannot be re-executed from the repo alone |
+| Table 12 raw timing runs | the two MATLAB drivers (`FPS_CLEAN_RUN.m`, `FPS_PROBE_RUN.m`) were session scripts under `/tmp` and are not in the repository; the measured values are kept in an internal log, but the measurement cannot be re-executed from the repo alone |
 
 `se3_metrics.json` records this itself: computed cells are plain, carried cells
 carry `"carried": true`, and `_meta.configs_carried` lists them.
