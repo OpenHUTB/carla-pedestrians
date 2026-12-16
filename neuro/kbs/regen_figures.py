@@ -411,7 +411,9 @@ def fig_ablation(ta, tb, mpa):
         L = data_len[ds]
         s = np.linalg.norm(np.diff(np.column_stack([mp['x'], mp['y']]), axis=0), axis=1)
         arc = np.concatenate([[0], np.cumsum(s)])
-        ax.plot(arc / L * 100, mp['growth'], **style_cfg[ds], lw=1.3,
+        # Normalise by the experience map's own arc length: its scale differs from
+        # the ground-truth path length, so dividing by L truncates some curves.
+        ax.plot(arc / arc[-1] * 100, mp['growth'], **style_cfg[ds], lw=1.3,
                 label=f'{ds} ({mp["n_templates"]})')
     ax.axhline(5, color='k', lw=1.2, ls='-', label='RatSLAM ($\\sim$5 templates)')
     ax.set_xlabel('Trajectory Progress (% of length)', fontsize=fs)
@@ -420,7 +422,7 @@ def fig_ablation(ta, tb, mpa):
     ax.set_xlim(0, 100)
     ax.set_ylim(0, max(maps[d]['growth'].max() for d in ds_list) * 1.12)
     style_ax(ax, fs)
-    ax.legend(fontsize=fs - 1.0, frameon=True, loc='upper left', ncol=2,
+    ax.legend(fontsize=fs - 1.8, frameon=True, loc='upper left', ncol=1,
               handlelength=1.4, columnspacing=1.0, borderaxespad=0.2)
 
     fig.tight_layout(pad=1.0)

@@ -54,9 +54,9 @@ T.~Solstad, C.~N. Boccara, E.~Kropff, M.-B. Moser, E.~I. Moser, Representation
 
 \bibitem{milford2004ratslam}
 M.~J. Milford, G.~F. Wyeth, D.~Prasser, Ratslam: A hippocampal model for
-  simultaneous localization and mapping, IEEE International Conference on
-  Robotics and Automation (2004) 403--408\href
-  {https://doi.org/10.1109/ROBOT.2004.1307183}
+  simultaneous localization and mapping, in: IEEE International Conference on
+  Robotics and Automation, IEEE, 2004, pp. 403--408.
+\newblock \href {https://doi.org/10.1109/ROBOT.2004.1307183}
   {\path{doi:10.1109/ROBOT.2004.1307183}}.
 
 \bibitem{milford2010persistent}
@@ -146,9 +146,9 @@ R.~Mahony, T.~Hamel, J.~Pflimlin, Nonlinear complementary filters on the
 
 \bibitem{Madgwick2011}
 S.~O.~H. Madgwick, A.~J.~L. Harrison, R.~Vaidyanathan, Estimation of imu and
-  marg orientation using a gradient descent algorithm, IEEE International
-  Conference on Rehabilitation Robotics (2011) 1--7\href
-  {https://doi.org/10.1109/ICORR.2011.5975346}
+  marg orientation using a gradient descent algorithm, in: IEEE International
+  Conference on Rehabilitation Robotics, 2011, pp. 1--7.
+\newblock \href {https://doi.org/10.1109/ICORR.2011.5975346}
   {\path{doi:10.1109/ICORR.2011.5975346}}.
 
 \bibitem{Angelaki2004}
@@ -165,8 +165,9 @@ K.~E. Cullen, The vestibular system: multimodal integration and encoding of
   {\path{doi:10.1016/j.tins.2011.12.001}}.
 
 \bibitem{niu2025esvo2}
-J.~Niu, et~al., {ESVO2}: Direct visual-inertial odometry with stereo event
-  cameras, IEEE Transactions on Robotics 41 (2025) 2164--2183.
+J.~Niu, S.~Zhong, X.~Lu, S.~Shen, G.~Gallego, Y.~Zhou, {ESVO2}: Direct
+  visual-inertial odometry with stereo event cameras, IEEE Transactions on
+  Robotics 41 (2025) 2164--2183.
 \newblock \href {https://doi.org/10.1109/TRO.2025.3548523}
   {\path{doi:10.1109/TRO.2025.3548523}}.
 
@@ -178,8 +179,8 @@ X.~Lu, Y.~Zhou, J.~Mai, K.~Dai, Y.~Xu, S.~Shen, Event-based visual-inertial
   {\path{doi:10.1109/TRO.2025.3584544}}.
 
 \bibitem{zhao2026resemgs}
-Z.~Zhao, Q.~Liu, D.~Li, Z.~Li, T.~Xia, C.~Yan, Q.~Li, et~al., {ReSemGS-SLAM}:
-  Real-time semantic {Gaussian} splatting {SLAM} based on semantic consistency
+Z.~Zhao, Q.~Liu, D.~Li, Z.~Li, T.~Xia, C.~Yan, Q.~Li, {ReSemGS-SLAM}: Real-time
+  semantic {Gaussian} splatting {SLAM} based on semantic consistency
   perception, Knowledge-Based Systems 344 (2026) 116055.
 \newblock \href {https://doi.org/10.1016/j.knosys.2026.116055}
   {\path{doi:10.1016/j.knosys.2026.116055}}.
@@ -219,8 +220,7 @@ M.~J. Milford, G.~F. Wyeth, Mapping a suburb with a single camera using a
 \bibitem{coelho2025openratslam2}
 F.~Coelho, J.~V.~T. Borges, P.~Padrao, J.~Fuentes, R.~R. Costa, L.~Hsu,
   L.~Bobadilla, Bioinspired {SLAM} approach for unmanned surface vehicle,
-  arXiv:2509.19522, \url{https://arxiv.org/abs/2509.19522}
-  (2025).
+  arXiv:2509.19522, \url{https://arxiv.org/abs/2509.19522} (2025).
 \newblock \href {https://doi.org/10.48550/arXiv.2509.19522}
   {\path{doi:10.48550/arXiv.2509.19522}}.
 
@@ -345,8 +345,9 @@ W.~Lin, T.~Liu, K.~Ren, Q.~Chen, Cross-domain {UAV} pose estimation: A novel
   {\path{doi:10.1016/j.knosys.2025.113449}}.
 
 \bibitem{li2026rim}
-X.~Li, et~al., {RIM}: A retrieval-in-matching framework for cross-domain global
-  visual localization of {UAVs}, Knowledge-Based Systems (2026).
+X.~Li, S.~Duan, S.~Wang, Z.~Mao, B.~Hu, G.~Zhang, {RIM}: A
+  retrieval-in-matching framework for cross-domain global visual localization
+  of {UAVs}, Knowledge-Based Systems 352 (2026) 117027.
 \newblock \href {https://doi.org/10.1016/j.knosys.2026.117027}
   {\path{doi:10.1016/j.knosys.2026.117027}}.
 
@@ -411,6 +412,13 @@ M.~J. Milford, G.~F. Wyeth, {SeqSLAM}: Visual route-based navigation for sunny
 \newblock \href {https://doi.org/10.1109/ICRA.2012.6224623}
   {\path{doi:10.1109/ICRA.2012.6224623}}.
 
+\bibitem{VinsFusion2018}
+T.~Qin, S.~Cao, J.~Pan, S.~Shen, A general optimisation-based framework for
+  global pose estimation with multiple sensors, IET Cyber-Systems and Robotics
+  7~(1) (2025) e70023.
+\newblock \href {https://doi.org/10.1049/csy2.70023}
+  {\path{doi:10.1049/csy2.70023}}.
+
 \bibitem{teed2021droid}
 Z.~Teed, J.~Deng, Droid-slam: Deep visual slam for monocular, stereo, and rgb-d
   cameras, in: Advances in Neural Information Processing Systems (NeurIPS),
@@ -437,18 +445,11 @@ I.~Cvi{\v{s}}i{\'c}, I.~Markovi{\'c}, I.~Petrovi{\'c}, Soft2: Stereo visual
 
 \bibitem{Cvisic2017}
 I.~Cvi{\v{s}}i{\'c}, J.~{\v{C}}esi{\'c}, I.~Markovi{\'c}, I.~Petrovi{\'c},
-  {SOFT-SLAM}: Computationally efficient stereo visual simultaneous localization
-  and mapping for autonomous unmanned aerial vehicles,
-  Journal of Field Robotics 35~(4) (2018) 578--595.
+  {SOFT-SLAM}: Computationally efficient stereo visual simultaneous
+  localization and mapping for autonomous unmanned aerial vehicles, Journal of
+  Field Robotics 35~(4) (2018) 578--595.
 \newblock \href {https://doi.org/10.1002/rob.21762}
   {\path{doi:10.1002/rob.21762}}.
-
-\bibitem{VinsFusion2018}
-T.~Qin, S.~Cao, J.~Pan, S.~Shen, A general optimisation-based framework for
-  global pose estimation with multiple sensors, IET Cyber-Systems and Robotics
-  7~(1) (2025) e70023.
-\newblock \href {https://doi.org/10.1049/csy2.70023}
-  {\path{doi:10.1049/csy2.70023}}.
 
 \bibitem{MurArtal2017}
 R.~Mur-Artal, J.~D. Tard{\'o}s, {ORB-SLAM2}: An open-source {SLAM} system for
