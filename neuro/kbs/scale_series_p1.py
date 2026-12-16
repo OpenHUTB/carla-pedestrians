@@ -30,6 +30,11 @@ SEQUENCES = {
         "gt": "ground_truth.txt", "vo": "visual_odometry.txt", "imu": "aligned_imu.txt",
         "K": K_CARLA, "carla": True, "img": r"(\d+)\.png",
     },
+    "Town03Recap": {
+        "dir": BASE / "01_NeuroSLAM_Datasets" / "Town03RecapData_IMU_Fusion",
+        "gt": "ground_truth.txt", "vo": "visual_odometry.txt", "imu": "aligned_imu.txt",
+        "K": K_CARLA, "carla": True, "img": r"(\d+)\.png",
+    },
     "Town07": {
         "dir": BASE / "01_NeuroSLAM_Datasets" / "Town07Data_IMU_Fusion",
         "gt": "ground_truth.txt", "vo": "visual_odometry.txt", "imu": "aligned_imu.txt",
@@ -321,7 +326,11 @@ def main():
         try:
             import torch  # noqa
             torch_ok = torch.cuda.is_available()
-            print(f"[daV2] torch available, cuda={torch_ok}")
+            try:
+                torch_ok = True  # DAv2 small model is usable on CPU for the 160x120 recap images
+            except Exception:
+                pass
+            print(f"[daV2] torch available, cuda={torch.cuda.is_available()}")
         except Exception as e:
             print(f"[daV2] torch 不可用, 跳过 DAv2-PnP: {e}")
 
@@ -358,7 +367,7 @@ def main():
         if args.with_davl2 and torch_ok:
             try:
                 s_depth, s_depth_inl, d_stat, n_ok, n_tot = davn2_pnp_scale_seq(
-                    cfg, data, device="cuda", max_frames=args.davl2_frames)
+                    cfg, data, device=("cuda" if torch.cuda.is_available() else "cpu"), max_frames=args.davl2_frames)
                 s_depth_win = windowed_median(s_depth, W)
                 res["davn2_perframe"] = est_metrics(s_depth, s_gt)
                 res["davn2_perframe"]["n_ok"] = int(n_ok)
