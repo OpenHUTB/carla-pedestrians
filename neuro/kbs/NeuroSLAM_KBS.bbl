@@ -387,6 +387,13 @@ A.~Rosinol, A.~Violette, M.~Abate, N.~Hughes, Y.~Chang, J.~Shi, A.~Gupta,
 \newblock \href {https://doi.org/10.1177/02783649211056674}
   {\path{doi:10.1177/02783649211056674}}.
 
+\bibitem{kosiorek2017hierarchical}
+A.~R. Kosiorek, A.~Bewley, I.~Posner,
+  \href{https://arxiv.org/abs/1706.03256}{Hierarchical attentive recurrent
+  tracking}, in: Advances in Neural Information Processing Systems, Vol.~30,
+  2017.
+\newline\urlprefix\url{https://arxiv.org/abs/1706.03256}
+
 \bibitem{dosovitskiy2017carla}
 A.~Dosovitskiy, G.~Ros, F.~Codevilla, A.~Lopez, V.~Koltun, Carla: An open urban
   driving simulator, in: Conference on Robot Learning, PMLR, 2017, pp. 1--16.
