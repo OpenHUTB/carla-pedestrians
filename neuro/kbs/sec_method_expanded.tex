@@ -58,7 +58,7 @@ A new visual template (VT) is created when the current scene is sufficiently dif
 \begin{equation}
     \min_{i \in \mathcal{VT}} d_{\cos}(\boldsymbol{\phi}_t, \boldsymbol{\phi}_i)>\tau_{vt},
 \end{equation}
-with $\tau_{vt}=0.08$, set below the OpenRatSLAM default so that similar streets remain distinguishable, and shared by every sequence; the value is listed with the other constants in Section~\ref{sec:experiments}. The template count therefore adapts to how repetitive a route is, which is the mechanism behind the 5-to-929 range measured later.
+with $\tau_{vt}=0.08$, set below the OpenRatSLAM default so that similar streets remain distinguishable, and shared by every sequence; the value is listed with the other constants in Section~\ref{sec:experiments}. The template count therefore adapts to route repetitiveness (67--929 here, about five in RatSLAM).
 
 \textbf{Two streams.} Following the dual-stream theory of biological vision~\cite{Goodale1992, Mishkin1983}, both channels read the same V1 output. The oriented-gradient channel carries spatial structure and feeds the V1$\rightarrow$V4 stage; the ventral channel carries texture and contrast and stands for V4$\rightarrow$IT:
 \begin{align}
