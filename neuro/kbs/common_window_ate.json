@@ -1,0 +1,177 @@
+{
+  "protocol": {
+    "common_window_s": [
+      7.76545,
+      125.06544
+    ],
+    "samples": 2345,
+    "rate_hz": 19.9829514051962,
+    "gt_length_m": 1163.540814596462,
+    "alignment": "Umeyama similarity (Sim3) and Kabsch rigid (SE3), full-trajectory fit",
+    "note": "OpenVINS interpolated linearly onto the camera stamps inside the overlap"
+  },
+  "common": {
+    "NeuroLocMap": {
+      "sim3": {
+        "scale": 0.9706432653079404,
+        "ate_rmse_m": 53.40070374449438,
+        "ate_mean_m": 47.84420844783807,
+        "ate_max_m": 104.47964681993982,
+        "ate_p95_m": 92.81869961371329,
+        "terminal_error_m": 104.47964681993982,
+        "ate_over_length_pct": 4.589499833146356
+      },
+      "se3": {
+        "ate_rmse_m": 53.537757391625114,
+        "ate_mean_m": 47.96394597314882,
+        "ate_max_m": 104.53529102151823,
+        "ate_p95_m": 91.20715066561398,
+        "terminal_error_m": 104.53529102151823,
+        "ate_over_length_pct": 4.601278848150507
+      },
+      "path_length_m": 1415.1595054404766
+    },
+    "EKF_frontend": {
+      "sim3": {
+        "scale": 0.9745283354137712,
+        "ate_rmse_m": 53.54187985320978,
+        "ate_mean_m": 48.025275501003634,
+        "ate_max_m": 104.36235070560349,
+        "ate_p95_m": 92.52991065669752,
+        "terminal_error_m": 104.36235070560349,
+        "ate_over_length_pct": 4.60163315128564
+      },
+      "se3": {
+        "ate_rmse_m": 53.64390504474552,
+        "ate_mean_m": 48.10507772268836,
+        "ate_max_m": 104.41981168857521,
+        "ate_p95_m": 91.13382846909033,
+        "terminal_error_m": 104.41981168857521,
+        "ate_over_length_pct": 4.610401661187128
+      },
+      "path_length_m": 1359.0694828498663
+    },
+    "PureVO": {
+      "sim3": {
+        "scale": 0.8008037105427981,
+        "ate_rmse_m": 58.546951106636044,
+        "ate_mean_m": 52.73572180080328,
+        "ate_max_m": 128.97896263947138,
+        "ate_p95_m": 95.83569173415188,
+        "terminal_error_m": 52.086722797582475,
+        "ate_over_length_pct": 5.031791783508792
+      },
+      "se3": {
+        "ate_rmse_m": 66.20782161961081,
+        "ate_mean_m": 59.76923226732356,
+        "ate_max_m": 166.06728564287303,
+        "ate_p95_m": 126.64502574299115,
+        "terminal_error_m": 64.19586481679308,
+        "ate_over_length_pct": 5.690201906889956
+      },
+      "path_length_m": 1083.2358096210123
+    },
+    "OpenVINS": {
+      "sim3": {
+        "scale": 0.9290526917065648,
+        "ate_rmse_m": 9.659964652387226,
+        "ate_mean_m": 8.181264880676412,
+        "ate_max_m": 34.87590812293092,
+        "ate_p95_m": 15.848276406930244,
+        "terminal_error_m": 34.87590812293092,
+        "ate_over_length_pct": 0.8302213838315147
+      },
+      "se3": {
+        "ate_rmse_m": 14.242106287462,
+        "ate_mean_m": 13.30635046278687,
+        "ate_max_m": 32.814936559610445,
+        "ate_p95_m": 25.308025850556948,
+        "terminal_error_m": 32.814936559610445,
+        "ate_over_length_pct": 1.224031517313076
+      },
+      "path_length_m": 1250.3182651144211
+    }
+  },
+  "as_published": {
+    "NeuroLocMap": {
+      "sim3": {
+        "scale": 0.9556381025486679,
+        "ate_rmse_m": 53.758968314985,
+        "ate_mean_m": 48.359645505731926,
+        "ate_max_m": 102.8313750423674,
+        "ate_p95_m": 91.90163631315792,
+        "terminal_error_m": 102.8313750423674,
+        "ate_over_length_pct": 4.615065657160544
+      },
+      "se3": {
+        "ate_rmse_m": 54.080653025949225,
+        "ate_mean_m": 48.56220689174008,
+        "ate_max_m": 102.77025566602167,
+        "ate_p95_m": 89.2403004350895,
+        "terminal_error_m": 102.77025566602167,
+        "ate_over_length_pct": 4.6426814412527175
+      },
+      "samples": 2399
+    },
+    "EKF_frontend": {
+      "sim3": {
+        "scale": 0.9592025261921616,
+        "ate_rmse_m": 53.90971258324423,
+        "ate_mean_m": 48.552207209480805,
+        "ate_max_m": 102.6920862504173,
+        "ate_p95_m": 91.61120502676773,
+        "terminal_error_m": 102.6920862504173,
+        "ate_over_length_pct": 4.628006655049134
+      },
+      "se3": {
+        "ate_rmse_m": 54.17886822006556,
+        "ate_mean_m": 48.712772929661014,
+        "ate_max_m": 102.65010239476771,
+        "ate_p95_m": 89.16675315468477,
+        "terminal_error_m": 102.65010239476771,
+        "ate_over_length_pct": 4.651112956655355
+      },
+      "samples": 2399
+    },
+    "PureVO": {
+      "sim3": {
+        "scale": 0.7821925310408212,
+        "ate_rmse_m": 60.79653112106656,
+        "ate_mean_m": 54.75672333138516,
+        "ate_max_m": 125.08974028513262,
+        "ate_p95_m": 105.0254684695919,
+        "terminal_error_m": 50.37652622654339,
+        "ate_over_length_pct": 5.2192218646635835
+      },
+      "se3": {
+        "ate_rmse_m": 69.87084138979264,
+        "ate_mean_m": 62.9441536627307,
+        "ate_max_m": 168.15034338194283,
+        "ate_p95_m": 139.0855176647389,
+        "terminal_error_m": 62.11103735231905,
+        "ate_over_length_pct": 5.998227470542067
+      },
+      "samples": 2399
+    },
+    "OpenVINS": {
+      "sim3": {
+        "scale": 0.928953185651714,
+        "ate_rmse_m": 9.729168535354923,
+        "ate_mean_m": 8.219492341708685,
+        "ate_max_m": 34.97258220964471,
+        "ate_p95_m": 15.904442412231772,
+        "terminal_error_m": 34.97258220964471,
+        "ate_over_length_pct": 0.8359568048903261
+      },
+      "se3": {
+        "ate_rmse_m": 14.324730258072215,
+        "ate_mean_m": 13.373039221759857,
+        "ate_max_m": 32.85061787128944,
+        "ate_p95_m": 25.457102740043453,
+        "terminal_error_m": 32.85061787128944,
+        "ate_over_length_pct": 1.230820053526494
+      },
+      "samples": 1144
+    }
+  }
+}
