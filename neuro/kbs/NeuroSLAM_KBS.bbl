@@ -77,8 +77,8 @@ R.~Mur-Artal, J.~M.~M. Montiel, J.~D. Tardos, Orb-slam: A versatile and
 J.~Engel, T.~Sch{\"o}ps, D.~Cremers, Lsd-slam: Large-scale direct monocular
   slam, in: European Conference on Computer Vision, Springer, 2014, pp.
   834--849.
-\newblock \href {https://doi.org/10.1007/978-3-319-10605-2\_54}
-  {\path{doi:10.1007/978-3-319-10605-2\_54}}.
+\newblock \href {https://doi.org/10.1007/978-3-319-10605-2_54}
+  {\path{doi:10.1007/978-3-319-10605-2_54}}.
 
 \bibitem{engel2018direct}
 J.~Engel, V.~Koltun, D.~Cremers, Direct sparse odometry, IEEE Transactions on
