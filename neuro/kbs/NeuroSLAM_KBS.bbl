@@ -405,13 +405,6 @@ J.~Sturm, N.~Engelhard, F.~Endres, W.~Burgard, D.~Cremers, A benchmark for the
 \newblock \href {https://doi.org/10.1109/IROS.2012.6385773}
   {\path{doi:10.1109/IROS.2012.6385773}}.
 
-\bibitem{Milford2012}
-M.~J. Milford, G.~F. Wyeth, {SeqSLAM}: Visual route-based navigation for sunny
-  summer days and stormy winter nights, in: 2012 IEEE International Conference
-  on Robotics and Automation, IEEE, 2012, pp. 1643--1649.
-\newblock \href {https://doi.org/10.1109/ICRA.2012.6224623}
-  {\path{doi:10.1109/ICRA.2012.6224623}}.
-
 \bibitem{VinsFusion2018}
 T.~Qin, S.~Cao, J.~Pan, S.~Shen, A general optimisation-based framework for
   global pose estimation with multiple sensors, IET Cyber-Systems and Robotics
