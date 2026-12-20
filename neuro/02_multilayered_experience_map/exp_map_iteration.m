@@ -254,6 +254,13 @@ function exp_map_iteration(vt_id, transV, yawRotV, heightV, xGc, yGc, zGc, curYa
             end
 
             if matched_exp_id ~= 0
+                if ~nl_reanchor_allowed(matched_exp_id)
+                    log_funnel(11, vals(1), ratio, matched_exp_id, ce_tmp, d_xy_tmp, vt_id);
+                    matched_exp_id = 0;
+                end
+            end
+
+            if matched_exp_id ~= 0
                 log_exp_match(ce_tmp, matched_exp_id);  % [DIAG]
                 matched_exp_id = nl_apply_loop_fix(matched_exp_id, ce_tmp);  % [B-fix] 朝向门+修正传播(0=拒绝, 落到建新节点)
                 if matched_exp_id ~= 0
@@ -345,6 +352,13 @@ function exp_map_iteration(vt_id, transV, yawRotV, heightV, xGc, yGc, zGc, curYa
                 global EXP_DISABLE_REANCHOR;
                 if ~isempty(EXP_DISABLE_REANCHOR) && EXP_DISABLE_REANCHOR
                     matched_exp_id = 0;
+                end
+
+                if matched_exp_id ~= 0
+                    if ~nl_reanchor_allowed(matched_exp_id)
+                        log_funnel(11, min_delta, ratio, matched_exp_id, ce_tmp, d_xy_tmp, vt_id);
+                        matched_exp_id = 0;
+                    end
                 end
 
                 if matched_exp_id ~= 0
@@ -497,6 +511,48 @@ function exp_map_iteration(vt_id, transV, yawRotV, heightV, xGc, yGc, zGc, curYa
     % keep a frame by frame history of which experience was currently active
     global EXP_HISTORY;
     EXP_HISTORY = [EXP_HISTORY; CUR_EXP_ID];
+end
+
+%% [FIX] Re-anchor gate: reject self/adjacent nodes before logging or linking.
+%  The VT match log on the 120 s Town03_Opt recap contains four matches
+%  between adjacent nodes (50/51) and two self-matches (52/52, 67/67).
+%  These are not revisits: they pull the estimate back to a nearby old node
+%  and add local detours.  A node born less than NLM_REANCHOR_MIN_GAP frames
+%  ago is therefore not a valid re-anchor target.  The gate is off by default
+%  (NLM_REANCHOR_MIN_GAP = 0) and switched on in the recap runner.
+function allowed = nl_reanchor_allowed(matched_exp_id)
+    global EXPERIENCES CUR_EXP_ID EXP_HISTORY NLM_FRAME_IDX NLM_REANCHOR_MIN_GAP;
+    allowed = true;
+    if isempty(matched_exp_id) || matched_exp_id <= 0 || matched_exp_id > numel(EXPERIENCES)
+        allowed = false;
+        return;
+    end
+    if matched_exp_id == CUR_EXP_ID
+        allowed = false;
+        return;
+    end
+    if isempty(NLM_REANCHOR_MIN_GAP)
+        NLM_REANCHOR_MIN_GAP = 0;
+    end
+    if NLM_REANCHOR_MIN_GAP <= 0
+        return;
+    end
+    if ~isfield(EXPERIENCES(matched_exp_id), 'born_frame')
+        return;
+    end
+    t_old = EXPERIENCES(matched_exp_id).born_frame;
+    if isempty(t_old) || t_old <= 0
+        return;
+    end
+    cur_frame = NLM_FRAME_IDX;
+    if isempty(cur_frame) || cur_frame <= 0
+        if isempty(EXP_HISTORY)
+            cur_frame = 1;
+        else
+            cur_frame = length(EXP_HISTORY) + 1;
+        end
+    end
+    allowed = (cur_frame - t_old) >= NLM_REANCHOR_MIN_GAP;
 end
 
 %% [B-fix] 真闭环修正传播: 朝向一致性门验证 + 残差β·r累进NLM_LOOP_CORR

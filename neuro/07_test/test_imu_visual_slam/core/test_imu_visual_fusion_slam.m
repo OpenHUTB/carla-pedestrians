@@ -444,6 +444,24 @@ if NLM_USE_PR
     end
 end
 
+% [P1] 几何验证门: 用预计算的 ORB 内点率表 (pr_geom_map.py -> geom_map.mat)
+% 1 = 通过, 0 = 拒绝, NaN = 该 (i,j) 对未评估(不可能是 best match, 只会被拒)
+global NLM_GEOM_GATE NLM_GEOM_MIN NLM_GEOM_MAT;
+if isempty(NLM_GEOM_GATE), NLM_GEOM_GATE = false; end
+if isempty(NLM_GEOM_MIN),  NLM_GEOM_MIN  = 0.30;  end
+NLM_GEOM_MAT = [];
+if NLM_GEOM_GATE
+    gm_file = fullfile(data_path, 'slam_results', 'geom_map.mat');
+    if exist(gm_file, 'file')
+        gm = load(gm_file);
+        NLM_GEOM_MAT = gm.GEOM_MAP;
+        fprintf('[GEOM] 几何验证表已加载: %dx%d (ratio>=%.2f 放行)\n', ...
+            size(NLM_GEOM_MAT, 1), size(NLM_GEOM_MAT, 2), NLM_GEOM_MIN);
+    else
+        error('[GEOM] 缺少 %s，先运行 pr_geom_map.py', gm_file);
+    end
+end
+
 % 处理每一帧
 for frame_idx = 1:num_frames
     NLM_FRAME_IDX = frame_idx;   % [A-fix] 供 create_new_exp/nl_apply_loop_fix 记录 born_frame/事件帧
@@ -594,7 +612,12 @@ for frame_idx = 1:num_frames
                         PR_YAW_REJECT = PR_YAW_REJECT + 1;
                     else
                         % ⑤ 长间隔门 (帧差基, 尺度无关)
-                        if frame_idx - pr_k >= PR_LOOP_MIN_GAP
+                        nl_geom_ok = true;
+                        if NLM_GEOM_GATE
+                            nl_gv = NLM_GEOM_MAT(frame_idx, pr_k);
+                            nl_geom_ok = ~isnan(nl_gv) && nl_gv >= 1;
+                        end
+                        if frame_idx - pr_k >= PR_LOOP_MIN_GAP && nl_geom_ok
                             pr_r = pr_pos - pr_old_map;
                             pr_norm_r = norm(pr_r);
                             if pr_norm_r > 1e-6
