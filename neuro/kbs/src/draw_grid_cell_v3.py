@@ -73,20 +73,16 @@ ax.add_patch(Rectangle((ax_a0, ay0), ax_a1 - ax_a0, ay1 - ay0, fill=False,
 px = ax_a0 + (ax_a1 - ax_a0) * cx / N
 py = ay0 + (ay1 - ay0) * cy / N
 ax.plot([px], [py], "+", ms=5, mew=0.8, color="white", zorder=6)
-t(ax_a1 - 0.04, ay1 - 0.05, r"slice at $\hat z_t$", fs=4.5, c="white", va="top",
+t(ax_a1 - 0.04, ay1 - 0.05, r"slice at $\hat z_t$", fs=7.2, c="white", va="top",
   ha="right")
-t((ax_a0 + ax_a1) / 2, ay0 - 0.07, "$x$", fs=5.0, c=GREY, va="top")
-t(ax_a0 - 0.06, (ay0 + ay1) / 2, "$y$", fs=5.0, c=GREY, ha="right", rot=90)
+t((ax_a0 + ax_a1) / 2, ay0 - 0.07, "$x$", fs=7.2, c=GREY, va="top")
+t(ax_a0 - 0.06, (ay0 + ay1) / 2, "$y$", fs=7.2, c=GREY, ha="right", rot=90)
 
-t(0.02, 3.26, "(a)  activity packet $A^{\\mathrm{g}}_t$", fs=5.9, c=PUR, w="bold",
+t(0.02, 3.26, "(a)  activity packet $A^{\\mathrm{g}}_t$", fs=7.6, c=PUR, w="bold",
   ha="left")
 
-t(0.02, 2.04, r"$A^{\mathrm{g}}_t\in\mathbb{R}^{36^3}$ of unit mass; its centre is",
-  fs=4.5, ha="left", va="top")
-t(0.02, 1.90, r"$\hat{\mathbf{p}}_t=\sum_{i,j,k}\mathbf{c}_{i,j,k}A^{\mathrm{g}}_{i,j,k}"
-              r"/\sum_{i,j,k}A^{\mathrm{g}}_{i,j,k}$", fs=5.1, c=PUR, ha="left", va="top")
-t(0.02, 1.72, "so the place code needs no separate population",
-  fs=4.3, c=GREY, ha="left", va="top", st="italic")
+t(0.02, 2.02, r"$\hat{\mathbf{p}}_t=\sum_{i,j,k}\mathbf{c}_{i,j,k}A^{\mathrm{g}}_{i,j,k}$",
+  fs=7.25, c=PUR, ha="left", va="top")
 
 # ================================================== (b) excitation kernel ====
 K = 7
@@ -108,15 +104,12 @@ ax.add_patch(Rectangle((bx0 + (bx1 - bx0) * 4 / 15, by0 + (by1 - by0) * 4 / 15),
 arr((bx0 - 0.09, 1.03), (bx0, 1.03), c=ORG, ms=3.5)
 arr((bx1 + 0.09, 1.03), (bx1, 1.03), c=ORG, ms=3.5)
 
-t(0.02, 1.53, "(b)  kernel $\\mathcal{K}^{\\mathrm{g}}$ on a torus", fs=5.9, c=PUR,
+t(0.02, 1.53, "(b)  kernel $\\mathcal{K}^{\\mathrm{g}}$ on a torus", fs=7.6, c=PUR,
   w="bold", ha="left")
-t(0.02, 0.46, r"one cell's $7\times7$ footprint, $\sigma{=}1.5$; indices wrap",
-  fs=4.4, ha="left", va="top")
-t(0.02, 0.32, r"$\mathcal{K}^{\mathrm{g}}_{a,b,c}=\prod_{u\in\{a,b,c\}}"
-              r"\mathcal{N}(u;0,\sigma)$", fs=4.6, ha="left", va="top")
-t(0.02, 0.14, r"excite $7^3$, inhibit $5^3$ ($\sigma{=}2$)", fs=4.4, ha="left",
+t(0.02, 0.44, r"$\mathcal{K}^{\mathrm{g}}_{\mathbf{u}}=\prod_{u}"
+              r"\mathcal{N}(u;0,\sigma)$, $\sigma{=}1.5$", fs=7.25, ha="left", va="top")
+t(0.02, 0.22, r"excite $7^3$, inhibit $5^3$ ($\sigma{=}2$)", fs=7.25, ha="left",
   va="top")
-t(0.02, 0.02, "their width ratio holds one bump", fs=4.2, c=GREY, ha="left", va="top")
 
 # ================================================== (c) the update chain =====
 chain = [
@@ -127,7 +120,7 @@ chain = [
     ("excite $\\mathcal{K}^{\\mathrm{g}}$, inhibit $[\\,\\cdot-\\theta_g]_+$,\n"
      r"renormalise to $\|A^{\mathrm{g}}\|_1{=}1$", PUR, "white", 0.50),
     (r"one bump $A^{\mathrm{g}}_t$, shifted but single; here a" "\n"
-     r"matched template would inject $E_0(30-e^{1.2d_m})/30$", PUR, "white", 0.50),
+     r"matched template would inject $E_v(30-e^{1.2d})/30$", PUR, "white", 0.50),
     (r"readout $\hat{\mathbf{p}}_t$ from the bump, $\hat\psi_t$ from the "
      r"head-direction layer", PUR, "white", 0.50),
 ]
@@ -135,17 +128,13 @@ cx0, cx1 = 1.56, 5.36
 gap = 0.11
 total = sum(c[3] for c in chain) + gap * (len(chain) - 1)
 y = 3.02
-t(cx0, 3.14, "(c)  one frame of the attractor", fs=6.4, c=PUR, w="bold", ha="left")
+t(cx0, 3.14, "(c)  one frame of the attractor", fs=7.8, c=PUR, w="bold", ha="left")
 for i, (txt, ec, fc, h) in enumerate(chain):
     box(cx0, y - h, cx1, y, fc, ec)
-    t((cx0 + cx1) / 2, y - h / 2, txt, fs=6.3)
+    t((cx0 + cx1) / 2, y - h / 2, txt, fs=7.25)
     if i < len(chain) - 1:
         arr(((cx0 + cx1) / 2, y - h), ((cx0 + cx1) / 2, y - h - gap), c=PUR, ms=4.2)
     y -= h + gap
-
-t(cx0, 0.16, "that pathway is never armed in the released configuration,\n"
-             "so drift is corrected by the experience map", fs=4.9, c=GREY,
-  ha="left", va="top")
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fig",
                    "3d_grid_cell_network_v3.pdf")

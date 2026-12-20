@@ -237,7 +237,7 @@ def fig_representative():
     mp_all = {nm: load_map(nm) for nm in names}
 
     fig, axes = plt.subplots(2, 2, figsize=(482 / 72, 345 / 72), dpi=300)
-    fs = 8.5
+    fs = 9.6
 
     for row, nm in enumerate(names):
         d, mp = ds_all[nm], mp_all[nm]
@@ -251,9 +251,9 @@ def fig_representative():
         ax.bar(x - w, v_nlm, w, color=C_NLM, label='NeuroLocMap', edgecolor='k', linewidth=0.4)
         ax.bar(x, v_ekf, w, color=C_EKF, label='EKF Fusion', edgecolor='k', linewidth=0.4)
         ax.bar(x + w, v_vo, w, color=C_VO, label='Visual Odometry', edgecolor='k', linewidth=0.4)
-        ax.set_xticks(x); ax.set_xticklabels(cats, fontsize=fs - 1.5)
+        ax.set_xticks(x); ax.set_xticklabels(cats, fontsize=fs - 1.0)
         ax.set_ylabel('Value (scaled)', fontsize=fs)
-        ax.set_title(f'({"abcd"[row]}) {nm} Metrics ({d["len_m"]:.0f} m, 5000 frames)', fontsize=fs + 0.5)
+        ax.set_title(f'({"abcd"[row]}) {nm} metrics ({d["len_m"]:.0f} m)', fontsize=fs + 0.5)
         style_ax(ax, fs)
         # Error Evolution (x = frame number)
         ax = axes[row, 1]
@@ -264,12 +264,19 @@ def fig_representative():
         ax.plot(fr, d['vo_err'][:n], color=C_VO, lw=0.9, ls=':', marker='.', ms=2.2, label='Visual Odometry')
         ax.set_xlabel('Frame Number', fontsize=fs)
         ax.set_ylabel('Position Error (m)', fontsize=fs)
-        ax.set_title(f'({"abcd"[row + 2]}) {nm} Error Evolution (aligned per frame)', fontsize=fs + 0.5)
+        ax.set_title(f'({"abcd"[row + 2]}) {nm} error evolution', fontsize=fs + 0.5)
         style_ax(ax, fs)
-        ax.legend(fontsize=fs - 1.5, frameon=True)
+        ax.legend(fontsize=fs - 1.0, frameon=True)
 
-    fig.tight_layout(pad=1.0)
-    fig.savefig(f'{FIG}/representative_performance.pdf', bbox_inches='tight')
+    fig.tight_layout(pad=1.0, rect=(0, 0, 1, 0.945))
+    from matplotlib.patches import Patch
+    keys = [Patch(facecolor=C_NLM, edgecolor='k', linewidth=0.4, label='NeuroLocMap'),
+            Patch(facecolor=C_EKF, edgecolor='k', linewidth=0.4, label='EKF Fusion'),
+            Patch(facecolor=C_VO, edgecolor='k', linewidth=0.4, label='Visual Odometry')]
+    fig.legend(handles=keys, labels=[k.get_label() for k in keys], loc='upper center',
+               bbox_to_anchor=(0.5, 0.998), ncol=3, frameon=False, fontsize=fs - 0.8,
+               handlelength=1.0, columnspacing=1.6, handletextpad=0.5)
+    fig.savefig(f'{FIG}/representative_performance.pdf', bbox_inches='tight', pad_inches=0.02)
     plt.close(fig)
     ta, tb = ds_all['Town05'], ds_all['Town10HD']
     pa, pb = mp_all['Town05'], mp_all['Town10HD']
@@ -287,10 +294,10 @@ def fig_performance_summary(ta, tb, mpa):
     for ds in ds_list:
         data[ds] = load_ds(ds)
 
-    fig, axes = plt.subplots(1, 3, figsize=(467 / 72, 172 / 72), dpi=300)
-    fs = 8
+    fig, axes = plt.subplots(1, 3, figsize=(467 / 72, 214 / 72), dpi=300)
+    fs = 9.7
 
-    labels = ['Town~05', 'Town~03', 'Town~07', 'Town~10HD', 'KITTI~07']
+    labels = ['Town05', 'Town03', 'Town07', 'Town10HD', 'KITTI07']
     nlm_v = [data[d]['nlm_rmse'] for d in ds_list]
     ekf_v = [data[d]['ekf_rmse'] for d in ds_list]
     vo_v = [data[d]['vo_rmse'] if data[d]['vo'] is not None else np.nan for d in ds_list]
@@ -302,12 +309,11 @@ def fig_performance_summary(ta, tb, mpa):
     ax.bar(x, ekf_v, w, color=C_EKF, label='EKF', edgecolor='k', linewidth=0.3)
     vo_pad = [0.0 if np.isnan(v) else v for v in vo_v]
     ax.bar(x + w, vo_pad, w, color=C_VO, label='VO', edgecolor='k', linewidth=0.3)
-    ax.set_xticks(x); ax.set_xticklabels(labels, fontsize=fs - 1.5, rotation=40, ha='right')
-    ax.set_ylabel('RMSE (m)', fontsize=fs)
-    ax.set_title('(a) RMSE Comparison', fontsize=fs + 0.5)
+    ax.set_xticks(x); ax.set_xticklabels(labels, fontsize=fs - 1, rotation=40, ha='right')
+    ax.set_ylabel('')
+    ax.set_title('(a) RMSE (m)', fontsize=fs + 0.4)
     style_ax(ax, fs - 0.5)
-    ax.legend(fontsize=fs - 2, frameon=True, loc='upper left')
-    ax.set_ylim(0, max(nlm_v + ekf_v + vo_pad) * 1.32)
+    ax.set_ylim(0, max(nlm_v + ekf_v + vo_pad) * 1.12)
 
     # (b) Improvement vs EKF (bubble, size ~ length)
     ax = axes[1]
@@ -315,16 +321,17 @@ def fig_performance_summary(ta, tb, mpa):
     imp_e = [(e - r) / e * 100 for r, e in zip(nlm_v, ekf_v)]
     for i, (lab, v, L) in enumerate(zip(labels, imp_e, lens)):
         c = C_NLM if v >= 0 else '#D97B7B'
-        ax.scatter(i, v, s=80 + L * 1500, c=c, alpha=0.85, edgecolor='k', linewidth=0.6)
-        ax.annotate(f'{v:+.1f}%', (i, v), textcoords='offset points', xytext=(0, 0),
-                    ha='center', va='center', fontsize=fs - 1.5, color='white', fontweight='bold')
+        ax.scatter(i, v, s=20 + L * 410, c=c, alpha=0.85, edgecolor='k', linewidth=0.6)
+        dy = 9
+        ax.annotate(f'{v:.1f}', (i, v), textcoords='offset points', xytext=(0, dy),
+                    ha='center', va='bottom', fontsize=fs - 1.2, color='#1A4A8B')
     ax.axhline(0, color='k', ls='--', lw=0.8)
-    ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, fontsize=fs - 1.5, rotation=40, ha='right')
-    ax.set_ylabel('Improvement vs EKF (%)', fontsize=fs)
-    ax.set_title('(b) Improvement vs EKF (bubble size ∝ length)', fontsize=fs + 0.5)
+    ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, fontsize=fs - 1, rotation=40, ha='right')
+    ax.set_ylabel('')
+    ax.set_title('(b) Improvement vs EKF (%)', fontsize=fs + 0.5)
     style_ax(ax, fs - 0.5)
-    ax.set_ylim(-9, 76)
-    ax.set_xlim(-0.6, 4.6)
+    ax.set_ylim(-8, 78)
+    ax.set_xlim(-0.85, 4.85)
 
     # (c) Improvement vs VO
     ax = axes[2]
@@ -337,17 +344,24 @@ def fig_performance_summary(ta, tb, mpa):
             continue
         c = C_NLM if v >= 0 else '#D97B7B'
         ax.bar(i, v, color=c, edgecolor='k', linewidth=0.3)
-        ax.text(i, v + (2.2 if v >= 0 else -4.2), f'{v:+.1f}%', ha='center', fontsize=fs - 1.5,
+        ax.text(i, v + (2.2 if v >= 0 else -4.2), f'{v:.1f}', ha='center', fontsize=fs - 0.5,
                 color='#1A4A8B' if v >= 0 else '#8B1A1A')
     ax.axhline(0, color='k', lw=0.8)
-    ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, fontsize=fs - 1.5, rotation=40, ha='right')
-    ax.set_ylabel('Improvement vs VO (%)', fontsize=fs)
-    ax.set_title('(c) Improvement vs VO', fontsize=fs + 0.5)
+    ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, fontsize=fs - 1, rotation=40, ha='right')
+    ax.set_ylabel('')
+    ax.set_title('(c) Improvement vs VO (%)', fontsize=fs + 0.5)
     style_ax(ax, fs - 0.5)
     ax.margins(y=0.25)
 
-    fig.tight_layout(pad=0.8, rect=(0, 0.09, 1, 1))
-    fig.savefig(f'{FIG}/performance_summary.pdf', bbox_inches='tight')
+    fig.tight_layout(pad=0.8, rect=(0, 0.125, 1, 0.875))
+    from matplotlib.patches import Patch
+    keys = [Patch(facecolor=C_NLM, edgecolor='k', linewidth=0.3, label='NeuroLocMap'),
+            Patch(facecolor=C_EKF, edgecolor='k', linewidth=0.3, label='EKF'),
+            Patch(facecolor=C_VO, edgecolor='k', linewidth=0.3, label='VO')]
+    fig.legend(handles=keys, labels=[k.get_label() for k in keys], loc='upper center',
+               bbox_to_anchor=(0.5, 0.995), ncol=3, frameon=False, fontsize=fs - 0.6,
+               handlelength=1.0, columnspacing=1.4, handletextpad=0.45)
+    fig.savefig(f'{FIG}/performance_summary.pdf', bbox_inches='tight', pad_inches=0.02)
     plt.close(fig)
     r_len = np.corrcoef([l * 1000 for l in lens], [abs(v) for v in imp_e])[0, 1]
     vo_ok = [v for v in imp_v if not np.isnan(v)]
@@ -362,8 +376,8 @@ def fig_ablation(ta, tb, mpa):
     maps = {ds: load_map(ds) for ds in ds_list}
     data_len = {ds: load_ds(ds)['len_m'] for ds in ds_list}
 
-    fig, axes = plt.subplots(1, 2, figsize=(483 / 72, 240 / 72), dpi=300)
-    fs = 8.5
+    fig, axes = plt.subplots(1, 2, figsize=(483 / 72, 268 / 72), dpi=300)
+    fs = 9.6
 
     ax = axes[0]
     # Values as reported in Table 6 (Town05, Sim(3) caliber): full system 18.07,
@@ -378,8 +392,8 @@ def fig_ablation(ta, tb, mpa):
     for b, v in zip(bars, vals):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.6, f'{v:.1f} m', ha='center', fontsize=fs)
     ax.set_ylabel('RMSE (m)', fontsize=fs)
-    ax.set_title(f'(a) Component Ablation on Town05 ({ta["len_m"]:.0f} m)', fontsize=fs + 0.5)
-    ax.tick_params(axis='x', labelsize=fs - 1.5)
+    ax.set_title('(a) Component ablation (Town05)', fontsize=fs + 0.5)
+    ax.tick_params(axis='x', labelsize=fs - 1.0)
     ax.set_ylim(0, max(vals) * 1.15)
     style_ax(ax, fs)
 
@@ -397,18 +411,22 @@ def fig_ablation(ta, tb, mpa):
         L = data_len[ds]
         s = np.linalg.norm(np.diff(np.column_stack([mp['x'], mp['y']]), axis=0), axis=1)
         arc = np.concatenate([[0], np.cumsum(s)])
-        ax.plot(arc / L * 100, mp['growth'], **style_cfg[ds], lw=1.3,
+        # Normalise by the experience map's own arc length: its scale differs from
+        # the ground-truth path length, so dividing by L truncates some curves.
+        ax.plot(arc / arc[-1] * 100, mp['growth'], **style_cfg[ds], lw=1.3,
                 label=f'{ds} ({mp["n_templates"]})')
     ax.axhline(5, color='k', lw=1.2, ls='-', label='RatSLAM ($\\sim$5 templates)')
     ax.set_xlabel('Trajectory Progress (% of length)', fontsize=fs)
     ax.set_ylabel('Accumulated Visual Templates', fontsize=fs)
-    ax.set_title('(b) Visual Template Growth (5 outdoor sequences)', fontsize=fs + 0.5)
+    ax.set_title('(b) Visual template growth (5 sequences)', fontsize=fs + 0.5)
     ax.set_xlim(0, 100)
+    ax.set_ylim(0, max(maps[d]['growth'].max() for d in ds_list) * 1.12)
     style_ax(ax, fs)
-    ax.legend(fontsize=fs - 2, frameon=True, loc='upper left', ncol=1)
+    ax.legend(fontsize=fs - 1.8, frameon=True, loc='upper left', ncol=1,
+              handlelength=1.4, columnspacing=1.0, borderaxespad=0.2)
 
     fig.tight_layout(pad=1.0)
-    fig.savefig(f'{FIG}/ablation_unified.pdf', bbox_inches='tight')
+    fig.savefig(f'{FIG}/ablation_unified.pdf', bbox_inches='tight', pad_inches=0.02)
     plt.close(fig)
     print(f'[3/4] ablation_unified.pdf  OK  Full={ta["nlm_rmse"]:.2f} VO={ta["vo_rmse"]:.2f} EKF={ta["ekf_rmse"]:.2f}')
 
@@ -434,12 +452,12 @@ def fig_kitti_io():
     imu = np.loadtxt(f'{sub}/aligned_imu.txt', delimiter=',', skiprows=1)
     mp = load_map('KITTI07')
 
-    fig, axes = plt.subplots(2, 2, figsize=(561 / 72, 327 / 72), dpi=300)
-    fs = 8.5
+    fig, axes = plt.subplots(2, 2, figsize=(470 / 72, 274 / 72), dpi=300)
+    fs = 9.5
 
     ax = axes[0, 0]
     ax.set_xlim(0, 54); ax.set_ylim(0, 16); ax.set_aspect('auto'); ax.axis('off')
-    ax.set_title('(a) Input: RGB Images + IMU Data', fontsize=fs + 0.5)
+    ax.set_title('(a) Input RGB frames', fontsize=fs + 0.5)
     import matplotlib.image as mimg
     frames = [110, 330, 551, 771]
     cw, ch, gap = 26, 6.8, 2.0
@@ -477,12 +495,9 @@ def fig_kitti_io():
     ax.plot(gt[0, 0], gt[0, 1], 'o', color='#3C9A3C', ms=6, label='Start')
     ax.plot(gt[-1, 0], gt[-1, 1], 's', color='#C0392B', ms=6, label='End')
     e = np.linalg.norm(A - gt, axis=1)
-    ax.text(0.98, 0.06, f'RMSE: NLM {np.sqrt((e**2).mean()):.2f} / EKF {EKF_RMSE["KITTI07"]:.2f} / VO {VO_RMSE["KITTI07"]:.2f} m',
-            transform=ax.transAxes, ha='right', fontsize=fs - 1,
-            bbox=dict(boxstyle='round,pad=0.3', fc='white', ec='0.5', alpha=0.9))
     ax.set_xlabel('X (m)', fontsize=fs); ax.set_ylabel('Y (m)', fontsize=fs)
-    ax.set_title('Trajectory (aligned, official 7-DoF metric)', fontsize=fs + 0.5)
-    ax.legend(fontsize=fs - 1.5, loc='best', frameon=True)
+    ax.set_title('(b) Trajectory (7-DoF aligned)', fontsize=fs + 0.5)
+    ax.legend(fontsize=fs - 1.0, loc='upper right', frameon=True)
     ax.set_aspect('equal'); style_ax(ax, fs)
 
     # (b) bottom: experience map topology
@@ -499,8 +514,8 @@ def fig_kitti_io():
         ax.scatter([x[li], x[lj]], [y[li], y[lj]], s=28, marker='*', color='#C0392B',
                    edgecolor='k', linewidths=0.5, zorder=5, label='Loop closure edge')
     ax.set_xlabel('X (m)', fontsize=fs); ax.set_ylabel('Y (m)', fontsize=fs)
-    ax.set_title(f'Experience Map Topology ({mp["n"]} nodes, {mp["n_loops"]} loop edges)', fontsize=fs + 0.5)
-    ax.legend(fontsize=fs - 1.5, loc='best', frameon=True)
+    ax.set_title(f'(d) Experience map ({mp["n"]} nodes)', fontsize=fs + 0.5)
+    ax.legend(fontsize=fs - 1.0, loc='best', frameon=True)
     style_ax(ax, fs)
 
     # (b) bottom-left: IMU
@@ -510,19 +525,23 @@ def fig_kitti_io():
     t = imu[:, 0]
     ax.plot(t, acc, color='#D97B7B', lw=0.5, label='Accel norm')
     ax.axhline(9.81, color='#D97B7B', ls='--', lw=0.8, alpha=0.6)
-    ax.set_ylabel('Acceleration (m/s$^2$)', fontsize=fs)
+    ax.set_ylabel('Acceleration', fontsize=fs)
     ax.set_xlabel('Time (s)', fontsize=fs)
+    ax.set_ylim(7.0, 13.6)
     ax2 = ax.twinx()
     ax2.plot(t, gyro, color=C_NLM, lw=0.5, label='Gyro Z')
-    ax2.set_ylabel('Angular Vel (rad/s)', fontsize=fs, color=C_NLM)
+    ax2.set_ylabel('Angular Velocity (rad/s)', fontsize=fs, color=C_NLM)
+    ax2.set_ylim(-0.35, 0.35)
     ax2.tick_params(axis='y', labelcolor=C_NLM, labelsize=fs - 1)
-    ax.set_title('IMU Sensor Data (10 Hz, 692 m highway)', fontsize=fs + 0.5)
+    ax.set_title('(c) IMU stream (10 Hz)', fontsize=fs + 0.5)
     style_ax(ax, fs)
     h1, l1 = ax.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, fontsize=fs - 2, loc='upper right', frameon=True)
+    ax.legend(h1 + h2, l1 + l2, fontsize=fs - 1.0, loc='upper right', frameon=True,
+              ncol=2, framealpha=0.95, handlelength=1.5, columnspacing=1.0,
+              borderpad=0.3, handletextpad=0.4)
 
     fig.tight_layout(pad=1.0)
-    fig.savefig(f'{FIG}/KITTI_07_input_output_visualization.pdf', bbox_inches='tight')
+    fig.savefig(f'{FIG}/KITTI_07_input_output_visualization.pdf', bbox_inches='tight', pad_inches=0.02)
     plt.close(fig)
     print(f'[4/4] KITTI_07_input_output_visualization.pdf  OK  nodes={mp["n"]} loops={len(mp["loops"])} '
           f'RMSE={np.sqrt((e**2).mean()):.2f}')

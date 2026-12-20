@@ -5,25 +5,21 @@
 \expandafter\ifx\csname href\endcsname\relax
   \def\href#1#2{#2} \def\path#1{#1}\fi
 
-\bibitem{cadena2016past}
-C.~Cadena, L.~Carlone, H.~Carrillo, Y.~Latif, D.~Scaramuzza, J.~Neira, I.~Reid,
-  J.~J. Leonard, Past, present, and future of simultaneous localization and
-  mapping: Toward the robust-perception age, IEEE Transactions on Robotics
-  32~(6) (2016) 1309--1332.
-\newblock \href {https://doi.org/10.1109/TRO.2016.2624754}
-  {\path{doi:10.1109/TRO.2016.2624754}}.
+\bibitem{activeslam2023}
+J.~Placed, J.~Strader, H.~Carrillo, N.~Atanasov, V.~Indelman, L.~Carlone,
+  J.~Castellanos, A survey on active simultaneous localization and mapping:
+  State of the art and new frontiers, IEEE Transactions on Robotics 39~(3)
+  (2023) 1686--1705.
+\newblock \href {https://doi.org/10.1109/tro.2023.3248510}
+  {\path{doi:10.1109/tro.2023.3248510}}.
 
-\bibitem{saputra2018visual}
-M.~R.~U. Saputra, A.~Markham, N.~Trigoni, Visual slam and structure from motion
-  in dynamic environments: A survey, ACM Computing Surveys 51~(2) (2018) 1--36.
-\newblock \href {https://doi.org/10.1145/3177853} {\path{doi:10.1145/3177853}}.
-
-\bibitem{jeffery2013navigating}
-K.~J. Jeffery, A.~Jovalekic, M.~Verriotis, R.~Hayman, Navigating in a
-  three-dimensional world, Behavioral and Brain Sciences 36~(5) (2013)
-  523--543.
-\newblock \href {https://doi.org/10.1017/S0140525X12002476}
-  {\path{doi:10.1017/S0140525X12002476}}.
+\bibitem{subtslam2024}
+K.~Ebadi, L.~Bernreiter, H.~Biggie, G.~Catt, Y.~Chang, A.~Chatterjee,
+  C.~Denniston, S.~Deschênes, Present and future of slam in extreme
+  environments: The darpa subt challenge, IEEE Transactions on Robotics 40
+  (2024) 936--959.
+\newblock \href {https://doi.org/10.1109/tro.2023.3323938}
+  {\path{doi:10.1109/tro.2023.3323938}}.
 
 \bibitem{hafting2005microstructure}
 T.~Hafting, M.~Fyhn, S.~Molden, M.-B. Moser, E.~I. Moser, Microstructure of a
@@ -52,11 +48,31 @@ T.~Solstad, C.~N. Boccara, E.~Kropff, M.-B. Moser, E.~I. Moser, Representation
 \newblock \href {https://doi.org/10.1126/science.1166466}
   {\path{doi:10.1126/science.1166466}}.
 
+\bibitem{lachance2025grid}
+P.~A. LaChance, S.~S. Winter, J.~S. Taube, Translational differentiation of
+  vertically displaced surfaces by grid cells, Current Biology 35~(10) (2025)
+  2379--2390.e5.
+\newblock \href {https://doi.org/10.1016/j.cub.2025.04.036}
+  {\path{doi:10.1016/j.cub.2025.04.036}}.
+
+\bibitem{keshavarzi2023cortical}
+S.~Keshavarzi, M.~Velez-Fort, T.~W. Margrie, Cortical integration of vestibular
+  and visual cues for navigation, visual processing, and perception, Annual
+  Review of Neuroscience 46~(1) (2023) 301--320.
+\newblock \href {https://doi.org/10.1146/annurev-neuro-120722-100503}
+  {\path{doi:10.1146/annurev-neuro-120722-100503}}.
+
+\bibitem{liu2025visualvest}
+J.~Liu, F.~Zeng, The neural mechanisms of visual and vestibular interaction in
+  self-motion perception, Biology 14~(7) (2025) 740.
+\newblock \href {https://doi.org/10.3390/biology14070740}
+  {\path{doi:10.3390/biology14070740}}.
+
 \bibitem{milford2004ratslam}
 M.~J. Milford, G.~F. Wyeth, D.~Prasser, Ratslam: A hippocampal model for
-  simultaneous localization and mapping, IEEE International Conference on
-  Robotics and Automation (2004) 403--408\href
-  {https://doi.org/10.1109/ROBOT.2004.1307183}
+  simultaneous localization and mapping, in: IEEE International Conference on
+  Robotics and Automation, IEEE, 2004, pp. 403--408.
+\newblock \href {https://doi.org/10.1109/ROBOT.2004.1307183}
   {\path{doi:10.1109/ROBOT.2004.1307183}}.
 
 \bibitem{milford2010persistent}
@@ -66,40 +82,115 @@ M.~Milford, G.~Wyeth, Persistent navigation and mapping using a biologically
 \newblock \href {https://doi.org/10.1177/0278364909340592}
   {\path{doi:10.1177/0278364909340592}}.
 
-\bibitem{mur2015orb}
-R.~Mur-Artal, J.~M.~M. Montiel, J.~D. Tardos, Orb-slam: A versatile and
-  accurate monocular slam system, IEEE Transactions on Robotics 31~(5) (2015)
-  1147--1163.
-\newblock \href {https://doi.org/10.1109/TRO.2015.2463671}
-  {\path{doi:10.1109/TRO.2015.2463671}}.
+\bibitem{Yu2019}
+F.~Yu, J.~Shang, Y.~Hu, M.~Milford, Neuroslam: a brain-inspired slam system for
+  3d environments, Biological Cybernetics 113~(5-6) (2019) 515--545.
+\newblock \href {https://doi.org/10.1007/s00422-019-00806-9}
+  {\path{doi:10.1007/s00422-019-00806-9}}.
 
-\bibitem{engel2014lsd}
-J.~Engel, T.~Sch{\"o}ps, D.~Cremers, Lsd-slam: Large-scale direct monocular
-  slam, in: European Conference on Computer Vision, Springer, 2014, pp.
-  834--849.
-\newblock \href {https://doi.org/10.1007/978-3-319-10605-2_54}
-  {\path{doi:10.1007/978-3-319-10605-2_54}}.
+\bibitem{shen2024orbneuro}
+D.~Shen, G.~Liu, T.~Li, F.~Yu, F.~Gu, K.~Xiao, X.~Zhu, {ORB-NeuroSLAM}: A
+  brain-inspired 3-d {SLAM} system based on {ORB} features, IEEE Internet of
+  Things Journal 11~(7) (2024) 12408--12418.
+\newblock \href {https://doi.org/10.1109/JIOT.2023.3335417}
+  {\path{doi:10.1109/JIOT.2023.3335417}}.
 
-\bibitem{engel2018direct}
-J.~Engel, V.~Koltun, D.~Cremers, Direct sparse odometry, IEEE Transactions on
-  Pattern Analysis and Machine Intelligence 40~(3) (2018) 611--625.
-\newblock \href {https://doi.org/10.1109/TPAMI.2017.2658577}
-  {\path{doi:10.1109/TPAMI.2017.2658577}}.
+\bibitem{lu2025hybridneuro}
+T.~Lu, Z.~Wang, X.~Fan, Y.~Shen, X.~Shao, {Hybrid-NeuroSLAM}: A
+  neurobiologically inspired hybrid visual-inertial {SLAM} method for large
+  scale environment, IEEE Robotics and Automation Letters 10~(7) (2025)
+  7484--7491.
+\newblock \href {https://doi.org/10.1109/LRA.2025.3574995}
+  {\path{doi:10.1109/LRA.2025.3574995}}.
 
-\bibitem{Cummins2008}
-M.~Cummins, P.~Newman, {FAB-MAP}: Probabilistic localization and mapping in the
-  space of appearance, The International Journal of Robotics Research 27~(6)
-  (2008) 647--665.
-\newblock \href {https://doi.org/10.1177/0278364908090961}
-  {\path{doi:10.1177/0278364908090961}}.
+\bibitem{bai2024review}
+Y.~Bai, S.~Shao, J.~Zhang, X.~Zhao, C.~Fang, T.~Wang, Y.~Wang, H.~Zhao, A
+  review of brain-inspired cognition and navigation technology for mobile
+  robots, Cyborg and Bionic Systems 5 (2024) 0128.
+\newblock \href {https://doi.org/10.34133/cbsystems.0128}
+  {\path{doi:10.34133/cbsystems.0128}}.
 
-\bibitem{Arandjelovic2016}
-R.~Arandjelovic, P.~Gronat, A.~Torii, T.~Pajdla, J.~Sivic, {NetVLAD}: {CNN}
-  architecture for weakly supervised place recognition, in: Proceedings of the
-  IEEE conference on computer vision and pattern recognition, 2016, pp.
-  5297--5307.
-\newblock \href {https://doi.org/10.1109/CVPR.2016.572}
-  {\path{doi:10.1109/CVPR.2016.572}}.
+\bibitem{steckel2013batslam}
+J.~Steckel, H.~Peremans, Batslam: Simultaneous localization and mapping using
+  biomimetic sonar, PLoS One 8~(1) (2013) e54076.
+\newblock \href {https://doi.org/10.1371/journal.pone.0054076}
+  {\path{doi:10.1371/journal.pone.0054076}}.
+
+\bibitem{VinsFusion2018}
+T.~Qin, S.~Cao, J.~Pan, S.~Shen, A general optimisation-based framework for
+  global pose estimation with multiple sensors, IET Cyber-Systems and Robotics
+  7~(1) (2025) e70023.
+\newblock \href {https://doi.org/10.1049/csy2.70023}
+  {\path{doi:10.1049/csy2.70023}}.
+
+\bibitem{zhu2024lvif}
+H.~Zhu, G.~Zhang, Z.~Ye, H.~Zhou, {LVIF}: A lightweight tightly coupled
+  stereo-inertial {SLAM} with fisheye camera, Complex \& Intelligent Systems
+  10~(1) (2024) 763--780.
+\newblock \href {https://doi.org/10.1007/s40747-023-01190-5}
+  {\path{doi:10.1007/s40747-023-01190-5}}.
+
+\bibitem{zou2023hierarchical}
+Q.~Zou, C.~Wu, M.~Cong, D.~Liu, Brain cognition mechanism-inspired hierarchical
+  navigation method for mobile robots, Journal of Bionic Engineering 21~(2)
+  (2024) 852--865.
+\newblock \href {https://doi.org/10.1007/s42235-023-00449-4}
+  {\path{doi:10.1007/s42235-023-00449-4}}.
+
+\bibitem{yuan2024hippocampus}
+J.~Yuan, W.~Guo, Z.~Hou, F.~Zha, M.~Li, P.~Wang, L.~Sun, Reinforcement learning
+  navigation for robots based on hippocampus episode cognition, Journal of
+  Bionic Engineering 21~(1) (2024) 288--302.
+\newblock \href {https://doi.org/10.1007/s42235-023-00454-7}
+  {\path{doi:10.1007/s42235-023-00454-7}}.
+
+\bibitem{simkuns2025grid}
+A.~Simkuns, R.~Saltanovs, M.~Ivanovs, R.~Kadikis, Deep learning-emerged grid
+  cells-based bio-inspired navigation in robotics, Sensors 25~(5) (2025) 1576.
+\newblock \href {https://doi.org/10.3390/s25051576}
+  {\path{doi:10.3390/s25051576}}.
+
+\bibitem{coppolino2023explainable}
+S.~Coppolino, M.~Migliore, An explainable artificial intelligence approach to
+  spatial navigation based on hippocampal circuitry, Neural Networks 163 (2023)
+  97--107.
+\newblock \href {https://doi.org/10.1016/j.neunet.2023.03.030}
+  {\path{doi:10.1016/j.neunet.2023.03.030}}.
+
+\bibitem{sahili2023vslam}
+A.~R. Sahili, S.~Hassan, S.~M. Sakhrieh, J.~Mounsef, N.~Maalouf, B.~Arain,
+  T.~Taha, A survey of visual {SLAM} methods, IEEE Access 11 (2023)
+  139643--139677.
+\newblock \href {https://doi.org/10.1109/access.2023.3341489}
+  {\path{doi:10.1109/access.2023.3341489}}.
+
+\bibitem{younes2024hslam}
+G.~Younes, D.~Khalil, J.~Zelek, D.~Asmar, H-{SLAM}: Hybrid direct--indirect
+  visual {SLAM}, Robotics and Autonomous Systems 179 (2024) 104729.
+\newblock \href {https://doi.org/10.1016/j.robot.2024.104729}
+  {\path{doi:10.1016/j.robot.2024.104729}}.
+
+\bibitem{yin2025place}
+P.~Yin, J.~Jiao, S.~Zhao, L.~Xu, G.~Huang, H.~Choset, S.~Scherer, J.~Han,
+  General place recognition survey: Toward real-world autonomy, IEEE
+  Transactions on Robotics 41 (2025) 3019--3038.
+\newblock \href {https://doi.org/10.1109/tro.2025.3550771}
+  {\path{doi:10.1109/tro.2025.3550771}}.
+
+\bibitem{lu2026selavpr}
+F.~Lu, T.~Jin, X.~Lan, L.~Zhang, Y.~Liu, Y.~Wang, C.~Yuan, {SelaVPR++}: Towards
+  seamless adaptation of foundation models for efficient place recognition,
+  IEEE Transactions on Pattern Analysis and Machine Intelligence 48~(3) (2026)
+  2731--2748.
+\newblock \href {https://doi.org/10.1109/tpami.2025.3629287}
+  {\path{doi:10.1109/tpami.2025.3629287}}.
+
+\bibitem{li2025multimodal}
+Z.~Li, T.~Shang, P.~Xu, Z.~Deng, Place recognition meet multiple modalities: A
+  comprehensive review, current challenges and future development, Artificial
+  Intelligence Review 58~(11) (2025) 363.
+\newblock \href {https://doi.org/10.1007/s10462-025-11367-8}
+  {\path{doi:10.1007/s10462-025-11367-8}}.
 
 \bibitem{wu2026pevpr}
 Q.~Wu, L.~Li, H.~Zhu, P.~Yao, X.~Wu, Y.~Cui, W.~Zhu, Y.~Wu, Parameter-efficient
@@ -123,33 +214,68 @@ L.~Wang, C.~Lan, B.~Wu, Z.~Wei, T.~Gao, H.~Yu, High-level adaptive feature
 \newblock \href {https://doi.org/10.1016/j.knosys.2026.115285}
   {\path{doi:10.1016/j.knosys.2026.115285}}.
 
-\bibitem{Mourikis2007}
-A.~I. Mourikis, S.~I. Roumeliotis, A multi-state constraint kalman filter for
-  vision-aided inertial navigation, in: Proceedings 2007 IEEE International
-  Conference on Robotics and Automation, IEEE, 2007, pp. 3565--3572.
-\newblock \href {https://doi.org/10.1109/ROBOT.2007.364024}
-  {\path{doi:10.1109/ROBOT.2007.364024}}.
+\bibitem{anyloc2024}
+N.~Keetha, A.~Mishra, J.~Karhade, K.~Jatavallabhula, S.~Scherer, M.~Krishna,
+  S.~Garg, Anyloc : Towards universal visual place recognition, IEEE Robotics
+  and Automation Letters 9~(2) (2024) 1286--1293.
+\newblock \href {https://doi.org/10.1109/lra.2023.3343602}
+  {\path{doi:10.1109/lra.2023.3343602}}.
 
-\bibitem{Qin2018}
-T.~Qin, P.~Li, S.~Shen, {VINS-Mono}: A robust and versatile monocular
-  visual-inertial state estimator, IEEE Transactions on Robotics 34~(4) (2018)
-  1004--1020.
-\newblock \href {https://doi.org/10.1109/TRO.2018.2853729}
-  {\path{doi:10.1109/TRO.2018.2853729}}.
+\bibitem{schubert2024vpr}
+S.~Schubert, P.~Neubert, S.~Garg, M.~Milford, T.~Fischer, Visual place
+  recognition: A tutorial, IEEE Robotics \& Automation Magazine 31~(3) (2024)
+  139--153.
+\newblock \href {https://doi.org/10.1109/mra.2023.3310859}
+  {\path{doi:10.1109/mra.2023.3310859}}.
 
-\bibitem{Mahony2008}
-R.~Mahony, T.~Hamel, J.~Pflimlin, Nonlinear complementary filters on the
-  special orthogonal group, IEEE Transactions on Automatic Control 53 (2008)
-  1203--1218.
-\newblock \href {https://doi.org/10.1109/TAC.2008.923738}
-  {\path{doi:10.1109/TAC.2008.923738}}.
+\bibitem{huang2024dinomix}
+G.~Huang, Y.~Zhou, X.~Hu, C.~Zhang, L.~Zhao, W.~Gan, Dino-mix enhancing visual
+  place recognition with foundational vision model and feature mixing,
+  Scientific Reports 14~(1) (2024) 22100.
+\newblock \href {https://doi.org/10.1038/s41598-024-73853-3}
+  {\path{doi:10.1038/s41598-024-73853-3}}.
 
-\bibitem{Madgwick2011}
-S.~O.~H. Madgwick, A.~J.~L. Harrison, R.~Vaidyanathan, Estimation of imu and
-  marg orientation using a gradient descent algorithm, IEEE International
-  Conference on Rehabilitation Robotics (2011) 1--7\href
-  {https://doi.org/10.1109/ICORR.2011.5975346}
-  {\path{doi:10.1109/ICORR.2011.5975346}}.
+\bibitem{zhang2023vprdistill}
+Q.~Zhang, Z.~Xu, Y.~Kang, F.~Hao, Z.~Ren, J.~Cheng, Distilled representation
+  using patch-based local-to-global similarity strategy for visual place
+  recognition, Knowledge-Based Systems 280 (2023) 111015.
+\newblock \href {https://doi.org/10.1016/j.knosys.2023.111015}
+  {\path{doi:10.1016/j.knosys.2023.111015}}.
+
+\bibitem{zheng2024fastlivo2}
+C.~Zheng, W.~Xu, Z.~Zou, T.~Hua, C.~Yuan, D.~He, B.~Zhou, Z.~Liu, et~al.,
+  {FAST-LIVO2}: Fast, direct {LiDAR}--inertial--visual odometry, IEEE
+  Transactions on Robotics 41 (2025) 326--346.
+\newblock \href {https://doi.org/10.1109/tro.2024.3502198}
+  {\path{doi:10.1109/tro.2024.3502198}}.
+
+\bibitem{lisondra2025tcbvio}
+M.~Lisondra, J.~Kim, G.~T. Shimoda, K.~Zareinia, S.~Saeedi, {TCB-VIO}:
+  Tightly-coupled focal-plane binary-enhanced visual inertial odometry, IEEE
+  Robotics and Automation Letters 10~(12) (2025) 12341--12348.
+\newblock \href {https://doi.org/10.1109/lra.2025.3619774}
+  {\path{doi:10.1109/lra.2025.3619774}}.
+
+\bibitem{eqvio2023}
+P.~van Goor, R.~Mahony, Eqvio: An equivariant filter for visual-inertial
+  odometry, IEEE Transactions on Robotics 39~(5) (2023) 3567--3585.
+\newblock \href {https://doi.org/10.1109/tro.2023.3289587}
+  {\path{doi:10.1109/tro.2023.3289587}}.
+
+\bibitem{poscic2026comp}
+A.~Po\v{s}\v{c}i\'{c}, D.~Erceg, J.~Vukovi\'{c}, J.~Lon\v{c}ar, A dynamic-gain
+  gradient-descent-based complementary filter for attitude estimation, Sensors
+  26~(20) (2026) 6475.
+\newblock \href {https://doi.org/10.3390/s26206475}
+  {\path{doi:10.3390/s26206475}}.
+
+\bibitem{zhuang2023multisensor}
+Y.~Zhuang, X.~Sun, Y.~Li, J.~Huai, L.~Hua, X.~Yang, X.~Cao, P.~Zhang,
+  Multi-sensor integrated navigation/positioning systems using data fusion:
+  From analytics-based to learning-based approaches, Information Fusion 95
+  (2023) 62--90.
+\newblock \href {https://doi.org/10.1016/j.inffus.2023.01.025}
+  {\path{doi:10.1016/j.inffus.2023.01.025}}.
 
 \bibitem{Angelaki2004}
 D.~E. Angelaki, K.~E. Cullen, Vestibular system: the many facets of a
@@ -164,9 +290,16 @@ K.~E. Cullen, The vestibular system: multimodal integration and encoding of
 \newblock \href {https://doi.org/10.1016/j.tins.2011.12.001}
   {\path{doi:10.1016/j.tins.2011.12.001}}.
 
+\bibitem{liu2023vestibular}
+B.~Liu, J.~Shan, Y.~Gu, Temporal and spatial properties of vestibular signals
+  for perception of self-motion, Frontiers in Neurology 14 (2023) 1266513.
+\newblock \href {https://doi.org/10.3389/fneur.2023.1266513}
+  {\path{doi:10.3389/fneur.2023.1266513}}.
+
 \bibitem{niu2025esvo2}
-J.~Niu, et~al., {ESVO2}: Direct visual-inertial odometry with stereo event
-  cameras, IEEE Transactions on Robotics 41 (2025) 2164--2183.
+J.~Niu, S.~Zhong, X.~Lu, S.~Shen, G.~Gallego, Y.~Zhou, {ESVO2}: Direct
+  visual-inertial odometry with stereo event cameras, IEEE Transactions on
+  Robotics 41 (2025) 2164--2183.
 \newblock \href {https://doi.org/10.1109/TRO.2025.3548523}
   {\path{doi:10.1109/TRO.2025.3548523}}.
 
@@ -177,9 +310,16 @@ X.~Lu, Y.~Zhou, J.~Mai, K.~Dai, Y.~Xu, S.~Shen, Event-based visual-inertial
 \newblock \href {https://doi.org/10.1109/TRO.2025.3584544}
   {\path{doi:10.1109/TRO.2025.3584544}}.
 
+\bibitem{renner2024neuromorphic}
+A.~Renner, L.~Supic, A.~Danielescu, G.~Indiveri, E.~Frady, F.~Sommer,
+  Y.~Sandamirskaya, Visual odometry with neuromorphic resonator networks,
+  Nature Machine Intelligence 6~(6) (2024) 653--663.
+\newblock \href {https://doi.org/10.1038/s42256-024-00846-2}
+  {\path{doi:10.1038/s42256-024-00846-2}}.
+
 \bibitem{zhao2026resemgs}
-Z.~Zhao, Q.~Liu, D.~Li, Z.~Li, T.~Xia, C.~Yan, Q.~Li, et~al., {ReSemGS-SLAM}:
-  Real-time semantic {Gaussian} splatting {SLAM} based on semantic consistency
+Z.~Zhao, Q.~Liu, D.~Li, Z.~Li, T.~Xia, C.~Yan, Q.~Li, {ReSemGS-SLAM}: Real-time
+  semantic {Gaussian} splatting {SLAM} based on semantic consistency
   perception, Knowledge-Based Systems 344 (2026) 116055.
 \newblock \href {https://doi.org/10.1016/j.knosys.2026.116055}
   {\path{doi:10.1016/j.knosys.2026.116055}}.
@@ -197,17 +337,52 @@ J.~O'Keefe, J.~Dostrovsky, The hippocampus as a spatial map: preliminary
 \newblock \href {https://doi.org/10.1016/0006-8993(71)90358-1}
   {\path{doi:10.1016/0006-8993(71)90358-1}}.
 
-\bibitem{kropff2015speed}
-E.~Kropff, J.~E. Carmichael, M.-B. Moser, E.~I. Moser, Speed cells in the
-  medial entorhinal cortex, Nature 523~(7561) (2015) 419--424.
-\newblock \href {https://doi.org/10.1038/nature14622}
-  {\path{doi:10.1038/nature14622}}.
+\bibitem{zhang2024can}
+Z.~Zhang, F.~Tang, Y.~Li, X.~Feng, A spatial transformation-based {CAN} model
+  for information integration within grid cell modules, Cognitive Neurodynamics
+  18~(4) (2024) 1861--1876.
+\newblock \href {https://doi.org/10.1007/s11571-023-10047-z}
+  {\path{doi:10.1007/s11571-023-10047-z}}.
 
-\bibitem{Moser2017}
-E.~I. Moser, M.-B. Moser, B.~L. McNaughton, Spatial representation in the
-  hippocampal formation: a history, Nature neuroscience 20~(11) (2017)
-  1448--1464.
-\newblock \href {https://doi.org/10.1038/nn.4653} {\path{doi:10.1038/nn.4653}}.
+\bibitem{ginosar2023grid}
+G.~Ginosar, J.~Aljadeff, L.~Las, D.~Derdikman, N.~Ulanovsky, Are grid cells
+  used for navigation? on local metrics, subjective spaces, and black holes,
+  Neuron 111~(12) (2023) 1858--1875.
+\newblock \href {https://doi.org/10.1016/j.neuron.2023.03.027}
+  {\path{doi:10.1016/j.neuron.2023.03.027}}.
+
+\bibitem{ouchi2024predictive}
+A.~Ouchi, S.~Fujisawa, Predictive grid coding in the medial entorhinal cortex,
+  Science 385~(6710) (2024) 776--784.
+\newblock \href {https://doi.org/10.1126/science.ado4166}
+  {\path{doi:10.1126/science.ado4166}}.
+
+\bibitem{yang2024boundary}
+X.~Yang, F.~Cacucci, N.~Burgess, T.~Wills, G.~Chen, Visual boundary cues
+  suffice to anchor place and grid cells in virtual reality, Current Biology
+  34~(10) (2024) 2256--2264.e3.
+\newblock \href {https://doi.org/10.1016/j.cub.2024.04.026}
+  {\path{doi:10.1016/j.cub.2024.04.026}}.
+
+\bibitem{vollan2025theta}
+A.~Vollan, R.~Gardner, M.~Moser, E.~Moser, Left–right-alternating theta
+  sweeps in entorhinal–hippocampal maps of space, Nature 639~(8056) (2025)
+  995--1005.
+\newblock \href {https://doi.org/10.1038/s41586-024-08527-1}
+  {\path{doi:10.1038/s41586-024-08527-1}}.
+
+\bibitem{petrucco2023heading}
+L.~Petrucco, H.~Lavian, Y.~Wu, F.~Svara, V.~Štih, R.~Portugues, Neural
+  dynamics and architecture of the heading direction circuit in zebrafish,
+  Nature Neuroscience 26~(5) (2023) 765--773.
+\newblock \href {https://doi.org/10.1038/s41593-023-01308-5}
+  {\path{doi:10.1038/s41593-023-01308-5}}.
+
+\bibitem{chandra2025scaffold}
+S.~Chandra, S.~Sharma, R.~Chaudhuri, I.~Fiete, Episodic and associative memory
+  from spatial scaffolds in the hippocampus, Nature 638~(8051) (2025) 739--751.
+\newblock \href {https://doi.org/10.1038/s41586-024-08392-y}
+  {\path{doi:10.1038/s41586-024-08392-y}}.
 
 \bibitem{milford2008mapping}
 M.~J. Milford, G.~F. Wyeth, Mapping a suburb with a single camera using a
@@ -219,8 +394,7 @@ M.~J. Milford, G.~F. Wyeth, Mapping a suburb with a single camera using a
 \bibitem{coelho2025openratslam2}
 F.~Coelho, J.~V.~T. Borges, P.~Padrao, J.~Fuentes, R.~R. Costa, L.~Hsu,
   L.~Bobadilla, Bioinspired {SLAM} approach for unmanned surface vehicle,
-  arXiv:2509.19522, \url{https://arxiv.org/abs/2509.19522}
-  (2025).
+  arXiv:2509.19522, \url{https://arxiv.org/abs/2509.19522} (2025).
 \newblock \href {https://doi.org/10.48550/arXiv.2509.19522}
   {\path{doi:10.48550/arXiv.2509.19522}}.
 
@@ -231,33 +405,6 @@ M.~Walczak, R.~Aalishah, W.~Mackey, B.~Story, D.~L. Boothe, N.~Waytowich,
   (2025).
 \newblock \href {https://doi.org/10.48550/arXiv.2506.03046}
   {\path{doi:10.48550/arXiv.2506.03046}}.
-
-\bibitem{steckel2013batslam}
-J.~Steckel, H.~Peremans, Batslam: Simultaneous localization and mapping using
-  biomimetic sonar, PLoS One 8~(1) (2013) e54076.
-\newblock \href {https://doi.org/10.1371/journal.pone.0054076}
-  {\path{doi:10.1371/journal.pone.0054076}}.
-
-\bibitem{Yu2019}
-F.~Yu, J.~Shang, Y.~Hu, M.~Milford, Neuroslam: a brain-inspired slam system for
-  3d environments, Biological Cybernetics 113~(5-6) (2019) 515--545.
-\newblock \href {https://doi.org/10.1007/s00422-019-00806-9}
-  {\path{doi:10.1007/s00422-019-00806-9}}.
-
-\bibitem{shen2024orbneuro}
-D.~Shen, G.~Liu, T.~Li, F.~Yu, F.~Gu, K.~Xiao, X.~Zhu, {ORB-NeuroSLAM}: A
-  brain-inspired 3-d {SLAM} system based on {ORB} features, IEEE Internet of
-  Things Journal 11~(7) (2024) 12408--12418.
-\newblock \href {https://doi.org/10.1109/JIOT.2023.3335417}
-  {\path{doi:10.1109/JIOT.2023.3335417}}.
-
-\bibitem{lu2025hybridneuro}
-T.~Lu, Z.~Wang, X.~Fan, Y.~Shen, X.~Shao, {Hybrid-NeuroSLAM}: A
-  neurobiologically inspired hybrid visual-inertial {SLAM} method for large
-  scale environment, IEEE Robotics and Automation Letters 10~(7) (2025)
-  7484--7491.
-\newblock \href {https://doi.org/10.1109/LRA.2025.3574995}
-  {\path{doi:10.1109/LRA.2025.3574995}}.
 
 \bibitem{pizzino2024neoslam}
 C.~A.~P. Pizzino, R.~R. Costa, D.~Mitchell, P.~A. Vargas, {NeoSLAM}: Long-term
@@ -281,12 +428,12 @@ T.~Nakashima, S.~Otake, A.~Taniguchi, K.~Maeyama, L.~{El Hafi}, T.~Taniguchi,
 \newblock \href {https://doi.org/10.3389/fncom.2024.1398851}
   {\path{doi:10.3389/fncom.2024.1398851}}.
 
-\bibitem{ruiz2017multiversal}
-J.-R. Ruiz-Sarmiento, C.~Galindo, J.~Gonzalez-Jimenez, Building multiversal
-  semantic maps for mobile robot operation, Knowledge-Based Systems 119 (2017)
-  257--272.
-\newblock \href {https://doi.org/10.1016/j.knosys.2016.12.016}
-  {\path{doi:10.1016/j.knosys.2016.12.016}}.
+\bibitem{jin2024spatialmem}
+S.~Jin, X.~Wang, Q.~Meng, Spatial memory-augmented visual navigation based on
+  hierarchical deep reinforcement learning in unknown environments,
+  Knowledge-Based Systems 285 (2024) 111358.
+\newblock \href {https://doi.org/10.1016/j.knosys.2023.111358}
+  {\path{doi:10.1016/j.knosys.2023.111358}}.
 
 \bibitem{wang2020home}
 Z.~Wang, G.~Tian, X.~Shao, Home service robot task planning using semantic
@@ -295,11 +442,19 @@ Z.~Wang, G.~Tian, X.~Shao, Home service robot task planning using semantic
 \newblock \href {https://doi.org/10.1016/j.knosys.2020.106174}
   {\path{doi:10.1016/j.knosys.2020.106174}}.
 
-\bibitem{wang2012qualitative}
-S.~Wang, D.~Liu, Knowledge representation and reasoning for qualitative spatial
-  change, Knowledge-Based Systems 30 (2012) 161--171.
-\newblock \href {https://doi.org/10.1016/j.knosys.2012.01.009}
-  {\path{doi:10.1016/j.knosys.2012.01.009}}.
+\bibitem{yang2024semanticslam}
+L.~Yang, J.~Ye, Y.~Zhang, L.~Wang, C.~Qiu, A semantic slam-based method for
+  navigation and landing of uavs in indoor environments, Knowledge-Based
+  Systems 293 (2024) 111693.
+\newblock \href {https://doi.org/10.1016/j.knosys.2024.111693}
+  {\path{doi:10.1016/j.knosys.2024.111693}}.
+
+\bibitem{mantle2024qsr}
+M.~Mantle, S.~Batsakis, G.~Antoniou, Querying large-scale knowledge graphs
+  using qualitative spatial reasoning, Expert Systems with Applications 258
+  (2024) 125115.
+\newblock \href {https://doi.org/10.1016/j.eswa.2024.125115}
+  {\path{doi:10.1016/j.eswa.2024.125115}}.
 
 \bibitem{kim2024sea}
 N.~Kim, J.~Park, M.~Hong, S.~Oh, Semantic environment atlas for object-goal
@@ -319,18 +474,12 @@ M.~Mishkin, L.~G. Ungerleider, K.~A. Macko, Object vision and spatial vision:
 \newblock \href {https://doi.org/10.1016/0166-2236(83)90190-X}
   {\path{doi:10.1016/0166-2236(83)90190-X}}.
 
-\bibitem{DiCarlo2012}
-J.~J. DiCarlo, D.~Zoccolan, N.~C. Rust, How does the brain solve visual object
-  recognition?, Neuron 73~(3) (2012) 415--434.
-\newblock \href {https://doi.org/10.1016/j.neuron.2012.01.010}
-  {\path{doi:10.1016/j.neuron.2012.01.010}}.
-
-\bibitem{Duffy1998}
-C.~J. Duffy, R.~H. Wurtz, Sensitivity of mst neurons to optic flow stimuli. ii.
-  mechanisms of response selectivity revealed by small-field stimuli, Journal
-  of Neurophysiology 65~(6) (1991) 1346--1359.
-\newblock \href {https://doi.org/10.1152/jn.1991.65.6.1346}
-  {\path{doi:10.1152/jn.1991.65.6.1346}}.
+\bibitem{thompson2024dualstream}
+J.~A.~F. Thompson, H.~Sheahan, T.~Dumbalska, J.~D. Sandbrink, M.~Piazza,
+  C.~Summerfield, Zero-shot counting with a dual-stream neural network model,
+  Neuron 112~(24) (2024) 4147--4158.e5.
+\newblock \href {https://doi.org/10.1016/j.neuron.2024.10.008}
+  {\path{doi:10.1016/j.neuron.2024.10.008}}.
 
 \bibitem{Vaswani2017}
 A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez,
@@ -345,8 +494,9 @@ W.~Lin, T.~Liu, K.~Ren, Q.~Chen, Cross-domain {UAV} pose estimation: A novel
   {\path{doi:10.1016/j.knosys.2025.113449}}.
 
 \bibitem{li2026rim}
-X.~Li, et~al., {RIM}: A retrieval-in-matching framework for cross-domain global
-  visual localization of {UAVs}, Knowledge-Based Systems (2026).
+X.~Li, S.~Duan, S.~Wang, Z.~Mao, B.~Hu, G.~Zhang, {RIM}: A
+  retrieval-in-matching framework for cross-domain global visual localization
+  of {UAVs}, Knowledge-Based Systems 352 (2026) 117027.
 \newblock \href {https://doi.org/10.1016/j.knosys.2026.117027}
   {\path{doi:10.1016/j.knosys.2026.117027}}.
 
@@ -386,6 +536,11 @@ A.~Rosinol, A.~Violette, M.~Abate, N.~Hughes, Y.~Chang, J.~Shi, A.~Gupta,
 \newblock \href {https://doi.org/10.1177/02783649211056674}
   {\path{doi:10.1177/02783649211056674}}.
 
+\bibitem{kosiorek2017hierarchical}
+A.~R. Kosiorek, A.~Bewley, I.~Posner, Hierarchical attentive recurrent
+  tracking, in: Advances in Neural Information Processing Systems, Vol.~30,
+  2017, pp. 3053--3061.
+
 \bibitem{dosovitskiy2017carla}
 A.~Dosovitskiy, G.~Ros, F.~Codevilla, A.~Lopez, V.~Koltun, Carla: An open urban
   driving simulator, in: Conference on Robot Learning, PMLR, 2017, pp. 1--16.
@@ -403,13 +558,6 @@ J.~Sturm, N.~Engelhard, F.~Endres, W.~Burgard, D.~Cremers, A benchmark for the
   on Intelligent Robots and Systems (IROS), IEEE, 2012, pp. 573--580.
 \newblock \href {https://doi.org/10.1109/IROS.2012.6385773}
   {\path{doi:10.1109/IROS.2012.6385773}}.
-
-\bibitem{Milford2012}
-M.~J. Milford, G.~F. Wyeth, {SeqSLAM}: Visual route-based navigation for sunny
-  summer days and stormy winter nights, in: 2012 IEEE International Conference
-  on Robotics and Automation, IEEE, 2012, pp. 1643--1649.
-\newblock \href {https://doi.org/10.1109/ICRA.2012.6224623}
-  {\path{doi:10.1109/ICRA.2012.6224623}}.
 
 \bibitem{teed2021droid}
 Z.~Teed, J.~Deng, Droid-slam: Deep visual slam for monocular, stereo, and rgb-d
@@ -437,18 +585,11 @@ I.~Cvi{\v{s}}i{\'c}, I.~Markovi{\'c}, I.~Petrovi{\'c}, Soft2: Stereo visual
 
 \bibitem{Cvisic2017}
 I.~Cvi{\v{s}}i{\'c}, J.~{\v{C}}esi{\'c}, I.~Markovi{\'c}, I.~Petrovi{\'c},
-  {SOFT-SLAM}: Computationally efficient stereo visual simultaneous localization
-  and mapping for autonomous unmanned aerial vehicles,
-  Journal of Field Robotics 35~(4) (2018) 578--595.
+  {SOFT-SLAM}: Computationally efficient stereo visual simultaneous
+  localization and mapping for autonomous unmanned aerial vehicles, Journal of
+  Field Robotics 35~(4) (2018) 578--595.
 \newblock \href {https://doi.org/10.1002/rob.21762}
   {\path{doi:10.1002/rob.21762}}.
-
-\bibitem{VinsFusion2018}
-T.~Qin, S.~Cao, J.~Pan, S.~Shen, A general optimisation-based framework for
-  global pose estimation with multiple sensors, IET Cyber-Systems and Robotics
-  7~(1) (2025) e70023.
-\newblock \href {https://doi.org/10.1049/csy2.70023}
-  {\path{doi:10.1049/csy2.70023}}.
 
 \bibitem{MurArtal2017}
 R.~Mur-Artal, J.~D. Tard{\'o}s, {ORB-SLAM2}: An open-source {SLAM} system for
