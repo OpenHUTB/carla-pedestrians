@@ -70,58 +70,21 @@ ax.add_patch(Circle((90.3, 135.2), 1.1, fc="white", ec="none"))
 for (x0, x1) in [(60, 75), (109, 128)]:
     ax.add_patch(FancyArrowPatch((x0, 133), (x1, 133), arrowstyle="-|>", mutation_scale=11, lw=1.6, color=DK))
 
-# ---- brain: lateral view with gyri, Sylvian fissure, cerebellum, brainstem ----
-_bv = [(141, 139),
-       (136, 148), (142, 155), (153, 159),      # frontal pole / top-front
-       (164, 163), (177, 163), (190, 159),      # frontal top
-       (202, 162), (217, 163), (230, 160),      # central top
-       (244, 163), (261, 163), (276, 156),      # parietal
-       (289, 153), (304, 146), (315, 138),      # parieto-occipital
-       (324, 132), (331, 123), (329, 115),      # occipital pole
-       (324, 108), (312, 104), (299, 107),      # lower occipital
-       (286, 104), (271, 99), (255, 97),        # temporal rear
-       (239, 95), (222, 97), (207, 102),        # temporal mid
-       (193, 106), (178, 108), (167, 113),      # temporal front
-       (155, 118), (145, 126), (141, 139)]      # temporal tip -> start
-_bc = [Path.MOVETO] + [Path.CURVE4] * 33
-ax.add_patch(PathPatch(Path(_bv, _bc), fc="#f4f8fd", ec=DK, lw=1.8, zorder=2))
+# ---- brain: AI-drawn lateral-view illustration (transparent PNG) ----
+# Kept as an external asset so the same drawing is reused by the engineering
+# tree and the paper-only worktree; its 1477x1209 px raster is placed at
+# 206x168 pt, i.e. >500 dpi at print size.
+_brain_png = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "fig", "ai_brain_lateral.png")
+_brain = plt.imread(_brain_png)
+ax.imshow(_brain, extent=(138, 336, 81, 163), zorder=2,
+          interpolation="lanczos", aspect="auto")
 
-# brainstem (behind cerebellum)
-stem = Path([(268, 109), (272, 101), (268, 93), (260, 89)],
-            [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4])
-ax.add_patch(PathPatch(stem, fill=False, lw=4.0, ec=DK, capstyle="round", zorder=1))
-# cerebellum with folia
-ax.add_patch(Ellipse((302, 104), 34, 20, angle=-15, fc=FILL, ec=DK, lw=1.5, zorder=3))
-for k in (-5, 0, 5):
-    ax.add_patch(Arc((302, 104), 26, 12, angle=-15, theta1=205, theta2=335,
-                     lw=0.9, ec=DK, zorder=4))
-
-# cortical folds (kept clear of the HART and V1 labels)
-folds = [
-    [(148, 146), (153, 153), (162, 152), (165, 144)],       # superior frontal
-    [(145, 134), (151, 137), (158, 134), (161, 128)],       # middle frontal
-    [(154, 123), (161, 120), (169, 123), (172, 129)],       # inferior frontal
-    [(173, 155), (177, 147), (175, 138), (170, 131)],       # precentral
-    [(186, 158), (189, 149), (188, 140), (196, 131)],       # central sulcus
-    [(200, 156), (204, 148), (201, 140), (197, 132)],       # postcentral
-    [(156, 120), (170, 123), (184, 125), (198, 127)],       # Sylvian fissure
-    [(166, 114), (181, 110), (196, 113), (211, 109)],       # superior temporal
-    [(184, 105), (201, 101), (217, 104), (232, 100)],       # inferior temporal
-    [(235, 156), (243, 160), (255, 156), (252, 147)],       # superior parietal
-    [(260, 152), (268, 148), (272, 140), (266, 134)],       # inferior parietal
-    [(278, 150), (289, 153), (299, 146), (295, 136)],       # superior occipital
-    [(280, 133), (288, 129), (294, 123), (290, 116)],       # inferior occipital
-    [(224, 114), (234, 111), (244, 114), (250, 110)],       # temporal-parietal
-    [(204, 138), (208, 133), (207, 126), (201, 120)],       # central opercular
-]
-for pts in folds:
-    cpath = Path(pts, [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4])
-    ax.add_patch(PathPatch(cpath, fill=False, lw=1.05, ec=DK, zorder=4, capstyle="round"))
-
-ax.text(232, 132, "HART", fontsize=16.5, ha="center", va="center", color="black",
-        zorder=6, bbox=dict(fc="#f4f8fd", ec="none", pad=0.4))
-ax.text(309, 120, "V1", fontsize=15.5, ha="center", va="center", color="black",
-        zorder=6, bbox=dict(fc="#f4f8fd", ec="none", pad=0.3))
+import matplotlib.patheffects as pe
+ax.text(225, 131, "HART", fontsize=16.5, ha="center", va="center", color="black",
+        zorder=6, path_effects=[pe.withStroke(linewidth=2.4, foreground="#e6eef7")])
+ax.text(313, 124, "V1", fontsize=15.5, ha="center", va="center", color="black",
+        zorder=6, path_effects=[pe.withStroke(linewidth=2.2, foreground="#e6eef7")])
 
 # ---- the two cortical streams (boxes fed by arrows from the brain) ----
 for x0, x1 in [(12, 171), (181, 340)]:
