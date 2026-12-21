@@ -47,17 +47,17 @@ T(112, 318, "Canals:", fs=FS)
 T(112, 292, r"yaw rate $r^{\mathrm{imu}}$", fs=FS)
 
 # otolith organ: a gel strip with otoconia and hair cells
-ax.add_patch(Rectangle((26, 227), 54, 16, fc=FILL, ec=DK, lw=1.4))
+ax.add_patch(Rectangle((26, 236), 54, 16, fc=FILL, ec=DK, lw=1.4))
 rs = np.random.default_rng(7)
-ax.scatter(29 + rs.random(18) * 48, 232 + rs.random(18) * 7, s=10, c=DK, linewidths=0)
+ax.scatter(29 + rs.random(18) * 48, 241 + rs.random(18) * 7, s=10, c=DK, linewidths=0)
 for i in range(8):
-    ax.plot([30 + i * 6.6, 30 + i * 6.6], [227, 219], lw=1.3, color=DK)
-T(112, 242, "Otoliths:", fs=FS)
-T(112, 215, r"specific force $v^{\mathrm{imu}}$", fs=FS)
+    ax.plot([30 + i * 6.6, 30 + i * 6.6], [236, 228], lw=1.3, color=DK)
+T(112, 251, "Otoliths:", fs=FS)
+T(112, 224, r"specific force $v^{\mathrm{imu}}$", fs=FS)
 
 # ---------------- Visual Cortex (bottom) ----------------
 # Leave a clear vertical gap below the last vestibular line ("specific force").
-T(W / 2, 185, "Visual Cortex", fs=FSH, weight="bold", ha="center", va="top")
+T(W / 2, 199, "Visual Cortex", fs=FSH, weight="bold", ha="center", va="top")
 
 # camera frame icon
 ax.add_patch(Rectangle((12, 116), 46, 34, fc="#eef3f9", ec=DK, lw=1.6))
@@ -72,39 +72,39 @@ for (x0, x1) in [(60, 75), (109, 128)]:
 
 # ---- brain: AI-drawn lateral-view illustration (transparent PNG) ----
 # Kept as an external asset so the same drawing is reused by the engineering
-# tree and the paper-only worktree; its 1477x1209 px raster is placed at
-# 206x168 pt, i.e. >500 dpi at print size.
+# tree and the paper-only worktree; its 1400x1218 px raster is placed at
+# 123x99 pt, i.e. >800 dpi at print size.
 _brain_png = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                           "fig", "ai_brain_lateral.png")
 _brain = plt.imread(_brain_png)
-ax.imshow(_brain, extent=(138, 336, 81, 163), zorder=2,
+ax.imshow(_brain, extent=(138, 261, 76, 175), zorder=2,
           interpolation="lanczos", aspect="auto")
 
 import matplotlib.patheffects as pe
-ax.text(225, 131, "HART", fontsize=16.5, ha="center", va="center", color="black",
-        zorder=6, path_effects=[pe.withStroke(linewidth=2.4, foreground="#e6eef7")])
-ax.text(313, 124, "V1", fontsize=15.5, ha="center", va="center", color="black",
-        zorder=6, path_effects=[pe.withStroke(linewidth=2.2, foreground="#e6eef7")])
+ax.text(200, 136, "HART", fontsize=16.5, ha="center", va="center", color="black",
+        zorder=6, path_effects=[pe.withStroke(linewidth=2.4, foreground="#eef4fa")])
+ax.text(246, 130, "V1", fontsize=15.5, ha="center", va="center", color="black",
+        zorder=6, path_effects=[pe.withStroke(linewidth=2.2, foreground="#eef4fa")])
 
 # ---- the two cortical streams (boxes fed by arrows from the brain) ----
 for x0, x1 in [(12, 171), (181, 340)]:
-    ax.add_patch(FancyBboxPatch((x0, 27), x1 - x0, 51,
+    ax.add_patch(FancyBboxPatch((x0, 22), x1 - x0, 51,
                                 boxstyle="round,pad=0,rounding_size=6",
                                 fc="#f7fafd", ec=DK, lw=1.4, ls="-", zorder=1))
 
 # arrows: brain -> dorsal box (left), brain -> ventral box (right)
-ax.add_patch(FancyArrowPatch((187, 104), (94, 81.5), arrowstyle="-|>", mutation_scale=13,
-                             lw=1.8, color=DK, connectionstyle="arc3,rad=-0.10", zorder=5))
-ax.add_patch(FancyArrowPatch((226, 96), (260, 81.0), arrowstyle="-|>", mutation_scale=13,
-                             lw=1.8, color=DK, connectionstyle="arc3,rad=-0.06", zorder=5))
+ax.add_patch(FancyArrowPatch((184, 108), (94, 76.5), arrowstyle="-|>", mutation_scale=13,
+                             lw=1.8, color=DK, connectionstyle="arc3,rad=-0.08", zorder=5))
+ax.add_patch(FancyArrowPatch((216, 91), (260, 76.0), arrowstyle="-|>", mutation_scale=13,
+                             lw=1.8, color=DK, connectionstyle="arc3,rad=-0.05", zorder=5))
 
 # Dorsal stream (left box)
-T(91.5, 64, "Dorsal (motion)", fs=15.2, weight="bold", ha="center")
-T(91.5, 42, r"V1$\rightarrow$MT$\rightarrow$MST", fs=15.2, ha="center")
+T(91.5, 59, "Dorsal (motion)", fs=15.2, weight="bold", ha="center")
+T(91.5, 37, r"V1$\rightarrow$MT$\rightarrow$MST", fs=15.2, ha="center")
 
 # Ventral stream (right box)
-T(260.5, 64, "Ventral (appearance)", fs=15.2, weight="bold", ha="center")
-T(260.5, 42, r"V1$\rightarrow$V2$\rightarrow$V4$\rightarrow$IT", fs=15.2, ha="center")
+T(260.5, 59, "Ventral (appearance)", fs=15.2, weight="bold", ha="center")
+T(260.5, 37, r"V1$\rightarrow$V2$\rightarrow$V4$\rightarrow$IT", fs=15.2, ha="center")
 
 fig.canvas.draw()
 ren = fig.canvas.get_renderer()
