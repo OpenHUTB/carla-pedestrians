@@ -5,7 +5,7 @@ metric scripts, the gate/scale/loop toolchain, trained weights (`pr_head.pt`,
 `pr_scale_head.pt`), figure sources, the LaTeX sources and the per-sequence
 records.
 
-> **Naming.** Manuscript = *NeuroLocMap*; code and LaTeX sources keep the historical
+> **Naming.** Manuscript = *BILM* (Brain-Inspired Location and Mapping); code and LaTeX sources keep the historical
 > *NeuroSLAM* file names. Same system, two names.
 
 Start from the repository root — the main README is there:

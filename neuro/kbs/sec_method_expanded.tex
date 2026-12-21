@@ -1,12 +1,10 @@
-%% ==================== METHOD (EXPANDED VERSION) ====================
+%% ==================== METHOD ====================
 \section{Method}
 \label{sec:method}
 
 \subsection{Notation and Conventions}
 \label{sec:notation}
-\textbf{Notation Conventions.} Superscripts indicate sensory modality ($^{\text{vis}}$: visual, $^{\text{imu}}$: inertial, $^f$: fused) or cell type ($^g$: grid cells, $^h$: head direction cells). Subscript $t$ denotes time. Bold uppercase letters denote matrices or high-dimensional arrays; bold lowercase denotes vectors; calligraphic fonts denote sets.
-
-\textbf{Scale and Deep-Component Symbols.} $s$ is the global monocular scale factor relating metric units to VO-relative units, carried as the 10th EKF state $\log s$; $s^{*}$ denotes the ground-truth scale (used in training only). $\hat z_t$ is the metric depth map of the frozen monocular depth foundation model Depth-Anything-V2 (DAv2), and $g_\theta$ the lightweight scale-correction head (Section~\ref{sec:scale_recovery}); $\boldsymbol{e}_t$ denotes the learned global scene embedding consumed by the loop-closure line (Section~\ref{sec:loop_closure}).
+Superscripts denote modality ($^{\text{vis}}$, $^{\text{imu}}$, fused $^f$) or cell type ($^g$ grid, $^h$ head direction); subscript $t$ is time. Bold capitals are matrices or arrays, bold lowercase are vectors, calligraphic letters are sets. The global monocular scale $s$ (state $\log s$) maps visual-odometry units to metres; $s^{*}$ is its ground-truth value, used in training only. $\hat z_t$ is the metric depth map of the frozen Depth-Anything-V2 (DAv2) model, $g_\theta$ the scale-correction head (Section~\ref{sec:scale_recovery}), and $\boldsymbol{e}_t$ the scene embedding consumed by the loop-closure line (Section~\ref{sec:loop_closure}).
 
 \subsection{Framework Architecture and Global State-Space Formulation}
 \label{sec:framework_arch}
@@ -14,207 +12,114 @@
 \begin{figure*}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{fig/2_framework.pdf}
-    \caption{The framework drawn as the four stages it computes, in the order they run. The notation follows Sections~\ref{sec:vestibular}--\ref{sec:loop_closure}, except that the drawing abbreviates the inertial inputs as $r^{\mathrm{imu}}$ and $v^{\mathrm{imu}}$ for $r_t$ and $\hat v_t$. Vestibular: the canal branch takes the yaw rate $r^{\mathrm{imu}}$ and the otolith branch the gravity-compensated integrals, so this panel supplies the high-frequency band that vision lacks. Visual cortex: one MonocularTown frame becomes the $12\times16$ map, and HART splits it into the dorsal ($V1\!\Rightarrow\!MT\!\Rightarrow\!MST$) and ventral ($V1\!\Rightarrow\!V2\!\Rightarrow\!V4\!\Rightarrow\!IT$) streams, so place recognition and ego-motion never compete for one descriptor. Temporal processing: the two streams are concatenated and filtered by the fixed gates $i_0=0.55$, $f_0=0.60$, $o_0=0.92$, which are constants rather than trained weights, then fused with the inertial band so that $H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$ at the $0.707$ crossover, where the cutoff sits at $\omega_c=10$ rad/s, and written into the $36\times36$ head-direction ring and the $36^3$ grid-cell cube whose bump centre is the planar pose. Location and mapping: the decoded poses draw the trajectory with its experience nodes (purple), joined by sequential links that carry the pose increment (blue) and closed by the drift-relaxed loop-closure edges (red). Every number in the figure is a released constant. The four panels are also the four operations on which the interpretability claim rests --- perceive, hold, retrieve, pull back --- so the correspondence the paper argues for is legible in the figure itself. GAP denotes global average pooling and MLP a multilayer perceptron.}
+    \caption{BILM drawn as the four stages it executes. Vestibular: inner-ear canal yaw rate $r^{\mathrm{imu}}$ and gravity-compensated otolith integrals act through brainstem vestibular nuclei and supply the high-frequency band vision lacks. Visual cortex: a MonocularTown frame becomes the $12\times16$ map, and HART splits it into dorsal ($V1\!\Rightarrow\!MT\!\Rightarrow\!MST$, upper arc) and ventral ($V1\!\Rightarrow\!V2\!\Rightarrow\!V4\!\Rightarrow\!IT$, lower arc) streams, so recognition and ego-motion do not share one descriptor. Temporal processing: the streams enter fixed gates ($i_0=0.55$, $f_0=0.60$, $o_0=0.92$) and fuse with the inertial band ($H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$, crossover $\omega_c=10$~rad/s) into the $36\times36$ head-direction ring and $36^3$ grid-cell cube. Location and mapping: decoded poses form the trajectory and experience nodes, joined by sequential links (blue) and closed by drift-relaxed loop edges (red). Every number is a released constant.}
     \label{fig:system_overview}
 \end{figure*}
-Fig.~\ref{fig:system_overview} fixes the vocabulary used below and shows why the state of Eq.~\eqref{eq:global_state} can stay this small: the two senses disagree in frequency rather than in kind, and the spatial layers hold the position as activity instead of in a map of features, so no feature state enters the filter.
 
-\subsubsection{Global Discrete State-Space Model}
-Every module below reads and writes the same two objects. A frame contributes one image and the two inertial readings,
+Fig.~\ref{fig:system_overview} fixes the vocabulary below and shows why the state can stay small: the two senses disagree in frequency rather than in kind, and the spatial layers hold pose as activity instead of features, so no feature state enters the filter. Every module reads and writes the same two objects: a sample
 \begin{equation}
     \mathbf{U}_t = \left[ I_t,\, \mathbf{a}_t^\top,\, \boldsymbol{\omega}_t^\top \right]
     \label{eq:input_vec}
 \end{equation}
-where $I_t$ is the RGB image that the ventral and dorsal streams of Section~\ref{sec:visual_cortex} split between them, and $\mathbf{a}_t$, $\boldsymbol{\omega}_t$ are the inertial readings. The state passed to the next frame is a position and a heading,
+with image $I_t$ and inertial readings $\mathbf{a}_t,\boldsymbol{\omega}_t$, and a state
 \begin{equation}
     \mathbf{X}_t = \left[ x_t,\, y_t,\, z_t,\, \psi_t \right]^\top \in \mathbb{R}^3 \times S^1
     \label{eq:global_state}
 \end{equation}
-with $(x_t,y_t,z_t)$ in metres and $\psi_t\in[-\pi,\pi)$ in radians, kept on the circle because downstream consumers difference and average it and because the head-direction layer of Section~\ref{sec:grid_cells} already represents it as a bump over azimuth bins.
-
-
-
-\noindent Two corrections sit above this chain and act on the fused estimate rather than on the raw streams: a monocular scale branch (Section~\ref{sec:scale_recovery}) drives the scale state from a train-once head over a frozen depth model, and a learned-embedding loop line (Section~\ref{sec:loop_closure}) re-anchors the trajectory at verified revisits. Both are trained in simulation and frozen at deployment, except the embedding head fine-tuned on KITTI~07 for the in-sample row.
+in metres and radians, with $\psi_t$ kept on the circle. Two corrections act on the fused estimate: a monocular scale branch (Section~\ref{sec:scale_recovery}) and an embedding loop line (Section~\ref{sec:loop_closure}). Both are trained in simulation and frozen at deployment, except the embedding head fine-tuned on KITTI~07 for the in-sample row.
 
 \subsection{Visual Cortex: Ventral and Dorsal Pathways}
 \label{sec:visual_cortex}
 
-The front-end follows the primate split between a ventral, or ``what'', stream and a dorsal, or ``where'', stream. Place recognition needs a descriptor that stays stable across viewpoint and illumination, whereas ego-motion needs pixel-level displacement between adjacent frames; one representation serving both makes the two requirements interfere.
-
-\textbf{From retina to the map.} Only the last two stages of the hierarchy produce quantities the pipeline consumes. The retina$\to$lateral geniculate nucleus (LGN) stage converts the frame $I_t\in\mathbb{R}^{H\times W\times 3}$ to luminance, applies contrast-limited adaptive histogram equalisation (CLAHE, clip limit $\lambda=0.02$ over a $4\times4$ tile grid) and smooths with a Gaussian kernel at $\sigma=0.5$ pixels, so centre--surround antagonism comes for free. The V1--V4 stage normalises the dynamic range, downsamples to a $12\times16$ map $Z_t$ and removes the map mean, which discards global illumination offsets. Supplementary Section~S.11 records the implementation choices of the shipped MATLAB path.
-
-The map layer receives the vectorised map
+The front-end follows the primate split between a ventral ``what'' stream for place recognition and a dorsal ``where'' stream for ego-motion; one representation serving both lets the two requirements interfere. The retina-to-V1 stage converts $I_t$ to luminance, applies CLAHE (clip limit $0.02$, $4\times4$ tiles) and a $\sigma=0.5$~px Gaussian, then normalises, downsamples to a $12\times16$ map $Z_t$ and removes the map mean. The map is vectorised into
 \begin{equation}
     \boldsymbol{\phi}_t=\mathrm{vec}(Z_t)\in\mathbb{R}^{192},
     \label{eq:it_descriptor}
 \end{equation}
-whose dimension is fixed by the map size, analogous to the view-selective, position-invariant representations of IT cortex.
+a view-selective, position-invariant representation analogous to IT cortex. Templates are compared by cosine distance $d_{\cos}=1-\boldsymbol{\phi}_t^\top\boldsymbol{\phi}_i/(\lVert\boldsymbol{\phi}_t\rVert\lVert\boldsymbol{\phi}_i\rVert)$; a new visual template is created when $\min_i d_{\cos}(\boldsymbol{\phi}_t,\boldsymbol{\phi}_i)>\tau_{vt}=0.08$, shared by all sequences. Template count therefore adapts to route repetitiveness (67--929 here, about five in RatSLAM).
 
-\textbf{Template matching.} Place recognition compares templates by cosine similarity, which is more robust than intensity metrics such as sum-of-absolute-differences (SAD):
-\begin{equation}
-    d_{\cos}(\boldsymbol{\phi}_t,\boldsymbol{\phi}_i)=1-\frac{\boldsymbol{\phi}_t^\top\boldsymbol{\phi}_i}{\lVert\boldsymbol{\phi}_t\rVert\,\lVert\boldsymbol{\phi}_i\rVert}
-\end{equation}
-A new visual template (VT) is created when the current scene is sufficiently different from every existing template:
-\begin{equation}
-    \min_{i \in \mathcal{VT}} d_{\cos}(\boldsymbol{\phi}_t, \boldsymbol{\phi}_i)>\tau_{vt},
-\end{equation}
-with $\tau_{vt}=0.08$, set below the OpenRatSLAM default so that similar streets remain distinguishable, and shared by every sequence; the value is listed with the other constants in Section~\ref{sec:experiments}. The template count therefore adapts to route repetitiveness (67--929 here, about five in RatSLAM).
-
-\textbf{Two streams.} Following the dual-stream theory of biological vision~\cite{Goodale1992, Mishkin1983}, both channels read the same V1 output. The oriented-gradient channel carries spatial structure and feeds the V1$\rightarrow$V4 stage; the ventral channel carries texture and contrast and stands for V4$\rightarrow$IT:
-\begin{align}
-    \mathbf{F}^{\text{grad}}_t    & = w_{\parallel} \|\nabla Z_t\| + w_{z} Z_t, \\
-    \mathbf{F}^{\text{ventral}}_t & = w_{v} Z_t + w_{t} \sigma_{\text{local}}(Z_t) + w_{c} \mathcal{C}_\lambda(Z_t),
-\end{align}
-where $\sigma_{\text{local}}$ is the local standard deviation and $\mathcal{C}_\lambda$ the contrast operator of the retinal stage. The weights are $(w_{\parallel},w_z)=(0.6,0.4)$ and $(w_v,w_t,w_c)=(0.4,0.3,0.3)$, fixed and shared by every scene; $\|\nabla Z_t\|$ uses four orientations at $45^\circ$ with a Gabor wavelength of 4 pixels. The two channels are combined by a global-statistics attention that scales the normalised feature by $1+0.5\hat{a}$, with $\hat a$ the scene-level contrast gain---the cheap stand-in for query--key--value that keeps the stage at $\mathcal{O}(N)$. The module appears as HART in Fig.~\ref{fig:system_overview} and in Table~\ref{tab:comparison_bioslam}; the name labels the architectural family rather than a trained network.
-
-\textbf{Fixed-coefficient gates.} The temporal module is a gated recurrence whose three gates are constants held for every sequence, taken once from the visual pathway--vestibular pathway integration literature~\cite{Angelaki2004,Cullen2012,keshavarzi2023cortical,liu2025visualvest}. No gate transformation and no input matrix is learned, so the two streams are joined by
+Following the dual-stream account of biological vision~\cite{Goodale1992,Mishkin1983}, both channels read the same V1 map. The oriented-gradient channel $\mathbf{F}^{\text{grad}}_t=w_{\parallel}\lVert\nabla Z_t\rVert+w_z Z_t$ feeds V1$\rightarrow$V4; the texture channel $\mathbf{F}^{\text{ventral}}_t=w_v Z_t+w_t\sigma_{\text{local}}(Z_t)+w_c\mathcal{C}_\lambda(Z_t)$ stands for V4$\rightarrow$IT, with $(w_{\parallel},w_z)=(0.6,0.4)$, $(w_v,w_t,w_c)=(0.4,0.3,0.3)$ fixed, four gradient orientations, and a global-statistics attention scaling the normalised feature by $1+0.5\hat a$ at $\mathcal{O}(N)$ cost. The module is marked HART in Fig.~\ref{fig:system_overview}. The temporal module is a fixed gated recurrence taken from visual--vestibular integration literature~\cite{Angelaki2004,Cullen2012,keshavarzi2023cortical,liu2025visualvest}; no gate or input matrix is learned:
 \begin{equation}
     \mathbf{x}_t=\big[\mathbf{F}^{\mathrm{grad}}_t;\ \mathbf{F}^{\mathrm{ventral}}_t\big],\qquad
     \mathbf{C}_t=f_0\,\mathbf{C}_{t-1}+i_0\,\mathbf{x}_t,\qquad
     \mathbf{h}_t=o_0\,\mathbf{C}_t,
     \label{eq:gated_filter}
 \end{equation}
-with $i_0=0.55$, $f_0=0.60$ and $o_0=0.92$. Because the input enters through the scalar gain $i_0$ and the gates do not read the state, Eq.~\eqref{eq:gated_filter} is a first-order infinite-impulse-response (IIR) filter with pole $f_0$---the degenerate member of the LSTM family, the gate vocabulary being kept only to make that correspondence explicit. A forget gate near one half gives the short-term retention of hippocampal replay, an output gate near unity keeps the response led by current self-motion, and the balanced input gate trades novelty against stability.
+with $i_0=0.55$, $f_0=0.60$, $o_0=0.92$: a first-order IIR filter with pole $f_0$, the degenerate LSTM member. Nothing in this stage is fitted, so it needs no backpropagation, runs at 39--76~FPS on a CPU and maps to hardware without weight storage.
 
-Nothing in this stage is fitted: the constants are held for every sequence, and all five evaluation sequences---four simulated and one real---run without environment-specific tuning, so the stage needs no backpropagation, runs at 39--76~FPS on a CPU in the reference implementation, and maps onto FPGAs and neuromorphic hardware without weight storage.
-
-\textbf{Visual Motion Extraction.} Beyond scene recognition, the visual front-end extracts ego-motion cues from inter-frame correspondences, mimicking dorsal-stream processing in area MST: MT carries local motion in small receptive fields, and MST pools those signals into a wide-field pattern that reports the observer's own displacement. The motion branch is not asked to recognise a place, and the appearance branch is not asked to estimate velocity. Under the planar constraint that pooled pattern reduces to two quantities---the yaw increment and the direction of translation---and both are what Eq.~\eqref{eq:state} consumes; the magnitude is left to the scale state, because optic flow alone cannot fix metric size.
-
-\textbf{Sparse Correspondences and Relative Pose.} Each frame contributes $N$ ORB keypoints with rotated-BRIEF descriptors. Matches pass a mutual nearest-neighbour test with the Lowe ratio, are lifted to bearing vectors with the inverse intrinsic matrix, and feed a RANSAC-wrapped minimal solver on the epipolar constraint; the essential matrix is decomposed into the inter-frame rotation and a unit translation direction, and the yaw increment comes from the ZYX decomposition with a gimbal-lock guard. The consensus set doubles as the degeneracy test used below.
-
-\textbf{Scale Ambiguity and Observation Injection.} The decomposed translation is unit-norm: it fixes direction and never magnitude. The metric displacement over one interval is therefore $\Delta\mathbf{p}^{\mathrm{vis}}_t = s_t\,\hat{\mathbf{t}}_t$, where $s_t=\exp(x_{10,t})$ is the tenth state of Eq.~\eqref{eq:state}. Below a minimum inlier count, a zero-displacement placeholder enters the filter with inflated noise as a no-motion prior; otherwise the inlier count $n_{\mathrm{inl}}$ yields a quality factor that multiplies the observation covariance together with a smooth residual factor (Section~\ref{sec:deployed_filter}).
-
-Two further quantities, the pixel-level metric depth field $\hat z_t$ and the learned scene embeddings $\boldsymbol{e}_t$, are consumed by the two higher-level corrections; the motion pathway never consumes depth, and both are inferred asynchronously and cached outside the real-time path.
+For ego-motion, the dorsal stream extracts $N$ ORB keypoints per frame; mutual-nearest-neighbour and Lowe-ratio matching, bearing lifting, and RANSAC on the epipolar constraint yield the inter-frame rotation and a \emph{unit} translation direction. Under the planar constraint the pooled motion reduces to a yaw increment and a translation direction, both consumed by the filter; magnitude is left to scale, since optic flow cannot fix metric size. The metric displacement is $\Delta\mathbf{p}^{\mathrm{vis}}_t=s_t\hat{\mathbf{t}}_t$ with $s_t=\exp(x_{10,t})$; below a minimum inlier count, a zero-displacement placeholder with inflated noise acts as a no-motion prior, otherwise the inlier count sets a quality factor on observation covariance. Depth $\hat z_t$ and embedding $\boldsymbol{e}_t$ are inferred asynchronously and cached outside the real-time path; the motion pathway never consumes depth.
 
 \subsection{Vestibular System}
 \label{sec:vestibular}
 
-The vestibular front-end reads inertial measurements as cues analogous to the semicircular canals (angular velocity) and otolith organs (linear acceleration).
-
-The horizontal canal, whose plane stays close to the ground in a driving posture, carries nearly all of the yaw signal used here; above one or two hertz its afferents report angular velocity faithfully, the physiological reason the gyroscope occupies the high-frequency branch of Section~\ref{sec:fusion}.
-
-The otoliths respond to the sum of linear acceleration and gravity, and telling a sustained tilt from a steady acceleration needs a gravity estimate these organs cannot supply; the implementation therefore keeps the accelerometer as a high-frequency speed channel and maintains no gravity-vector state, a cost measured in Section~\ref{sec:failure_analysis}.
-
-\textbf{Angular Velocity Extraction.} The gyroscope enters through its raw $z$-axis channel, after one constant bias estimated from the static start-up window and subtracted thereafter (Section~\ref{sec:fusion}); no per-frame bias estimation is performed. Under the planar constraint the yaw rate is
+The vestibular front-end reads inertial measurements as canal (angular velocity) and otolith (linear acceleration) cues. The horizontal canal carries nearly all yaw signal and is faithful above 1--2~Hz; the otoliths sense specific force, and without a gravity-vector state the accelerometer serves as a high-frequency speed channel. The gyroscope enters through its $z$-axis channel after one bias from the static start-up window (first 200 samples) is subtracted:
 \begin{equation}
-    r_t \approx \mathbf{e}_z^\top\,\boldsymbol{\omega}_t^g,\quad \mathbf{e}_z=(0,0,1)^\top,
+    r_t \approx \mathbf{e}_z^\top\boldsymbol{\omega}_t^g,\quad \mathbf{e}_z=(0,0,1)^\top.
 \end{equation}
-so the state receives only the azimuthal component of the gyroscope vector. Roll and pitch are still carried in the state: they are integrated by the inertial propagation and then overwritten to zero by the ungated level update of row~U in Table~\ref{tab:gates} after every visual correction, so the filter reports a heading with the other two angles at zero, which makes the planar-pose label literal rather than approximate.
-
-\textbf{Linear Acceleration Usage.} For a planar state only two inertial quantities matter beyond yaw: an along-track speed and a vertical speed. The reference implementation derives indicative versions of both by removing the gravity magnitude $g$ from the measured specific force and integrating over the frame interval $\Delta t$ with constant gains $\kappa_t$ and $\kappa_z$:
+Roll and pitch are integrated in propagation and then reset to zero by the ungated level update (row~U of Table~\ref{tab:gates}) after every visual correction, so the planar-pose label is literal. Along-track and vertical speed cues are
 \begin{equation}
-    \hat v_{t} = \kappa_t\big(\lVert\mathbf{a}_t\rVert - g\big)\Delta t,
+    \hat v_{t} = \kappa_t\big(\lVert\mathbf{a}_t\rVert-g\big)\Delta t,
     \qquad
-    \hat v_{z,t} = \kappa_z\big(a_{t,z} - g\big)\Delta t,
+    \hat v_{z,t} = \kappa_z\big(a_{t,z}-g\big)\Delta t,
 \end{equation}
-where $\mathbf{a}_t$ is the accelerometer reading and $g$ the gravitational acceleration. The construction is crude by design: it carries no bias state and no gravity-vector estimate, because its only role is to give the reference implementation a high-frequency channel; the deployed filter takes the same band from the IMU propagation of Section~\ref{sec:deployed_filter}.
+with $g$ fixed; these carry no bias state and serve only as a high-frequency channel, while the deployed filter takes the same band from IMU propagation. Biases are estimated once at rest and held constant thereafter; no online gravity estimation is performed (20~Hz on CARLA; KITTI~07 runs at $\approx$9.6~Hz, $\Delta t\approx0.104$~s).
 
-\textbf{Bias Estimation.} Accelerometer and gyroscope biases are estimated once in the static start-up window (the first 200 samples at rest) and held constant thereafter; no online gravity-vector estimation is performed, and a fixed gravity magnitude is used for specific-force compensation. This keeps the front-end free of extra states and is sufficient at the 20\,Hz CARLA cadence (KITTI~07 runs at its native $\approx$9.6\,Hz, $\Delta t\approx0.104$\,s).
-
-\subsection{Visual Pathway--Vestibular Pathway Fusion: Frequency-Domain Principle and Deployed Filter}
+\subsection{Visual Pathway--Vestibular Pathway Fusion}
 \label{sec:fusion}
 
-Two pathways, not two sensors, are what this section fuses. The visual pathway is the dual-stream hierarchy of Section~\ref{sec:visual_cortex}: the ventral stream answers what the scene looks like and the dorsal stream where the observer is moving. The vestibular pathway is the canal--otolith pair of Section~\ref{sec:vestibular}: the horizontal canal reports yaw rate faithfully above roughly 1--2~Hz, and the otolith organs report specific force, from which the accelerometer forms a high-frequency speed cue. The two pathways separate in where they stay trustworthy~\cite{keshavarzi2023cortical,liu2025visualvest}: visual motion is accurate at low frequency and degrades with blur, lighting and texture, whereas vestibular signals are accurate at high frequency and drift once integrated~\cite{liu2023vestibular,Angelaki2004,Cullen2012}. The fusion below therefore splits the band instead of arbitrating between them, and this is the sense in which BILM realises visual pathway--vestibular pathway fusion.
-
-The framework is a one-way chain: each camera frame yields a relative displacement, a yaw increment and an inlier count, which the filter propagates across the inter-frame interval with \eqref{eq:ekf_pred}--\eqref{eq:ekf_cov} before any correction is applied; the gated branches of Table~\ref{tab:gates} then run in the order velocity, attitude, scale and position, because each supplies a quantity that a later branch measures against. The heading branch is implemented but disabled in every reported run, leaving four active branches, and the filtered pose then drives the spatial layer, never the reverse.
-
-
+Two \emph{pathways}, not two sensors, are fused. The visual pathway answers what the scene looks like and where the observer moves; the vestibular pathway reports yaw rate and specific force. They separate in where they stay trustworthy~\cite{keshavarzi2023cortical,liu2025visualvest}: visual motion is accurate at low frequency and degrades with blur and texture, whereas vestibular signals are accurate at high frequency and drift once integrated~\cite{liu2023vestibular,Angelaki2004,Cullen2012}. BILM therefore splits the band instead of arbitrating between them. Each frame yields a relative displacement, yaw increment and inlier count; the filter propagates them with \eqref{eq:ekf_pred}--\eqref{eq:ekf_cov}, and the gated branches of Table~\ref{tab:gates} run in the order velocity, attitude, scale, position. The heading branch is implemented but disabled in every reported run.
 
 \begin{figure*}[!tp]
     \centering
     \includegraphics[width=\textwidth]{fig/imu_visual_complementary_fusion.pdf}
-    \caption{Frequency-domain principle of the visual pathway--vestibular pathway fusion. (a) Frequency-domain analysis of the complementary low- and high-pass characteristics, with the crossover marked at $\omega_c=10$~rad/s, where both branches fall to a normalised magnitude of $R=1/\sqrt{2}\approx0.707$. (b) Time-domain signal comparison. (c) Biological analogy to visual pathway--vestibular pathway integration in the CNS; PIVC denotes the parieto-insular vestibular cortex. The two arrows in (c) label the band each branch carries, not a stage the other branch passes through: the visual velocity is weighted once by $H_{LP}$ and the inertial velocity once by $H_{HP}$, the two run in parallel and their transfer functions sum to one at every frequency, so the blend keeps unit gain everywhere and only the crossover decides the split. (a)--(c) illustrate the principle of Section~\ref{sec:principle}; the deployed filter that produces all reported results is specified in Section~\ref{sec:deployed_filter}.}
+    \caption{Frequency-domain principle of visual--vestibular pathway fusion. (a) Complementary low- and high-pass characteristics crossing at $\omega_c=10$~rad/s ($R=1/\sqrt{2}\approx0.707$). (b) Time-domain signals. (c) Biological analogy; PIVC is the parieto-insular vestibular cortex. The arrows in (c) label the band each branch carries, not a serial stage: visual velocity is weighted by $H_{LP}$ and inertial velocity by $H_{HP}$, the two run in parallel and sum to one at every frequency. Panels (a)--(c) illustrate Section~\ref{sec:principle}; all reported results use the deployed filter of Section~\ref{sec:deployed_filter}.}
     \label{fig:imu_visual_fusion}
 \end{figure*}
 
 \subsubsection{Biological Principle and Frequency-Domain Complementarity}
 \label{sec:principle}
-
-\textbf{Filter Design.} Let $\mathcal{L}_\tau$ be a first-order low-pass filter with time constant $\tau$, and let $\mathcal{H}_\tau$ be its complement, a high-pass filter that passes the band $\mathcal{L}_\tau$ removes. The two are complementary in the sense that their transfer functions add to unity at every frequency, $\mathcal{L}_\tau+\mathcal{H}_\tau=\mathcal{I}$, where $\mathcal{I}$ denotes the identity operator. Realised recursively,
+Let $\mathcal{L}_\tau$ be a first-order low-pass filter with time constant $\tau$ and $\mathcal{H}_\tau$ its complement, so that $\mathcal{L}_\tau+\mathcal{H}_\tau=\mathcal{I}$. Realised recursively,
 \begin{equation}
-    L_t = \alpha_{\mathrm{iir}} L_{t-1} + (1-\alpha_{\mathrm{iir}}) x_t,\qquad L_0=0 \label{eq:lowpass}
+    L_t = \alpha_{\mathrm{iir}} L_{t-1} + (1-\alpha_{\mathrm{iir}}) x_t,\qquad L_0=0,
+    \label{eq:lowpass}
 \end{equation}
-where $\alpha_{\mathrm{iir}}$ is the IIR forgetting factor and $L_t$ the low-frequency smoothed signal.
+with $\alpha_{\mathrm{iir}}=\exp(-\Delta t/\tau)$ (and $\alpha_{r,\mathrm{iir}}$ for the rate path), reproducing the analogue cut-off at the 20~Hz cadence. It is the discrete counterpart of vestibular-nuclei and area~7a integration, except that its weights are constants: the deployment has no independent reference to declare a channel wrong, and the chi-square test on each innovation plays that role. Complementarity makes $\omega_c=1/\tau$ the only free parameter; with $\tau=0.1$~s, $\omega_c=10$~rad/s ($\approx$1.6~Hz) sits between faithful vestibular afferents (above 1--2~Hz) and visual dominance (below 0.5~Hz~\cite{Angelaki2004}). Both sensors share the 20~Hz cadence in CARLA; camera and IMU samples are paired one-to-one (Supplementary Section~S.11).\label{sec:alignment}
 
-\textbf{Biological Analogy.} The recursion is the discrete counterpart of multisensory integration in the ves\-tib\-u\-lar nuclei and posterior parietal cortex (area~7a), where neurons carry weighted combinations of visual and ves\-tib\-u\-lar tuning profiles. The analogy stops at the weights. Those neurons re-weight the two inputs according to their momentary reliability. Here the coefficients are constants: judging reliability requires an independent reference that could declare one channel wrong, and the deployment has none. The chi-square test on each innovation (Section~\ref{sec:deployed_filter}) carries that judgement instead; it asks only whether an observation disagrees with the state it is meant to correct.
-
-\textbf{Discrete-Time Implementation.} With sampling interval $\Delta t$ we implement first-order IIR filters and set the forgetting factors from the target time constants, $\alpha_{\mathrm{iir}}=\exp(-\Delta t/\tau)$ and $\alpha_{r,\mathrm{iir}}=\exp(-\Delta t/\tau_r)$, so that the analogue cut-off is reproduced at the 20\,Hz cadence used here.
-
-\textbf{Frequency-Domain Transfer Functions.} The pair is complementary by construction, $H_{LP}(s_{\mathrm{lap}})+H_{HP}(s_{\mathrm{lap}})=1$ at every frequency, so the cut-off $\omega_c=1/\tau$ is the only free parameter in the split: $H_{LP}$ acts on the visual velocity and $H_{HP}$ on the inertial one, and only $\omega_c$ moves the handover. With $\tau=0.1$\,s the cut-off lands at $\omega_c=10$\,rad/s ($\approx1.6$\,Hz), between the band where vestibular afferents report angular velocity faithfully (above 1--2\,Hz) and the band where visual motion perception dominates (below 0.5\,Hz~\cite{Angelaki2004}). Fig.~\ref{fig:imu_visual_fusion} shows the split in three views: the transfer pair crossing at $\omega_c$ (a), the two signals separated in time (b), and the nuclei--parietal arrangement the recursion stands in for (c).
-
-\noindent Both sensors share one cadence in the synchronous CARLA setting (20\,Hz, $\Delta t=0.05$\,s), and each camera frame is paired with the nearest IMU sample by greedy one-to-one matching, so the fusion operates on pre-aligned samples without interpolation; the aligner and its frame-by-frame check are described in Supplementary Section~S.11.\label{sec:alignment}
-
-\subsubsection{Deployed Implementation: Total-State EKF with Error-State Covariance}
+\subsubsection{Deployed Filter: Total-State EKF with Error-State Covariance}
 \label{sec:deployed_filter}
-
-\textbf{State.} The deployed fusion core is a total-state EKF whose covariance is propagated in error-state form, with state
+The deployed core is a total-state EKF whose covariance is propagated in error-state form, with
 \begin{equation}
-    \mathbf{x}_t=\big[x,y,z,\ v_x,v_y,v_z,\ \phi,\theta,\psi,\ \log s_t\big]^{\!\top}
+    \mathbf{x}_t=\big[x,y,z,\ v_x,v_y,v_z,\ \phi,\theta,\psi,\ \log s_t\big]^{\!\top},
     \label{eq:state}
 \end{equation}
-i.e.\ position, velocity, Euler attitude and a tenth state $\log s_t$, the online scale that links the VO frame to the metric world (notation of Section~\ref{sec:notation}; the scale branch is detailed in Section~\ref{sec:scale_recovery}). The tenth state is what makes the other nine interpretable in metres: without it the visual channel would only be consistent up to scale. Ten entries are carried, six of which are estimated (planar position, planar velocity, heading and the log-scale) and four held by construction ($z$, $v_z$, roll and pitch).
+i.e.\ position, velocity, Euler attitude and online scale $\log s_t$. Six entries are estimated (planar position, planar velocity, heading, log-scale) and four are held by construction ($z,v_z,\phi,\theta$); the tenth state makes the other nine interpretable in metres. Supplementary Table~\ref{tab:states} lists what each entry means, what drives it and how a reader can check it outside the filter.
 
-Table~\ref{tab:states} states, for each entry, what the quantity means, what drives it, and how a reader can check it outside the filter; it is the operational form of the interpretability claim.
-
-\begin{table}[!htbp]
-    \centering
-    \setlength{\tabcolsep}{3pt}
-    \footnotesize
-    \caption{The ten state entries, six estimated and four clamped: meaning, unit, driver, and the check a reader can run. Row~U of Table~\ref{tab:gates} pins roll, pitch and altitude; that clamp is why the attitude columns carry a stated failure mode on sustained grades rather than an estimate.}
-    \label{tab:states}
-    \begin{tabularx}{\textwidth}{@{}l l l >{\raggedright\arraybackslash}p{3.05cm} >{\raggedright\arraybackslash}X@{}}
-        \toprule
-        Symbol & Quantity & Unit & Driven by & Read-out and failure signature \\
-        \midrule
-        $(x,y)$ & position & m & IMU prediction; VO position & plotted over the graph; a wrong value leaves the mapped corridor \\
-        $z$ & altitude & m & propagated; clamped to $z_0$ & inert by design, never estimated, no claim rests on it \\
-        $(v_x,v_y)$ & planar velocity & m/s & IMU acceleration; VO velocity & must match the VO increment; a persistent offset marks a scale error \\
-        $v_z$ & vertical velocity & m/s & clamped to zero & fixed by the planar motion model \\
-        $(\phi,\theta)$ & roll, pitch & rad & pinned level by row~U & exceeded on a sustained grade; cost measured in Supplementary Table~S4 \\
-        $\psi$ & heading & rad & gyroscope; VO heading & compared with the head-direction population read-out \\
-        $\log s$ & VO scale & -- & depth-scale branch; kinematic fallback & $\exp(\log s)$ converts VO units to metres; drift here leaves the shape right and the length wrong \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-\textbf{Prediction.} Between observations the state is propagated by IMU kinematics,
-\begin{equation}
+Between observations the state is propagated by \begin{equation}
 \begin{aligned}
-    \mathbf{a}^{w}_t &= R(\boldsymbol{\Theta}_t)\big(\mathbf{a}_t-\mathbf{b}_a\big)+\mathbf{g}_w,\qquad \mathbf{g}_w=[0,0,-g]^{\top},\\
+    \mathbf{a}^{w}_t &= R(\boldsymbol{\Theta}_t)(\mathbf{a}_t-\mathbf{b}_a)+\mathbf{g}_w,\qquad \mathbf{g}_w=[0,0,-g]^{\top},\\
     \boldsymbol{\Theta}_{t+1} &= \wrap\big(\boldsymbol{\Theta}_t+(\boldsymbol{\omega}_t-\mathbf{b}_g)\Delta t\big),\\
-    \big(v^{x}_{t+1},v^{y}_{t+1}\big) &= \big(v^{x}_t,v^{y}_t\big)+\big(a^{w,x}_t,a^{w,y}_t\big)\Delta t,\qquad v^{z}_{t+1}=0,\\
-    \big(p^{x}_{t+1},p^{y}_{t+1}\big) &= \big(p^{x}_t,p^{y}_t\big)+\big(v^{x}_t,v^{y}_t\big)\Delta t,\qquad z_{t+1}=z_t,
+    (v^{x}_{t+1},v^{y}_{t+1}) &= (v^{x}_t,v^{y}_t)+(a^{w,x}_t,a^{w,y}_t)\Delta t,\qquad v^{z}_{t+1}=0,\\
+    (p^{x}_{t+1},p^{y}_{t+1}) &= (p^{x}_t,p^{y}_t)+(v^{x}_t,v^{y}_t)\Delta t,\qquad z_{t+1}=z_t,
 \end{aligned}
     \label{eq:ekf_pred}
 \end{equation}
-with $R(\cdot)$ the body-to-world rotation, $\wrap(\cdot)$ mapping an angle to $(-\pi,\pi]$, $g$ constant, and $\mathbf{b}_a,\mathbf{b}_g$ fixed from the static start (Section~\ref{sec:vestibular}). The prediction freezes the vertical channel---vertical velocity is clamped to zero and altitude held at its initial value---so the filter follows the planar motion model of Section~\ref{sec:framework_arch}. Position is integrated from the current velocity with no $\tfrac12\mathbf{a}\Delta t^{2}$ term, which leaves $\partial p^{x}/\partial v^{x}=\partial p^{y}/\partial v^{y}=\Delta t$ and an identity attitude block in $\mathbf{F}$. Heading is propagated from the gyroscope alone; roll and pitch are held level by the ungated update of row~U. The covariance follows
+with $R(\cdot)$ body-to-world rotation and $\mathbf{b}_a,\mathbf{b}_g$ fixed from the static start. The vertical channel is frozen (planar model), position is integrated with no $\tfrac12\mathbf{a}\Delta t^2$ term, and heading is propagated from the gyroscope alone; roll and pitch stay level through row~U of Table~\ref{tab:gates}. The covariance follows
 \begin{equation}
     \mathbf{P}_{t+1}=\mathbf{F}_t\mathbf{P}_t\mathbf{F}_t^{\top}+\mathbf{Q}_c\,\Delta t,
     \label{eq:ekf_cov}
 \end{equation}
-with process noise and initial covariance fixed once for all sequences,
-\begin{equation}
-\begin{aligned}
-    \mathbf{Q}_c&=\mathrm{diag}\big(0.18,0.18,0.09,\ 0.72,0.72,0.36,\\
-    &\qquad\qquad 7.2\mathrm{e}{-3},7.2\mathrm{e}{-3},1.8\mathrm{e}{-2},\ 2.0\mathrm{e}{-5}\big),\\
-    \mathbf{P}_0&=\mathrm{diag}\big(2,2,0.5,\ 2,2,1,\ 0.05,0.05,0.05,\ 0.64\big),
-\end{aligned}
-\end{equation}
-ordered as $(p,v,\Theta,\log s)$, both diagonal in these coordinates; the scale variance $0.64$ corresponds to the $\sigma_0=0.8$ log prior, and $\log s$ starts at $0$. A pure-IMU dead-reckoning copy is kept in parallel for diagnostics, and its drift is reported in Section~\ref{sec:experiments}.
+with diagonal $\mathbf{Q}_c$ and $\mathbf{P}_0$, ordered as $(p,v,\Theta,\log s)$, fixed once for all sequences and listed in Supplementary Section~S.11; $\log s$ starts at zero and a pure-IMU dead-reckoning copy is kept in parallel for diagnostics.
 
-The vertical entries of $\mathbf{Q}_c$ and $\mathbf{P}_0$ are non-zero because the rotation into the world frame mixes axes. One ungated update holds altitude and attitude in place: after every visual correction it observes $(z,\phi,\theta)$ against $(\text{init}_z,0,0)$ with $\mathbf{R}=\mathrm{diag}(25,\,0.01,\,0.01)$, row~U of Table~\ref{tab:gates}. Its attitude gain is $0.83$ on the first update and settles near $0.2$ at the deployed cadence, so roll and pitch reach level within a few frames; the altitude row is inert in the reported runs but still compresses $\mathbf{P}_{zz}$ to $0.34$\,m$^2$ at 20\,Hz.
-
-\textbf{Gated Observation Update.} Each branch produces an innovation $\mathbf{y}=\mathbf{z}-h(\hat{\mathbf{x}})$ with $\mathbf{S}=\mathbf{H}\mathbf{P}\mathbf{H}^{\top}+\mathbf{R}_{\mathrm{obs}}$, accepted only if
+Each observation branch forms $\mathbf{y}=\mathbf{z}-h(\hat{\mathbf{x}})$ with $\mathbf{S}=\mathbf{H}\mathbf{P}\mathbf{H}^{\top}+\mathbf{R}_{\mathrm{obs}}$ and is accepted only if
 \begin{equation}
     \mathbf{y}^{\top}\mathbf{S}^{-1}\mathbf{y}<\chi^2(d;\alpha_\chi).
     \label{eq:gate}
 \end{equation}
-
-The branches, their models and the deployed thresholds are listed in Table~\ref{tab:gates} and applied in the order of the table, for the dependency reason given above. Branch~1, disabled in the deployed runs, would recover yaw from turn kinematics; branch~4 is a dual-path, log-domain scale observation that prefers the calibrated depth scale and falls back to the kinematic cue $|a_\perp|/(|\omega|v)$ when that path is unavailable. Each active branch carries its own observation model, gate threshold and residual window, and no branch observes a quantity from the same signal it later corrects, so the four active gates are tested separately within one frame. The thresholds were swept as one family before any ablation run, and the exact values, together with the one deliberate dimension mismatch in branch~2, are documented in Supplementary Section~S.11.
+Table~\ref{tab:gates} gives the five branches and their deployed thresholds; branches~2--5 run in all reported results, branch~1 is implemented but disabled, and row~U is an ungated level/altitude prior applied after every visual correction. No branch observes a quantity from the same signal it later corrects, so the four active gates are tested independently within a frame. Thresholds were swept as one family before any ablation and are documented in Supplementary Section~S.11.
 
 \begin{table}[!htbp]
     \centering
-    \caption{Observation branches of the 10-state fusion core. Branches~2--5 are applied in this order and are those used in all reported runs, followed by the ungated level prior of row~U; branch~1 is implemented but disabled in that configuration (see the table note).}
+    \caption{Observation branches of the 10-state fusion core. Branches~2--5 run in all reported results, followed by the ungated level prior U; branch~1 is implemented but disabled.}
     \label{tab:gates}
     \footnotesize
     \begin{tabularx}{\textwidth}{@{}c >{\RaggedRight\arraybackslash}X c c c@{}}
@@ -232,88 +137,62 @@ The branches, their models and the deployed thresholds are listed in Table~\ref{
     \end{tabularx}
 
     \vspace{2pt}
-    {\footnotesize $\Delta t_{\mathrm{eff}}$ denotes the measured inter-frame interval actually spanned by the VO increment, not a nominal frame period. Branch~1$^{\dagger}$ is implemented and documented for completeness, but its flag is off in the configuration that produced \emph{every} reported number, so the deployed filter runs branches~2--5 only; it is listed because the released code contains it, not because it contributes to the results. Branch~5 carries no height term; altitude is held by the altitude row of row~U, which is not a gate and runs untested after every visual update, holding roll, pitch and altitude in place (Section~\ref{sec:deployed_filter}). Each $\mathbf{R}_{\mathrm{obs}}$ is scaled by the quality factor of Section~\ref{sec:deployed_filter}; thresholds and covariances were fixed before the ablation runs and are identical across the five sequences.}
+    {\footnotesize $\Delta t_{\mathrm{eff}}$ is the measured inter-frame interval spanned by the VO increment. Branch~1$^{\dagger}$ is off in the configuration that produced every reported number. Branch~5 has no height term; altitude is held by row~U, which is not a gate. Each $\mathbf{R}_{\mathrm{obs}}$ is scaled by the quality factor below; thresholds and covariances are fixed across the five sequences.}
 \end{table}
 
-\textbf{Quality-Adaptive Noise.} The VO inlier count $n_{\mathrm{inl}}$ gives $q_f=\operatorname{clip}(60/n_{\mathrm{inl}},\tfrac13,3)$, and a smooth residual factor comes from the mean of that branch's last 10 Mahalanobis distances, $\varrho=\operatorname{clip}\big(q_f[\,0.05+(d/5d_{\mathrm{of}})^{1.5}\,],0.008,10\big)$; the nominal covariance of Table~\ref{tab:gates} is multiplied by $\varrho$. Degraded frames thus contribute less and degenerate frames contribute nothing beyond an inflated no-motion prior.
+The VO inlier count $n_{\mathrm{inl}}$ sets $q_f=\operatorname{clip}(60/n_{\mathrm{inl}},\tfrac13,3)$, and a smooth residual factor from the last ten Mahalanobis distances scales the nominal covariance by $\varrho=\operatorname{clip}\big(q_f[0.05+(d/5d_{\mathrm{of}})^{1.5}],0.008,10\big)$. Degraded frames thus contribute less and degenerate frames no more than an inflated no-motion prior. All updates use the Joseph form with post-update regularisation, keeping $\mathbf{P}$ positive definite without reinitialisation; each branch is an independent gated term, so disabling one leaves the others untouched (Supplementary Section~S.11). The fixed-weight convex-combination reference implementation used for ablation and runtime measurements is specified in Supplementary Section~S.11.
 
-\textbf{Numerical Stability and Ablation Integrity.} All updates use the Joseph form with post-update regularisation, so the covariance stays positive definite over every reported run without reinitialisation, and because each branch is an independent gated term, disabling one leaves the others untouched (Supplementary Section~S.11).
-
-\textbf{Fixed-Weight Reference Implementation.} The MATLAB fixed-weight convex combination of Section~\ref{sec:principle}---weights, fallback cue and $\mathcal{O}(1)$ two-state cost---is used only for the ablation and the runtime measurements and is specified in Supplementary Section~S.11.
-
-\subsection{Monocular Scale Recovery Branch}
+\subsection{Monocular Scale Recovery}
 \label{sec:scale_recovery}
 
-\textbf{Problem.} The tenth state $\log s$ is driven by two cues: turn kinematics, observable only in turning frames (294/1101 frames on KITTI~07) and recovering only the \emph{VO-relative} scale, and the calibrated depth path of this section, which takes precedence whenever it is available (Section~\ref{sec:deployed_filter}). Neither cue determines the absolute scale between the visual frame and the metric world on its own. Monocular metric-depth networks offer an independent cue, but their zero-shot predictions carry a scene-dependent bias, so raw depth cannot serve directly as a scale observation; the depth estimates are used only through their statistics, mapped to the true global scale by a lightweight \emph{calibration} trained once on simulation and frozen at deployment.
-
-\textbf{Operation.} The branch runs per inter-frame interval, not per IMU step. Each interval the frozen depth model emits one metric depth map, eight depth statistics are formed from it and median-smoothed over $W{=}50$ intervals, and the head returns one log-scale prediction whose sliding median is compared with the filter state. Only outside the 0.30 dead band of Section~\ref{sec:deployed_filter} does the result enter branch~4 of Table~\ref{tab:gates}. The head is therefore never a pose estimator: it contributes one scalar, cannot move the trajectory by itself, and is bypassed whenever unavailable or gated out.
-
-\textbf{Structure.} For each frame $t$, let $\hat z_t$ denote the metric depth map predicted by the frozen monocular depth foundation model (DAv2, outdoor head). We summarise it into an 8-dimensional feature vector
+The tenth state $\log s$ is driven by two cues: turn kinematics (observable only on turning frames, 294/1101 on KITTI~07, and only up to VO-relative scale) and a calibrated depth path that takes precedence when available. Neither fixes absolute metric scale alone. Monocular metric depth carries scene-dependent zero-shot bias, so depth is used only through its statistics, mapped to global scale by a lightweight calibration trained once in simulation and frozen at deployment. Each inter-frame interval the frozen DAv2 outdoor head emits one depth map; eight statistics form
 \begin{align}
     \mathbf{f}_t = \big[&\log \hat s^{\,\mathrm{dav2}}_t,\ \log d^{\mathrm{med}}_t,\ \log (d^{\mathrm{std}}_t{+}\epsilon),\ \log d^{\mathrm{p10}}_t,\ \log d^{\mathrm{p90}}_t, \nonumber\\
     &\log (\hat s^{\,\mathrm{inl}}_t{+}1),\ f_x/W,\ 1\big]^{\top},
     \label{eq:scale_feat}
 \end{align}
-where $\hat s^{\,\mathrm{dav2}}_t$ is the windowed-median zero-shot depth scale estimate, the four depth statistics $d^{\mathrm{med}}$, $d^{\mathrm{p10}}$, $d^{\mathrm{p90}}$ and $d^{\mathrm{std}}$ are the median, percentiles and standard deviation of the depth map, $\hat s^{\,\mathrm{inl}}_t$ is the feature-inlier-consistent scale, and $f_x/W$ encodes the camera geometry; every feature is smoothed by a windowed median over $W{=}50$ intervals. The scale head $g_\theta$ is a compact multilayer perceptron (MLP) $8{\to}64{\to}64{\to}1$ (ReLU, ${\sim}4.8$k parameters) that predicts the log scale
+median-smoothed over $W=50$ intervals, where $\hat s^{\,\mathrm{dav2}}_t$ and $\hat s^{\,\mathrm{inl}}_t$ are the zero-shot and feature-inlier-consistent scale estimates and $f_x/W$ encodes camera geometry. The scale head $g_\theta$ is an MLP $8{\to}64{\to}64{\to}1$ (ReLU, ${\sim}4.8$k parameters) predicting
 \begin{equation}
-    \hat \ell_t = g_\theta(\mathbf{f}_t) \;\approx\; \log s^{*}_t,
+    \hat \ell_t = g_\theta(\mathbf{f}_t) \approx \log s^{*}_t,
     \label{eq:scale_head}
 \end{equation}
-supervised, during training only, by the per-interval ground-truth scale
+supervised during training by
 \begin{equation}
     \ell^{*}_t = \log \frac{\lVert \mathbf{p}^{*}_t - \mathbf{p}^{*}_{t-1} \rVert}{\lVert \mathbf{p}_t - \mathbf{p}_{t-1} \rVert},
     \label{eq:scale_sup}
 \end{equation}
-where $\mathbf{p}^{*}$ are ground-truth metric positions (available in simulation) and $\mathbf{p}$ the VO positions.
-
-\textbf{Train-Once Protocol.} The head is optimised on three simulated towns (Town05/03/07) with Adam (learning rate $10^{-3}$, weight decay $10^{-3}$), MSE loss on standardised features and early stopping on a 10\% held-out split; a fourth town (Town10HD) is held out entirely, no real-world data is seen, and all parameters are frozen after training, with no per-sequence calibration or online adaptation.
-
-\textbf{Gated Integration.} The prediction $\hat s_t = \exp(g_\theta(\mathbf{f}_t))$ enters the EKF as the scale-branch observation in the log domain: once active it replaces the depth median as the initialisation of $\log s$, is updated through a chi-square gate with a log-domain dead band, and suppresses the kinematic scale cue meanwhile. The correction is \emph{scale-only}: it adjusts the tenth state and through it the visual-velocity observations, never position or attitude directly, so a wrong prediction degrades gracefully.
-
-\textbf{Zero-Shot Behaviour and Honest Limits.} Within simulation the learned mapping generalises across scenes, including the held-out town, and outperforms an ordinary-least-squares calibration baseline on all five evaluation sequences. Across the sim-to-real boundary, however, it does not transfer: on KITTI~07 the head predicts a scale correction in the wrong direction ($s\approx0.3$ where the route requires $\approx1.8$), and deploying it degrades the EKF (Supplementary Section~S.1). All real-world results therefore run without the scale branch, a limitation we return to in the experiments. The head costs ${\sim}4.8$k parameters and sub-millisecond CPU inference per frame, outside the real-time path.
+with $\mathbf{p}^{*}$ ground-truth metric and $\mathbf{p}$ VO positions. Training uses three simulated towns (Town05/03/07), Adam ($10^{-3}$), MSE loss and early stopping on a 10\% split; Town10HD is held out entirely, no real data is seen, and parameters are then frozen. The prediction $\hat s_t=\exp(g_\theta(\mathbf{f}_t))$ replaces the depth median as the initialisation of $\log s$, passes the chi-square gate with a log-domain dead band, and suppresses the kinematic cue meanwhile; the correction is scale-only and never moves position or attitude directly. The head generalises across simulation, including the held-out town, and beats an OLS calibration baseline on all five evaluation sequences, but does not transfer to KITTI: it predicts $s\approx0.3$ where the route requires $\approx1.8$ and degrades the EKF (Supplementary Section~S.1). All real-world results therefore run without it. Inference costs sub-millisecond CPU time outside the real-time path.
 
 \subsection{Entorhinal Cortex: Grid Cells and Head Direction Cells}
 \label{sec:grid_cells}
 
-Two layers carry the metric pose: a $36^3$ grid-cell population for $(x,y,z)$ and a $36\times36$ head-direction population for $\psi$. The 3D structure follows the bat entorhinal recordings of~\cite{finkelstein2016three} and the periodic rodent grids of~\cite{hafting2005microstructure}, but the layer is specified here by the operators it applies rather than by a field equation. The reason is that the deployed code iterates it frame by frame, and every property this paper relies on---a single packet, a bounded integer shift, and a readout that is a weighted mean---belongs to the discrete update rather than to its continuum limit.
+Two layers carry the metric pose: a $36^3$ grid-cell population for $(x,y,z)$ and a $36\times36$ head-direction population for $\psi$, following bat entorhinal recordings~\cite{finkelstein2016three} and periodic rodent grids~\cite{hafting2005microstructure}. They are specified by the discrete operators they apply, since every property used here---a single packet, a bounded integer shift, a weighted-mean readout---belongs to the update rather than to a continuum limit. Place cells are absorbed by the experience map, speed cells by the fused velocity $\mathbf{v}^\mathrm{f}_t$, and border cells are omitted because outdoor routes keep no wall in view.
 
-Three further populations are absorbed rather than instantiated. Place cells fire at discrete locations, whereas the position here is the centre of mass of the grid-cell packet, so the discrete place memory passes to the experience map of Section~\ref{sec:loop_closure}; speed cells report running speed, and the quantity that shifts the packet is the fused estimate $\mathbf{v}^\mathrm{f}_t$ of Section~\ref{sec:fusion}; border cells are left out on purpose, since the outdoor routes keep no wall in view long enough to serve as a geometric reference.
-
-\textbf{The frame update.} Let $A^{\mathrm{g}}\in\mathbb{R}^{N_x\times N_y\times N_z}_{\ge 0}$ be the activity of the grid-cell layer, $N_x=N_y=N_z=36$, and $\langle\cdot\rangle_{N}$ index arithmetic modulo $N$. A frame applies five operations in a fixed order, drawn as that order in Fig.~\ref{fig:3D_grid_cell_network}(c); the order is forced, since projecting first would discard the surround the inhibition exists to remove, and the shift follows the projection because it relocates a packet whose mass has already been fixed.
-
-The release also contains one pathway that no reported run uses: a re-seen template can add energy at the cell where it was created, through a gain that decays with the number of re-matches and vanishes beyond $d_0\approx2.83$. Neither pipeline writes template energy back into the spatial layer, so the term is identically zero on every frame of every sequence and is omitted from the update below; its form is recorded in Supplementary Section~S.6.
-
-Both kernels are separable Gaussians truncated to a finite window and renormalised inside that window so that each one-dimensional factor sums to one exactly; both convolutions therefore preserve total activity,
+Let $A^{\mathrm{g}}\in\mathbb{R}^{N_x\times N_y\times N_z}_{\ge 0}$ with $N_x=N_y=N_z=36$ be grid-cell activity on a torus ($\langle\cdot\rangle_N$ modulo $N$). Both convolution kernels are separable Gaussians truncated to a finite window and renormalised \emph{inside that window} so that each one-dimensional factor sums to one exactly; both convolutions therefore conserve total activity:
 \begin{equation}
 \begin{aligned}
     \mathcal{K}_{\mathrm{exc}}(\mathbf{u})&=\mathbf{k}_{\sigma_{\mathrm{exc}}}(u_x)\,\mathbf{k}_{\sigma_{\mathrm{exc}}}(u_y)\,\mathbf{k}_{\sigma_{\mathrm{exc}}}(u_z),\\
     \mathcal{K}_{\mathrm{inh}}(\mathbf{u})&=\mathbf{k}_{\sigma_{\mathrm{inh}}}(u_x)\,\mathbf{k}_{\sigma_{\mathrm{inh}}}(u_y)\,\mathbf{k}_{\sigma_{\mathrm{inh}}}(u_z),\\
-    \mathbf{k}_\sigma(u)&=\frac{\exp\!\left(-u^{2}/2\sigma^{2}\right)}{\sum_{|v|\le r_\sigma}\exp\!\left(-v^{2}/2\sigma^{2}\right)},\qquad |u|\le r_\sigma,
+    \mathbf{k}_\sigma(u)&=\frac{\exp(-u^{2}/2\sigma^{2})}{\sum_{|v|\le r_\sigma}\exp(-v^{2}/2\sigma^{2})},\qquad |u|\le r_\sigma,
 \end{aligned}
     \label{eq:grid_kernel}
 \end{equation}
-evaluated at $\sigma_{\mathrm{exc}}=1.5$ on $r_{\mathrm{exc}}=3$ and $\sigma_{\mathrm{inh}}=2$ on $r_{\mathrm{inh}}=2$, giving footprints of $7^3$ and $5^3$ cells. The normaliser is the sum over the same truncated window rather than the continuous Gaussian integral, which restores unit weight for every offset so each factor sums to one and neither convolution bleeds mass at the rim; the released code walks the lattice once and adds the kernel into the neighbourhood of each active cell, so cost tracks the size of the active set. The inhibition reads the excited field, not the input; had both kernels read the same field they would cancel pointwise,
+with $\sigma_{\mathrm{exc}}=1.5$, $r_{\mathrm{exc}}=3$ and $\sigma_{\mathrm{inh}}=2$, $r_{\mathrm{inh}}=2$ cells per axis, giving $7^3$ and $5^3$ footprints. The normaliser is the sum over the same truncated window rather than the continuous Gaussian integral, which restores unit weight for every offset so each factor sums to one and neither convolution bleeds mass at the rim. Excitation spreads the previous packet and inhibition, reading the excited field rather than the input, sharpens it:
 \begin{equation}
     \tilde A_t=\mathcal{K}_{\mathrm{exc}}\ast A^{\mathrm{g}}_{t-1},\qquad
-    A'_t=\tilde A_t-\mathcal{K}_{\mathrm{inh}}\ast\tilde A_t ,
+    A'_t=\tilde A_t-\mathcal{K}_{\mathrm{inh}}\ast\tilde A_t,
     \label{eq:grid_conv}
 \end{equation}
-where \(\ast\) denotes 3-D circular convolution on the torus, so the packet is spread by the excitation before the inhibition acts on it. A projection then removes the background and restores unit mass,
+where $\ast$ is 3-D circular convolution. Projection removes background and restores unit mass; a shift then moves the packet by the fused velocity:
 \begin{equation}
-    P_\theta(A)=\frac{[A-\theta]_+}{\lVert[A-\theta]_+\rVert_1},\qquad
-    [\cdot]_+=\max(0,\cdot),\quad \theta_g=2\times10^{-4}.
+    P_\theta(A)=\frac{[A-\theta]_+}{\lVert[A-\theta]_+\rVert_1},\quad \theta_g=2\times10^{-4},
+    \qquad
+    A^{\mathrm{g}}_t=\Pi\big(\mathbf{v}^{\mathrm{f}}_t\,\Delta t\big)\,P_{\theta_g}\big(A'_t\big),
     \label{eq:grid_project}
 \end{equation}
-This is the only step that removes activity; the two convolutions conserve it. The shift closes the frame,
-\begin{equation}
-    A^{\mathrm{g}}_t=\Pi\big(\mathbf{v}^{\mathrm{f}}_t\,\Delta t\big)\,P_{\theta_g}\big(A'_t\big),
-    \label{eq:grid_update}
-\end{equation}
-where $\Pi$ interpolates rather than rounds: the plane is turned by the integer quarter-turns of the yaw increment and the remainder is distributed bilinearly over the four neighbouring cells, the vertical displacement being split the same way between its floor and ceiling bins. The layer therefore never leaves the torus but still carries sub-cell position, so the readout resolves below the bin size. $A^{\mathrm{g}}_0$ is a single cell at the starting pose, so every later state inherits its unit mass from the projection rather than from the initialisation.
+where $\Pi$ interpolates sub-cell displacement bilinearly across neighbouring bins and turns the plane by integer quarter-turns from the yaw increment; the vertical displacement is split between floor and ceiling bins. Projection is the only step that removes activity; the shift conserves mass, $A^{\mathrm{g}}_0$ is one cell at the start, and every later state inherits unit mass. The asymmetric footprints ($7^3$ versus $5^3$) keep the packet single in practice; this is checked on every frame rather than proved in continuous time. The node-level reference layer is described in Supplementary Section~S.6.
 
-The single packet follows from the asymmetry of the kernel pair, $7^3$ at $\sigma_{\mathrm{exc}}=1.5$ against $5^3$ at $\sigma_{\mathrm{inh}}=2$ with $\theta_g$ between them: a narrower excitation lets the packet split, a wider one lets it spread until the threshold deletes it. This is not proved in continuous time, which is where the formulation parts from the continuous attractor models; it is checked on every frame that the packet stays single and that Eq.~\eqref{eq:grid_update} keeps its mass at one.
-
-\textbf{Head direction.} The head-direction layer repeats the same construction on a different lattice, $A^{\mathrm{h}}\in\mathbb{R}^{N_\psi\times N_h}$ with $N_\psi=N_h=36$ and a $10^\circ$ azimuth bin,
+Head direction repeats the construction on $A^{\mathrm{h}}\in\mathbb{R}^{N_\psi\times N_h}$ with $N_\psi=N_h=36$ and a $10^\circ$ azimuth bin:
 \begin{equation}
 \begin{aligned}
     A^{\mathrm{h}}_t &= P_{\theta_h}\Big(\Pi(\Delta^{\psi}_t)\,\mathcal{K}^{\mathrm{h}}\ast A^{\mathrm{h}}_{t-1}\Big),\\
@@ -321,73 +200,46 @@ The single packet follows from the asymmetry of the kernel pair, $7^3$ at $\sigm
 \end{aligned}
     \label{eq:hd_update}
 \end{equation}
-with $\theta_h=\theta_g$ and the gains of Table~\ref{tab:gains}. Height is a nominal axis here: the deployed filter freezes the vertical channel, so the second component of $\Delta^{\psi}_t$ is zero in the reported runs while the layer still represents altitude for a consumer that needs it.
+with $\theta_h=\theta_g$ and gains in Supplementary Table~\ref{tab:gains}; the vertical component is zero in reported runs because the filter freezes that channel.
 
 \begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{fig/3d_grid_cell_network.pdf}
-    \caption{The grid-cell layer drawn as the discrete update it implements; the maps are illustrative slices generated from the operators below, not trajectory results. (a)~A horizontal slice at $\hat z_t$ through the $36^3$ population at a settled frame carries a single activity packet, whose centre of mass is the position readout, so no separate place-cell population is needed. (b)~One-axis factors of the separable kernels: excitation uses a $7^3$ footprint with $\sigma_{\mathrm{exc}}=1.5$ cells per axis, while inhibition uses $5^3$ with $\sigma_{\mathrm{inh}}=2$ cells per axis; both are normalised to sum to one. (c)~One settled frame in execution order on a $36\times36$ slice, after the recurrence has reached a stationary packet width: excitation spreads the previous packet, the wider inhibitory field is subtracted, thresholding and $L_1$ projection restore unit mass, and the fused velocity shifts the packet on the torus before the centroid is read out. The shifted packet seeds the next frame, which is why the first and last packets have the same width.}
+    \caption{Grid-cell layer as the discrete update it implements (illustrative slices, not trajectory results). (a) Horizontal slice through the $36^3$ population carrying a single packet whose centre of mass is the position readout. (b) One-axis factors of the separable kernels: excitation $7^3$, $\sigma_{\mathrm{exc}}=1.5$ cells per axis; inhibition $5^3$, $\sigma_{\mathrm{inh}}=2$ cells per axis; both normalised to sum to one. (c) One settled frame in execution order: excitation, wider inhibition, thresholding and $L_1$ projection, velocity shift on the torus, readout.}
     \label{fig:3D_grid_cell_network}
 \end{figure*}
 
-\begin{table}[!htbp]
-    \centering
-    \caption{Path-integration gains and cell sizes of the spatial layers (values from the released implementation; the height channels are nominal because the deployed filter freezes the vertical channel).}
-    \label{tab:gains}
-    \footnotesize
-    \begin{tabular}{@{}llll@{}}
-        \toprule
-        Axis & Gain & Cell size & Toroidal period \\
-        \midrule
-        Grid $x,y$ & $\gamma_x=\gamma_y=1$ cell/m & 1 m & 36 m \\
-        Grid $z$ & $\gamma_z=36/(2\pi)\approx5.73$ cells/m & $\approx0.17$ m & $\approx6.3$ m \\
-        HD azimuth & $\gamma_\psi=36/(2\pi)\approx5.73$ bins/rad & $10^{\circ}$ & $360^{\circ}$ \\
-        HD height & $\gamma_h=36/(2\pi)\approx5.73$ layers/m & $\approx0.17$ m & $\approx6.3$ m \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-\textbf{Pose Readout.} The metric pose is decoded from the cell activities by centre-of-mass (population-vector) decoding:
+The metric pose is decoded by centre-of-mass and circular-moment readout:
 \begin{align}
-    \hat{\mathbf{p}}_t & = ({\hat x}_t, {\hat y}_t, {\hat z}_t) = \frac{\sum_{i,j,k} \mathbf{c}_{i,j,k} A^\mathrm{g}_{i,j,k,t}}{\sum_{i,j,k} A^\mathrm{g}_{i,j,k,t}}, \quad \mathbf{c}_{i,j,k} = (x_i, y_j, z_k) \\
-    \hat{\psi}_t       & = \mathrm{\mathrm{atan2}}\left(\sum_{u,h} A^\mathrm{h}_{u,h,t} \sin\theta_u, \sum_{u,h} A^\mathrm{h}_{u,h,t} \cos\theta_u\right), \quad \theta_u = 2\pi u / N_\psi
+    \hat{\mathbf{p}}_t & = \frac{\sum_{i,j,k} \mathbf{c}_{i,j,k} A^\mathrm{g}_{i,j,k,t}}{\sum_{i,j,k} A^\mathrm{g}_{i,j,k,t}}, \quad \mathbf{c}_{i,j,k} = (x_i, y_j, z_k), \\
+    \hat{\psi}_t & = \mathrm{atan2}\left(\sum_{u,h} A^\mathrm{h}_{u,h,t} \sin\theta_u, \sum_{u,h} A^\mathrm{h}_{u,h,t} \cos\theta_u\right), \quad \theta_u = 2\pi u / N_\psi.
 \end{align}
-The readout is well posed only because Eq.~\eqref{eq:grid_update} leaves one packet of unit mass: the first moment is then a single position that resolves below the bin size because the packet spans several cells. Yaw comes from the first circular moments, continuous across the $0/2\pi$ seam. The inverse map $\mathcal{I}$ returns a unit-mass bump at a pose, is used only for re-anchoring, and lets the readout stay a weighted mean rather than a learned decoder.
+The readout is well posed because the update leaves one packet of unit mass, so the first moment resolves below bin size and yaw is continuous across the seam. The inverse map returns a unit-mass bump only for re-anchoring. These layers integrate and expose the filtered pose; they are not a second estimator, and no claim is made that attractor dynamics improve accuracy by themselves.
 
-\textbf{What the layers encode, and what moves the error.} The two layers integrate the filtered pose into an activity bump and are read out, never written back; they are not a second estimator, and no claim is made that attractor dynamics improve accuracy on their own. Their contribution is a readable pose that can be printed, compared with the map, and re-anchored without a decoder; ablations that disable the layers remove that readability and the node-transition signal the experience map consumes.
 \subsection{Hippocampal Experience Map and Loop Closure}
 \label{sec:loop_closure}
 
-In the brain, the hippocampus links place representations into episodic memories, and replay of those memories supports navigation. The experience map is the engineering counterpart: a graph whose nodes are spatial experiences, so topology carries loop closure while the metric pose inside each node preserves local accuracy. Here it serves one purpose: to hold the drift correction that the filter cannot observe.
-
-\textbf{Experience Representation.} Each experience node $\mathcal{E}_i$ encodes a distinct spatial episode comprising the active visual template and descriptor $(VT_i,\,\boldsymbol{\phi}_i\in\mathbb{R}^{192})$, the concurrent spatial-cell codes $A^{\mathrm{g}}_i\in\mathbb{R}^{N_x\times N_y\times N_z}$ and $A^{\mathrm{h}}_i\in\mathbb{R}^{N_\psi\times N_h}$ from Eq.~\eqref{eq:grid_update} and Eq.~\eqref{eq:hd_update}, the metric pose $(x_i, y_i, z_i, \psi_i)$ decoded from these activities by the readout above, and the timestamp $t_i$ for temporal ordering. Table~\ref{tab:schema} fixes the fields each record carries, their units, the module that writes them, and which of them a later stage may rewrite.
-
-
+The experience map is the engineering counterpart of hippocampal place--episode linking: nodes are spatial experiences, topology carries loop closure, and the metric pose inside each node preserves local accuracy. Its purpose is to hold the drift correction the filter cannot observe. Each node $\mathcal{E}_i$ stores a visual template and descriptor $(VT_i,\boldsymbol{\phi}_i\in\mathbb{R}^{192})$, the concurrent spatial-cell codes $A^{\mathrm{g}}_i,A^{\mathrm{h}}_i$, the decoded metric pose $(x_i,y_i,z_i,\psi_i)$ and timestamp $t_i$. Table~\ref{tab:schema} fixes the five records, their units, writers and rewrite rules; edges and decisions are append-only.
 
 \begin{table}[!htbp]
     \centering
     \footnotesize
-    \caption{The five records the system keeps, with the unit each carries, the module that writes it, and whether a later stage may rewrite it. The first three rows are the experience graph, the fourth the cell layers, the fifth the gate constants and the calibration record that fixes the drift rate; together they are the three auditable forms named in Section~\ref{sec:intro}. Edges and decisions are append-only: a correction changes a pose field or an activity, never the record of why it was made.}
+    \caption{The five records kept by the system. The first three form the experience graph, the fourth the cell layers, the fifth the gate constants and the calibration behind the drift rate.}
     \label{tab:schema}
-    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{1.7cm}@{}}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{1.7cm}@{}}
         \toprule
         Record & Content & Unit & Written by & Rewritable \\
         \midrule
-        Experience node & id, timestamp, metric pose, template id, 192-D descriptor & ---, ms, m, rad, --- & filter and pose readout & pose only \\
+        Experience node & id, timestamp, metric pose, template id, 192-D descriptor & ---, ms, m, rad & filter and readout & pose only \\
         Sequential edge & relative pose increment between consecutive nodes & m, rad & EKF increment & no \\
-        Loop edge & candidate similarity, persistence streak, orientation difference, accepted flag, residual & ---, frames, deg, bool, m & loop module & no \\
+        Loop edge & similarity, persistence, orientation difference, accepted flag, residual & ---, frames, deg, bool, m & loop module & no \\
         Cell layers & grid-cell and head-direction activity & rate & attractor update & yes (state) \\
-        Constants and calibration & $\tau_{VT}$, $\tau_{loop}$, 15-frame persistence, $60^\circ$ orientation, drift rate $\rho$ and its coverage & ---, frames, deg, m/m, share & offline sweep and calibration & only by re-tuning or recalibration \\
+        Constants and calibration & $\tau_{VT}$, $\tau_{loop}$, 15-frame persistence, $60^\circ$ orientation, drift rate $\rho$ and coverage & ---, frames, deg, m/m, share & offline sweep and calibration & re-tuning only \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-
-
-
-
-\textbf{Deployed Loop-Closure Line: Frame-Based Candidates.} The node-level reference map---experience creation, loop test and relaxation, with $\tau_{VT}=0.08$, $d_{thresh}=0.5$\,m, $\tau_{loop}=0.05$ and $T_{\min}=50$---is defined over node increments and kept in the released MATLAB code; Supplementary Section~S.6 gives its equations. Every loop result in this paper comes instead from a frame-level line, governed by $\tau=0.94$, $\mathrm{arc}_{\min}=50$\,m, a 15-frame persistence length, a $60^\circ$ orientation gate and a 35\,m budget, and no relaxation is executed on it. Each frame carries a frozen DINOv2-S scene embedding $\mathbf{e}_t$, with a head fine-tuned on simulation data under the same train-once protocol as the scale branch. Its candidate is $j^{*} = \arg\max_{j} \cos(\mathbf{e}_t, \mathbf{e}_j)$ over frames whose EKF-odometry arc-length separation exceeds $\mathrm{arc}_{\min}=50$~m, which removes trivial self-matches and keeps the far-history search exhaustive; detection is thereby decoupled from node creation, so the gate chain sees dense per-frame evidence.
-
-\textbf{Four-Gate Chain.} A candidate becomes an accepted loop event only if it passes four fixed gates, all thresholds set once across the five scenarios:
+The node-level reference map ($\tau_{VT}=0.08$, $d_{thresh}=0.5$~m, $\tau_{loop}=0.05$, $T_{\min}=50$) is kept in released MATLAB code (Supplementary Section~S.6). Every loop result below comes from a frame-level line with $\tau=0.94$, $\mathrm{arc}_{\min}=50$~m, 15-frame persistence, $60^\circ$ orientation gate and 35~m budget; no relaxation runs on it. Each frame carries a frozen DINOv2-S embedding $\boldsymbol{e}_t$ (a head fine-tuned on simulation under the same train-once protocol as the scale branch). Its candidate is $j^{*}=\arg\max_j\cos(\mathbf{e}_t,\mathbf{e}_j)$ over frames whose EKF-odometry arc separation exceeds $\mathrm{arc}_{\min}=50$~m, decoupling detection from node creation and giving the gate dense per-frame evidence. A candidate is accepted only if
 \begin{align}
     \mathrm{accept}(t, j^{*}) \iff{}
     & \cos(\mathbf{e}_t, \mathbf{e}_{j^{*}}) \ge \tau
@@ -396,76 +248,38 @@ In the brain, the hippocampus links place representations into episodic memories
     \;\wedge\; (t - j^{*}) \ge 300,
     \label{eq:pr_gates}
 \end{align}
-where $\tau = 0.94$ sits between the false candidates observed at 0.907--0.935 and the strong genuine revisits at $\ge 0.949$. Two bounds sit outside Eq.~\eqref{eq:pr_gates}: a cumulative correction budget $\sum_i \lVert \mathbf{c}_i \rVert \le 35$~m over the trajectory, and deduplication of historical anchors, each past frame anchoring at most once. The map-distance gate of an earlier build, a fixed radius around the query position, is switched off in every reported run ($R=10^{9}$~m in the released configuration). Once the map has drifted, a genuine revisit sits far from its recorded pose while a false match can sit close. The test therefore inverts sign and rejects exactly the events it was meant to keep. The 300-frame minimum separation replaces it as a scale-free substitute.
+with $\tau=0.94$ sitting between false candidates (0.907--0.935) and strong genuine revisits ($\ge0.949$). Two bounds sit outside Eq.~\eqref{eq:pr_gates}: a cumulative correction budget $\sum_i\lVert\mathbf{c}_i\rVert\le35$~m and deduplication of anchors (each past frame anchors at most once). The earlier map-distance gate is disabled ($R=10^{9}$~m), since once the map has drifted a genuine revisit sits far from its stored pose while a false match can sit close; the 300-frame separation replaces it. Persistence separates a real revisit from flicker, the heading gate rejects reversed or implausible layouts, and the budget caps the cost of one wrong acceptance. Supplementary Table~\ref{tab:deployed_gates} collects the deployed set.
 
-Each gate removes a different failure mode. Persistence separates a real revisit from noise: a genuine revisit keeps a streak of high-similarity frames whereas perceptual aliasing flickers in single frames, so $\ge 15$ consecutive candidates ($\pm 10$ tolerance) are demanded. A $60^{\circ}$ heading check rejects reversed trajectories and implausible layouts that pass similarity on their own, while the budget caps what any single wrong acceptance can inflict. The frames that clear similarity but fail these gates are accounted for in Section~\ref{sec:experiments}, and Table~\ref{tab:deployed_gates} collects the set.
 
-\begin{table}[!htbp]
-    \centering
-    \caption{The deployed loop-closure gate set, the configuration under which every reported number was measured. These values are distinct from the node-level reference thresholds ($\tau_{VT}=0.08$, $d_{thresh}=0.5$~m, $\tau_{loop}=0.05$, $T_{\min}=50$), which the released MATLAB code uses and over which the node-level relaxation is defined (Supplementary Section~S.6).}
-    \label{tab:deployed_gates}
-    \footnotesize
-    \begin{tabular}{@{}lll@{}}
-        \toprule
-        Role & Symbol & Value \\
-        \midrule
-        Embedding similarity gate & $\tau$ & 0.94 \\
-        Minimum arc separation & $\mathrm{arc}_{\min}$ & 50~m \\
-        Persistence streak & --- & 15 frames ($\pm10$) \\
-        Orientation gate & $|\Delta\psi|$ & $60^{\circ}$ \\
-        Minimum frame separation & $t-j^{*}$ & 300 frames \\
-        Map-distance gate & $\lVert\mathbf{c}\rVert$ & disabled ($10^{9}$~m) \\
-        Correction budget per sequence & $\sum_i\lVert\mathbf{c}_i\rVert$ & 35~m \\
-        Pull-back step size & $\beta$ & 1.0 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
 
-\textbf{Injection.} An accepted event injects a one-shot translation correction $\mathbf{c}_{t j^{*}}$ (step size $\beta = 1.0$) that pulls the current segment toward the matched node's map pose. It also writes a link edge into the experience graph and hands the event to the re-anchoring operator below. The corrected segment then enters the drift-field relaxation.
-
-\textbf{Distributed Closure Drift Field.} Each re-anchoring event resets the incremental dead-reckoning state, so the raw output trajectory carries a discrete correction step $\mathbf{c}_i$ at frame $f_i$; these steps form a staircase whose jumps are the dominant source of per-frame inconsistency, so each step is relaxed into a continuous drift field. For every recorded pulse $\mathbf{c}_i$ with $\lVert\mathbf{c}_i\rVert \le C_{\max}$, a raised-cosine ramp of duration $W_i$ is applied,
+An accepted event injects a one-shot translation correction $\mathbf{c}_{t j^{*}}$ ($\beta=1.0$) pulling the current segment toward the matched node, writes a loop edge, and triggers re-anchoring and drift-field relaxation. Because each event resets the incremental dead-reckoning state, the raw output has a step $\mathbf{c}_i$ at frame $f_i$; for every pulse with $\lVert\mathbf{c}_i\rVert\le C_{\max}$ a raised-cosine ramp of duration $W_i$ smooths its onset,
 \begin{equation}
     F_i(f) =
     \begin{cases}
-        \tfrac{1}{2}\bigl(1-\cos(\pi (f-f_i)/W_i)\bigr), & f_i \le f < f_i + W_i \\
-        1, & f \ge f_i + W_i
+        \tfrac{1}{2}\bigl(1-\cos(\pi (f-f_i)/W_i)\bigr), & f_i \le f < f_i + W_i, \\
+        1, & f \ge f_i + W_i,
     \end{cases}
 \end{equation}
-and the corrected trajectory is
 \begin{equation}
-    \hat{\mathbf{p}}(f) = \mathbf{p}_{\mathrm{exp}}(f) + \Bigl(\sum_i F_i(f)\,\mathbf{c}_i \;-\; \sum_{i:\,f_i \le f}\mathbf{c}_i\Bigr),
+    \hat{\mathbf{p}}(f) = \mathbf{p}_{\mathrm{exp}}(f) + \sum_i F_i(f)\,\mathbf{c}_i - \sum_{i:\,f_i \le f}\mathbf{c}_i,
 \end{equation}
-so each correction persists while its onset is smoothed over $W_i$ frames, and the staircase is replaced by a continuous field. The relaxation time is adaptive, $W_i = \mathrm{clip}(W_0 + W_{\perp}\,\lVert\mathbf{c}_i\rVert,\; W_0,\; W_{\max})$, so larger jumps relax more slowly, mirroring the slower re-consolidation of stronger spatial memories; jumps above $C_{\max}$ are applied instantaneously. Released values and the parameter sweep are given in Supplementary Section~S.11.
+with $W_i=\mathrm{clip}(W_0+W_{\perp}\lVert\mathbf{c}_i\rVert,W_0,W_{\max})$; jumps above $C_{\max}$ apply instantaneously (values and sweep in Supplementary Section~S.11). In EKF-odometry mode the map pins new nodes to the fused trajectory, so path integration and graph share one metric reference and the drift field corrects only residual re-anchoring steps.
 
-In the EKF-odometry mode the experience map takes the fused EKF trajectory as its motion source and pins new nodes to EKF map coordinates, so the path integrator and the graph share one metric reference and the drift field corrects only the residual re-anchoring steps on top of it.
-
-\textbf{Closed-Loop Re-Anchoring.} Each pulse above translates the subsequent trajectory but changes neither its global scale nor its orientation, so the monocular scale ambiguity keeps accumulating between loops. When the residual stays within the metre-level uncertainty a well-behaved graph already carries, the operator fits a similarity transform between the \emph{anchor window} $\mathbf{A}$ (the first $\mathrm{win}$ frames after the static prelude) and the \emph{current window} $\mathbf{C}$ (the $\mathrm{win}$ frames ending at $t_{\mathrm{now}}$), $\mathbf{A} \approx \sigma_{\mathrm{sim}}\,(\mathbf{C}\mathbf{R}_{P}) + \mathbf{t}$ with $\sigma_{\mathrm{sim}} \in [0.05,\,20]$, and applies it to the segment that follows, removing a residual scale or orientation offset while preserving the shape. When the residual exceeds 30~m that fit would let the scale absorb the mismatch, so the operator anchors position instead: it pulls the pose at $t_{\mathrm{now}}$ onto the matched historical pose at $t_{\mathrm{old}}$ and ramps the displacement linearly to zero over the $\mathrm{win}$ frames preceding $t_{\mathrm{now}}$, carrying the same offset through the rest of the trajectory. Corrections are applied chained, both forms use no ground-truth information, and on loop-free routes both are strict no-ops.
-
-\textbf{Pose-Graph Smoothing.} A re-anchoring moves a whole stretch of track and so leaves a small step at the joint. Where a re-anchoring ran, a short graph pass closes the layer: nodes carry position and yaw, odometry edges pin body-frame increments (which rules out the contractive collapse of a position-only objective), a loop edge pins the relative offset recorded at the accepted event, and a curvature prior with $\lambda=16$ sets how much bending the track is allowed; the solve is a Gauss--Newton iteration from the pulled-back track. The pass is not invoked on the four CARLA sequences, whose loop residuals sit inside the dead band. Its formulation, the constants and the $\lambda$ sweep are given in Supplementary Section~S.11.
+Re-anchoring must also remove residual scale and orientation, which a pure translation cannot. For a residual within metre-level uncertainty, the operator fits a similarity transform between the anchor window $\mathbf{A}$ (first $\mathrm{win}$ frames after the static prelude) and current window $\mathbf{C}$ (ending at $t_{\mathrm{now}}$), $\mathbf{A}\approx\sigma_{\mathrm{sim}}(\mathbf{C}\mathbf{R}_P)+\mathbf{t}$ with $\sigma_{\mathrm{sim}}\in[0.05,20]$, and applies it to the following segment; when the residual exceeds 30~m the fit could absorb mismatch into scale, so position is anchored instead by pulling the pose at $t_{\mathrm{now}}$ to the matched historical pose and ramping the displacement linearly to zero over the preceding $\mathrm{win}$ frames. Corrections are chained, use no ground truth, and are strict no-ops on loop-free routes. A short pose-graph pass (position and yaw nodes, odometry edges on body-frame increments, loop edges, curvature prior $\lambda=16$, Gauss--Newton from the pulled-back track) closes the layer wherever re-anchoring ran; it is not invoked on the four CARLA sequences whose residuals lie inside the dead band. Formulation and constants are in Supplementary Section~S.11.
 
 \subsection{Spatial Knowledge Representation}
 \label{sec:knowledge}
 
-The map is treated as a body of knowledge, not only as an estimate. Its schema is the one in Table~\ref{tab:schema}: place nodes, sequential and loop edges, cell states, and gate constants with the calibration record behind them, each with a stated unit, writer and rewrite rule. The schema is deliberately flat and small. Every field is a scalar or a short array, so a record can be printed, compared and replayed without the embedding, the filter or the code that produced it. The graph is append-only at the level of decisions: a correction may rewrite a pose or an activity, never the record of why the correction was made.
+The map is treated as a body of knowledge, not only an estimate. Its schema (Table~\ref{tab:schema}) is deliberately flat: place nodes, sequential and loop edges, cell states, and gate constants with their calibration record, each with unit, writer and rewrite rule. Every field is a scalar or short array, so a record can be printed, compared and replayed without the embedding, filter or code that produced it. The graph is append-only at the level of decisions: a correction may rewrite a pose or activity, never the record of why it was made. Typed relations are $\mathrm{visited}(n_i)$ (a node exists), $\mathrm{linked}(n_i,n_j)$ (sequential or accepted loop edge), $\mathrm{anchored}(n_i,n_j)$ (a verdict moved the estimate), and $\mathrm{rejected}(n_i,n_j)$ (a candidate failed a named gate); the last two record how a candidate was judged and are retained.
 
-\textbf{Entities and relations.} A place node $n_i$ carries the pose, template and timestamp; a sequential edge $e_{i\to i+1}$ carries the relative increment; a loop edge $e_{ij}$ carries the candidate evidence and verdict; a cell state $A_t$ carries the grid and head-direction activity; and a gate record $g_t$ carries the fields in Table~\ref{tab:schema}. The relations are typed: $\mathrm{visited}(n_i)$ holds when a node exists at that place, $\mathrm{linked}(n_i,n_j)$ when a sequential or accepted loop edge joins them, $\mathrm{anchored}(n_i,n_j)$ when a verdict moved the estimate, and $\mathrm{rejected}(n_i,n_j)$ when a candidate failed a named gate. The first two record positive knowledge, the last two record how a candidate was judged, and both are retained.
-
-\textbf{Queries.} The layer defines three query schemas, each a typed request over stored fields rather than a free-text question or a re-run of perception; Table~\ref{tab:knowledge_queries} gives their inputs, returns and evidence. \texttt{Visited} asks whether a place has been seen and which node is the evidence. \texttt{MayAnchor} asks whether the estimate may be pulled to that place and returns the verdict and the deciding gate. \texttt{DriftBound} asks whether a segment can still be trusted, not how small its error is: it returns a calibrated envelope $\rho L$, with $L$ the travelled arc and $\rho$ the per-metre drift rate of the domain, carries the coverage measured for that rate, and states the rule it serves---a segment whose envelope exceeds the tolerance is re-anchored before its pose is consumed. The first two queries are exercised by the records in Table~\ref{tab:audit}. We do not return a covariance interval: on the uncorrected core it covers 4\% of 25~s windows and is nine times narrower than the realised drift at the median, whereas the calibrated envelope covers 95 to 100\% across the four sets at the price of being wider than the distance travelled (Supplementary Section~S.8). At $\rho=1.71$ the envelope is wider than the travelled arc itself, so at a 50~m tolerance the re-anchor rule fires on 97\% of the 184 windows and at 100~m on one window in nine (Section~\ref{sec:discussion}).
-
-\textbf{Inference.} The gate rule is the only inference step. It binds a subset of the fields into a verdict, using the deployed conjunction of Eq.~\eqref{eq:pr_gates}, the inlier floor of 0.30 and the correction budget; no learned classifier sits on top. The verdict is not the similarity score. It is the conjunction, and the record keeps every term that produced it, so a rejected candidate is as inspectable as an accepted one.
-
-\textbf{Lifecycle.} The four operations also form the knowledge lifecycle: a node is created when the representation is novel, a candidate is retrieved from the experience graph, the gate writes a record for it, and an accepted verdict writes a loop edge and triggers re-anchoring. The result is knowledge rather than a log because each stage reads and writes typed fields, so the next stage can be audited from them alone; Table~\ref{tab:chain} sets the four stages against the modules that implement them.
-
-\textbf{What the record costs.} The seven candidate records of Table~\ref{tab:audit} carry fifteen fields each, about 267 bytes as stored. Reading the stored similarity against the admission threshold, and the inlier share against the 0.30 floor, separates the four accepted records from the three geometry rejections without a trajectory or a re-run, and a decision over a stored record takes under a microsecond in the released audit script. The record does not show that an independent reader finds it usable; that would take a reader study we have not run.
-
-\textbf{Scope.} The layer is a knowledge substrate for localisation, not a decision layer: it specifies what a downstream decision layer can query, and does not implement a planner, rank alternatives or measure a user benefit. One action inside the pipeline is wired to the verdict---an accepted check re-anchors the tail, a rejected one keeps dead reckoning---and Section~\ref{sec:experiments} measures what cutting that wire costs. Two components remain opaque, the embedding similarity that proposes candidates and the learned scale head; the layer audits their proposals and verdicts, not their internal computation.
+Three query schemas are typed requests over stored fields (Table~\ref{tab:knowledge_queries}). \texttt{Visited} asks whether a place was seen and which node is the evidence; \texttt{MayAnchor} asks whether the estimate may be pulled to that place, returning verdict and deciding gate; \texttt{DriftBound} asks whether a segment can still be trusted, returning a calibrated envelope $\rho L$ with its measured coverage and the re-anchor rule rather than a covariance interval. The first two are exercised by the records in Table~\ref{tab:audit}. A covariance interval is not returned because on the uncorrected core it covers 4\% of 25~s windows and is nine times narrower than realised drift at the median, whereas the calibrated envelope covers 95--100\% across the four sets at the price of being wider than the distance travelled (Supplementary Section~S.8); at $\rho=1.71$ and a 50~m tolerance the re-anchor rule fires on 97\% of 184 windows, and at 100~m on one window in nine.
 
 \begin{table}[!htbp]
     \centering
     \footnotesize
-    \caption{The three query schemas exposed by the knowledge layer. Each is a typed request over the records of Table~\ref{tab:schema}; the evidence column names the fields that answer it. The first two are exercised by the candidate records of Table~\ref{tab:audit}; DriftBound returns a calibrated envelope with its measured coverage and the re-anchor rule, not a covariance bound, for the reason measured in Supplementary Section~S.8.}
+    \caption{The three query schemas of the knowledge layer. Each is a typed request over Table~\ref{tab:schema}; the evidence column names the answering fields.}
     \label{tab:knowledge_queries}
-    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.2cm}@{}}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.2cm}@{}}
         \toprule
         Query & Input & Returns & Evidence fields \\
         \midrule
@@ -476,26 +290,8 @@ The map is treated as a body of knowledge, not only as an estimate. Its schema i
     \end{tabularx}
 \end{table}
 
-
+The gate rule is the only inference step: it binds fields into a verdict using the conjunction of Eq.~\eqref{eq:pr_gates}, the 0.30 inlier floor and the correction budget, with no learned classifier on top. A rejected candidate is as inspectable as an accepted one because every term is kept. The lifecycle is create-on-novelty, retrieve candidate, write gate record, and on acceptance write a loop edge and re-anchor; Table~\ref{tab:chain} in Supplementary Section~S.12 sets the four stages against their modules. The seven candidate records of Table~\ref{tab:audit} carry fifteen fields each ($\approx$267 bytes), and reading similarity against $\tau$ and inlier share against 0.30 separates accepted from geometry-rejected records without a trajectory or re-run. The record does not show that an independent reader finds it usable; that reader study was not run. The layer is a knowledge substrate for localisation, not a decision layer: it specifies queries and audits the two opaque components (embedding proposal and scale head) rather than their internal computation, and no planner, ranking or user benefit is implemented.
 
 \subsection{The Chain and Its Records}
 \label{sec:chain}
-The four stages form a chain in which each stage stands for one operation a navigator performs: recognise the place, recall a route through it, check the recall against the current belief, and revise only after the check survives. Table~\ref{tab:chain} sets the four operations against the module that implements each, the state or record field that carries it, and the form a failure takes at that stage. Two properties follow. A failure can be assigned to one stage rather than to the pipeline as a whole, and the assignment is checkable, because the field that carries a stage is the field that would have to be wrong for that stage to have failed. The correspondence is functional and not anatomical: the modules are not claimed to be a model of the hippocampal formation, only to separate the four operations a navigator performs.
-
-\begin{table}[!htbp]
-    \centering
-    \footnotesize
-    \setlength{\tabcolsep}{4pt}
-    \caption{The functional chain: the four operations a navigator performs, the module that implements each, the state or record field that carries it, and the form a failure takes at that stage.}
-    \label{tab:chain}
-    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm}@{}}
-        \toprule
-        Operation & Module & Carried by & Failure at this stage \\
-        \midrule
-        Recognise the place & visual template, head-direction state & pooled similarity $s$ to the recalled node, heading $\theta$ & a true revisit below $\tau$ leaves no candidate, and the miss is silent \\
-        Recall a route through it & experience map & node index $j$ and its sequential edges & the candidate arrives as a single frame without the local transition, or the map is too sparse to hold one \\
-        Check the recall & gate & one record, among others $s$, inlier share, heading difference, frame gap, budget, verdict & reject(geom) or reject(timing), with every scalar retained \\
-        Revise & EKF re-anchoring and pose-graph solve & the pulled-back tail and the loop edge it is pulled to & the correction can cost more than it removes, and the loop line as a whole adds 0.85~m on Town07 \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
+The four stages form a chain matching four operations a navigator performs: recognise the place, recall a route through it, check the recall against the current belief, and revise only if the check survives. Supplementary Table~\ref{tab:chain} maps each operation to its module, carrying field and failure form. A failure can therefore be assigned to one stage, and the assignment is checkable because the carrying field is what would have to be wrong. The correspondence is functional, not anatomical.

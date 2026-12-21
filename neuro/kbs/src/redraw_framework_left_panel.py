@@ -1,77 +1,127 @@
 # -*- coding: utf-8 -*-
-"""Redraw the left column of Fig. 1 (Vestibular System + Visual Cortex) as dead-simple vector schematics."""
+"""Redraw the left column of Fig. 1 (Visual Cortex + Vestibular System) as vector schematics.
+
+Layout follows the anatomy:
+  * visual stream panel on top: RGB -> eye -> HART -> brain; V1 at the occipital
+    pole, dorsal stream along the upper/dorsal arc (MT, MST), ventral stream
+    along the lower/ventral arc (V2, V4, IT);
+  * vestibular system placed directly below the brain, with an upward arrow
+    into the brainstem vestibular nuclei so the peripheral and central parts
+    correspond in position.
+"""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Ellipse, Rectangle, Circle, FancyArrowPatch, PathPatch
+from matplotlib.patches import Ellipse, Rectangle, Circle, FancyArrowPatch, FancyBboxPatch
 from matplotlib.path import Path
-import numpy as np, os, sys
+import matplotlib.patheffects as pe
+import numpy as np, os
+
+plt.rcParams["font.family"] = "Times New Roman"
+plt.rcParams["mathtext.fontset"] = "stix"
 
 W, H = 352.0, 357.3
-fig = plt.figure(figsize=(W/72.0, H/72.0), dpi=72)
-ax = fig.add_axes([0,0,1,1]); ax.set_xlim(0,W); ax.set_ylim(0,H); ax.axis("off")
+fig = plt.figure(figsize=(W / 72.0, H / 72.0), dpi=72)
+ax = fig.add_axes([0, 0, 1, 1])
+ax.set_xlim(0, W)
+ax.set_ylim(0, H)
+ax.axis("off")
 
-BLUE = (0.180,0.431,0.706)
-DK   = "#12355b"
-FS   = 17.0          # body label size: 17 pt in a 960 pt page -> >=7 pt at 390 pt textwidth
-FSH  = 18.0
+BLUE = (0.180, 0.431, 0.706)
+DK = "#12355b"
+FILL = "#eaf2fb"
+DORSAL = "#1d5fa8"
+VENTRAL = "#c56a14"
+VEST = "#0f766e"
+FS = 17.0
+FSH = 18.0
+HALO = [pe.withStroke(linewidth=2.6, foreground="white")]
 
-def T(x, y, s, fs=FS, weight="normal", ha="left", va="center", color="black"):
-    return ax.text(x, y, s, fontsize=fs, fontweight=weight, ha=ha, va=va, color=color)
 
-# dashed column border (same geometry as the original)
-ax.add_patch(Rectangle((0.8,0.8), 349.6, H-2.0, fill=False, lw=1.5, ec=BLUE, ls=(0,(5,3))))
+def T(x, y, s, fs=FS, weight="normal", ha="left", va="center", color="black", **kw):
+    return ax.text(x, y, s, fontsize=fs, fontweight=weight, ha=ha, va=va, color=color, **kw)
 
-# ---------------- Vestibular System (top) ----------------
-T(W/2, H-8, "Vestibular System", fs=FSH, weight="bold", ha="center", va="top")
 
-# three semicircular canals (loops) in steel blue
-for (dx,dy,w,h,ang) in [(-13,3,22,46,28),(13,3,22,46,-28),(0,-13,46,22,0)]:
-    ax.add_patch(Ellipse((52+dx, 300+dy), w, h, angle=ang, fill=False, lw=2.2, ec=DK))
-T(112, 318, "Canals:", fs=FS)
-T(112, 292, r"yaw rate $r^{\mathrm{imu}}$", fs=FS)
+# dashed column border
+ax.add_patch(Rectangle((0.8, 0.8), 349.6, H - 2.0, fill=False, lw=1.5, ec=BLUE, ls=(0, (5, 3))))
 
-# otolith organ: a gel strip with otoconia and hair cells
-ax.add_patch(Rectangle((26, 226), 54, 16, fc="#dce9f6", ec=DK, lw=1.4))
-rs = np.random.default_rng(7)
-ax.scatter(29+rs.random(18)*48, 231+rs.random(18)*7, s=10, c=DK, linewidths=0)
-for i in range(8):
-    ax.plot([30+i*6.6, 30+i*6.6], [226, 218], lw=1.3, color=DK)
-T(112, 240, "Otoliths:", fs=FS)
-T(112, 214, r"specific force $v^{\mathrm{imu}}$", fs=FS)
-
-# ---------------- Visual Cortex (bottom) ----------------
-T(W/2, 196, "Visual Cortex", fs=FSH, weight="bold", ha="center", va="top")
+# ---------------- Visual Cortex (top) ----------------
+T(W / 2, H - 7, "Visual Cortex", fs=FSH, weight="bold", ha="center", va="top")
 
 # camera frame icon
-ax.add_patch(Rectangle((12, 108), 46, 36, fc="#eef3f9", ec=DK, lw=1.6))
-T(35, 126, "RGB", fs=FS, ha="center")
+ax.add_patch(Rectangle((8, 226), 44, 32, fc="#eef3f9", ec=DK, lw=1.6))
+T(30, 242, "RGB", fs=16.5, ha="center")
 # eye
-ax.add_patch(Ellipse((92,126), 30, 18, fill=False, lw=1.8, ec=DK))
-ax.add_patch(Circle((92,126), 5.2, fc=DK, ec=DK))
-# brain: lateral outline (Bezier) + cerebellum + two sulci
-_bv = [(134,128),
-       (134,151),(158,162),(196,158),
-       (242,153),(296,157),(326,141),
-       (341,132),(341,118),(324,113),
-       (296,107),(268,111),(242,106),
-       (198,99),(158,103),(140,117),
-       (134,128)]
-_bc = [Path.MOVETO] + [Path.CURVE4]*15 + [Path.CLOSEPOLY]
-ax.add_patch(PathPatch(Path(_bv,_bc), fill=False, lw=2.0, ec=DK))
-ax.add_patch(Ellipse((300,103), 30, 16, angle=-12, fill=False, lw=1.4, ec=DK))
-for (sx,sy,r) in [(188,138,8),(222,145,9)]:
-    ax.add_patch(Ellipse((sx,sy), 2*r, r*0.9, angle=25, fill=False, lw=1.0, ec=DK))
-T(146, 128, "V1", fs=16.5)
+ax.add_patch(Ellipse((78, 242), 26, 16, fill=False, lw=1.8, ec=DK))
+ax.add_patch(Circle((78, 242), 4.6, fc=DK, ec=DK))
+ax.add_patch(Circle((76.5, 244.0), 1.0, fc="white", ec="none"))
 # arrows: frame -> eye -> brain
-for (x0,x1) in [(60,75),(109,126)]:
-    ax.add_patch(FancyArrowPatch((x0,126),(x1,126), arrowstyle="-|>", mutation_scale=11, lw=1.6, color=DK))
+ax.add_patch(FancyArrowPatch((52, 242), (64, 242), arrowstyle="-|>", mutation_scale=11, lw=1.6, color=DK))
+ax.add_patch(FancyArrowPatch((91, 242), (142, 242), arrowstyle="-|>", mutation_scale=11, lw=1.6, color=DK))
+# HART front-end label sits on the visual pathway
+T(111, 257, "HART", fs=16.0, weight="bold", ha="center", color=DK)
 
-# the two streams
-T(12,  88, r"Dorsal (motion): V1$\rightarrow$MT$\rightarrow$MST", fs=FS)
-T(12,  56, "Ventral (appearance):", fs=FS)
-T(12,  26, r"V1$\rightarrow$V2$\rightarrow$V4$\rightarrow$IT", fs=FS)
-T(246, 140, "HART", fs=16.5)
+# ---- brain: AI-drawn lateral-view illustration (transparent PNG) ----
+_brain_png = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "fig", "ai_brain_lateral.png")
+_brain = plt.imread(_brain_png)
+ax.imshow(_brain, extent=(145, 295, 175, 310), zorder=2,
+          interpolation="lanczos", aspect="auto")
+
+# dorsal stream: V1 -> dorsal/parietal route (MT, MST), upper arc
+dorsal_path = Path(
+    [(286, 248), (282, 273), (263, 294), (228, 293)],
+    [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4],
+)
+ax.add_patch(FancyArrowPatch(path=dorsal_path, arrowstyle="-|>", mutation_scale=14,
+                             lw=3.0, color=DORSAL, zorder=5, capstyle="round"))
+
+# ventral stream: V1 -> ventral/inferior temporal route (V2, V4, IT), lower arc
+ventral_path = Path(
+    [(286, 238), (279, 220), (258, 207), (204, 209)],
+    [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4],
+)
+ax.add_patch(FancyArrowPatch(path=ventral_path, arrowstyle="-|>", mutation_scale=14,
+                             lw=3.0, color=VENTRAL, zorder=5, capstyle="round"))
+
+# V1 at the occipital pole
+T(288, 243, "V1", fs=16.0, weight="bold", ha="center", color=DK,
+  zorder=7, path_effects=HALO)
+
+# colour-coded stream labels, placed next to their arcs
+T(221, 320, "Dorsal: V1\u2192MT\u2192MST", fs=16.0, weight="bold", ha="center", color=DORSAL, zorder=7, path_effects=HALO)
+T(122, 164, "Ventral: V1\u2192V2\u2192V4\u2192IT", fs=16.0, weight="bold", ha="center", color=VENTRAL, zorder=7, path_effects=HALO)
+
+# ---------------- Vestibular System (below the brain) ----------------
+T(152, 140, "Vestibular System", fs=FSH, weight="bold", ha="center", va="top")
+
+# three semicircular canals (loops) in steel blue
+ax.add_patch(Ellipse((37, 102), 18, 38, angle=28, fill=False, lw=2.0, ec=DK))
+ax.add_patch(Ellipse((63, 102), 18, 38, angle=-28, fill=False, lw=2.0, ec=DK))
+ax.add_patch(Ellipse((50, 89), 38, 17, angle=0, fill=False, lw=2.0, ec=DK))
+T(100, 112, "Canals:", fs=FS)
+T(100, 91, r"yaw rate $r^{\mathrm{imu}}$", fs=FS)
+
+# otolith organ: a gel strip with otoconia and hair cells
+ax.add_patch(Rectangle((23, 54), 54, 16, fc=FILL, ec=DK, lw=1.4))
+rs = np.random.default_rng(7)
+ax.scatter(26 + rs.random(18) * 48, 59 + rs.random(18) * 7, s=10, c=DK, linewidths=0)
+for i in range(8):
+    ax.plot([27 + i * 6.6, 27 + i * 6.6], [54, 46], lw=1.3, color=DK)
+T(100, 68, "Otoliths:", fs=FS)
+T(100, 47, r"specific force $v^{\mathrm{imu}}$", fs=FS)
+T(50, 30, "Inner ear", fs=15.0, ha="center", style="italic", color=DK)
+
+# vestibular nuclei in the brainstem (lower centre of the brain)
+ax.add_patch(Ellipse((233, 193), 18, 25, angle=-12, fc=VEST, ec=VEST,
+                     lw=1.2, alpha=0.25, zorder=4))
+ax.add_patch(Ellipse((233, 193), 18, 25, angle=-12, fill=False, ec=VEST,
+                     lw=1.2, ls=(0, (2, 1.6)), zorder=5))
+# upward arrow: vestibular organ -> brainstem vestibular nuclei
+ax.add_patch(FancyArrowPatch((235, 122), (234, 181), arrowstyle="-|>", mutation_scale=10,
+                             lw=1.5, color=VEST, zorder=6))
+T(246, 166, "Vestibular\nnuclei", fs=15.8, weight="bold", ha="left",
+  va="center", color=VEST, zorder=7, linespacing=1.0)
 
 fig.canvas.draw()
 ren = fig.canvas.get_renderer()
@@ -79,13 +129,16 @@ inv = ax.transData.inverted()
 maxright = 0.0
 for t in ax.texts:
     bb = t.get_window_extent(renderer=ren)
-    (x0,y0),(x1,y1) = inv.transform([[bb.x0,bb.y0],[bb.x1,bb.y1]])
+    (x0, y0), (x1, y1) = inv.transform([[bb.x0, bb.y0], [bb.x1, bb.y1]])
     maxright = max(maxright, x1)
-    if x1 > 347 or y0 < 2:
-        print("OVERFLOW:", repr(t.get_text()), "x1=%.1f y0=%.1f" % (x1, y0))
-print("max right =", round(maxright,1), "of", W)
+    if x1 > 347 or y0 < 2 or x0 < 2:
+        print("OVERFLOW:", repr(t.get_text()), "x0=%.1f x1=%.1f y0=%.1f" % (x0, x1, y0))
+print("max right =", round(maxright, 1), "of", W)
 
-outdir = r"D:\openhutb\carla-pedestrians\neuro\kbs\fig\_extract"
+# write next to this script so both the engineering tree and the paper-only
+# worktree produce their own copy
+base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+outdir = os.path.join(base, "fig", "_extract")
 os.makedirs(outdir, exist_ok=True)
 outpdf = os.path.join(outdir, "framework_left_panel_new.pdf")
 fig.savefig(outpdf, format="pdf")
