@@ -67,23 +67,23 @@ ax.add_patch(Ellipse((92, 133), 30, 18, fill=False, lw=1.8, ec=DK))
 ax.add_patch(Circle((92, 133), 5.2, fc=DK, ec=DK))
 ax.add_patch(Circle((90.3, 135.2), 1.1, fc="white", ec="none"))
 # arrows: frame -> eye -> brain
-for (x0, x1) in [(60, 75), (109, 128)]:
+for (x0, x1) in [(60, 75), (109, 136)]:
     ax.add_patch(FancyArrowPatch((x0, 133), (x1, 133), arrowstyle="-|>", mutation_scale=11, lw=1.6, color=DK))
 
 # ---- brain: AI-drawn lateral-view illustration (transparent PNG) ----
 # Kept as an external asset so the same drawing is reused by the engineering
-# tree and the paper-only worktree; its 1400x1218 px raster is placed at
-# 123x99 pt, i.e. >800 dpi at print size.
+# tree and the paper-only worktree; its 1225x1102 px raster is placed at
+# 110x99 pt, i.e. >800 dpi at print size.
 _brain_png = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                           "fig", "ai_brain_lateral.png")
 _brain = plt.imread(_brain_png)
-ax.imshow(_brain, extent=(138, 261, 76, 175), zorder=2,
+ax.imshow(_brain, extent=(143, 253, 76, 175), zorder=2,
           interpolation="lanczos", aspect="auto")
 
 import matplotlib.patheffects as pe
-ax.text(200, 136, "HART", fontsize=16.5, ha="center", va="center", color="black",
+ax.text(189, 136, "HART", fontsize=16.5, ha="center", va="center", color="black",
         zorder=6, path_effects=[pe.withStroke(linewidth=2.4, foreground="#eef4fa")])
-ax.text(246, 130, "V1", fontsize=15.5, ha="center", va="center", color="black",
+ax.text(239, 130, "V1", fontsize=15.5, ha="center", va="center", color="black",
         zorder=6, path_effects=[pe.withStroke(linewidth=2.2, foreground="#eef4fa")])
 
 # ---- the two cortical streams (boxes fed by arrows from the brain) ----
