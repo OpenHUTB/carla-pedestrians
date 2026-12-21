@@ -40,7 +40,7 @@ labels = [
     (827.2, "hippocampus \u00b7 entorhinal grid"),
 ]
 for cx, text in labels:
-    r = pymupdf.Rect(cx - 150, 19, cx + 150, 49)
+    r = pymupdf.Rect(cx - 150, 25, cx + 150, 55)
     pg.insert_textbox(r, text, fontsize=17.5, fontname="helv", align=1, color=(0, 0, 0))
 
 # Paste the redrawn left column into the dashed box.

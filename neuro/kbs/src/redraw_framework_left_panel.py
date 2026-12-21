@@ -47,13 +47,13 @@ T(112, 318, "Canals:", fs=FS)
 T(112, 292, r"yaw rate $r^{\mathrm{imu}}$", fs=FS)
 
 # otolith organ: a gel strip with otoconia and hair cells
-ax.add_patch(Rectangle((26, 236), 54, 16, fc=FILL, ec=DK, lw=1.4))
+ax.add_patch(Rectangle((26, 244), 54, 16, fc=FILL, ec=DK, lw=1.4))
 rs = np.random.default_rng(7)
-ax.scatter(29 + rs.random(18) * 48, 241 + rs.random(18) * 7, s=10, c=DK, linewidths=0)
+ax.scatter(29 + rs.random(18) * 48, 249 + rs.random(18) * 7, s=10, c=DK, linewidths=0)
 for i in range(8):
-    ax.plot([30 + i * 6.6, 30 + i * 6.6], [236, 228], lw=1.3, color=DK)
-T(112, 251, "Otoliths:", fs=FS)
-T(112, 224, r"specific force $v^{\mathrm{imu}}$", fs=FS)
+    ax.plot([30 + i * 6.6, 30 + i * 6.6], [244, 236], lw=1.3, color=DK)
+T(112, 259, "Otoliths:", fs=FS)
+T(112, 232, r"specific force $v^{\mathrm{imu}}$", fs=FS)
 
 # ---------------- Visual Cortex (bottom) ----------------
 # Leave a clear vertical gap below the last vestibular line ("specific force").
