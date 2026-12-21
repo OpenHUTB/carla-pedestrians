@@ -70,54 +70,57 @@ ax.add_patch(Circle((90.3, 135.2), 1.1, fc="white", ec="none"))
 for (x0, x1) in [(60, 75), (109, 128)]:
     ax.add_patch(FancyArrowPatch((x0, 133), (x1, 133), arrowstyle="-|>", mutation_scale=11, lw=1.6, color=DK))
 
-# ---- brain: lateral outline with gyri, cerebellum and brainstem ----
-BD = -13.0  # lower the whole organ to keep a clear gap below "Visual Cortex"
-_bv = [(138, 140),
-       (134, 153), (140, 163), (153, 166),      # frontal pole / top-front
-       (163, 171), (174, 172), (186, 169),      # frontal top
-       (197, 173), (214, 174), (228, 170),      # central top
-       (242, 175), (262, 175), (278, 168),      # parietal
-       (293, 168), (310, 160), (320, 150),      # parieto-occipital
-       (328, 145), (333, 136), (329, 130),      # occipital pole
-       (322, 122), (309, 119), (298, 122),      # lower occipital
-       (286, 116), (271, 110), (255, 108),      # temporal rear
-       (238, 105), (217, 106), (201, 110),      # temporal mid
-       (187, 113), (172, 117), (162, 122),      # temporal front
-       (149, 128), (140, 134), (138, 140)]      # temporal tip -> start
-_bv = [(x, y + BD) for x, y in _bv]
+# ---- brain: lateral view with gyri, Sylvian fissure, cerebellum, brainstem ----
+_bv = [(141, 139),
+       (136, 148), (142, 155), (153, 159),      # frontal pole / top-front
+       (164, 163), (177, 163), (190, 159),      # frontal top
+       (202, 162), (217, 163), (230, 160),      # central top
+       (244, 163), (261, 163), (276, 156),      # parietal
+       (289, 153), (304, 146), (315, 138),      # parieto-occipital
+       (324, 132), (331, 123), (329, 115),      # occipital pole
+       (324, 108), (312, 104), (299, 107),      # lower occipital
+       (286, 104), (271, 99), (255, 97),        # temporal rear
+       (239, 95), (222, 97), (207, 102),        # temporal mid
+       (193, 106), (178, 108), (167, 113),      # temporal front
+       (155, 118), (145, 126), (141, 139)]      # temporal tip -> start
 _bc = [Path.MOVETO] + [Path.CURVE4] * 33
 ax.add_patch(PathPatch(Path(_bv, _bc), fc="#f4f8fd", ec=DK, lw=1.8, zorder=2))
 
 # brainstem (behind cerebellum)
-stem = Path([(278, 118 + BD), (282, 112 + BD), (276, 104 + BD), (270, 100 + BD)],
+stem = Path([(268, 109), (272, 101), (268, 93), (260, 89)],
             [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4])
 ax.add_patch(PathPatch(stem, fill=False, lw=4.0, ec=DK, capstyle="round", zorder=1))
 # cerebellum with folia
-ax.add_patch(Ellipse((302, 114 + BD), 34, 20, angle=-12, fc=FILL, ec=DK, lw=1.5, zorder=3))
+ax.add_patch(Ellipse((302, 104), 34, 20, angle=-15, fc=FILL, ec=DK, lw=1.5, zorder=3))
 for k in (-5, 0, 5):
-    ax.add_patch(Arc((302, 114 + BD), 26, 13, angle=-12, theta1=200, theta2=340,
+    ax.add_patch(Arc((302, 104), 26, 12, angle=-15, theta1=205, theta2=335,
                      lw=0.9, ec=DK, zorder=4))
 
 # cortical folds (kept clear of the HART and V1 labels)
 folds = [
-    [(151, 149), (160, 156), (170, 153), (169, 144)],       # frontal pole
-    [(156, 138), (164, 133), (174, 136), (178, 144)],       # inferior frontal
-    [(163, 162), (173, 166), (182, 162), (180, 156)],       # superior frontal
-    [(181, 156), (189, 163), (199, 159), (197, 149)],       # precentral
-    [(183, 141), (188, 148), (195, 143), (191, 135)],       # central sulcus
-    [(173, 122), (186, 117), (198, 121), (210, 118)],       # temporal front
-    [(222, 121), (234, 116), (246, 121), (258, 117)],       # temporal rear
-    [(276, 158), (291, 161), (303, 152), (299, 142)],       # parietal
-    [(282, 136), (292, 132), (299, 126), (295, 120)],       # occipital
+    [(148, 146), (153, 153), (162, 152), (165, 144)],       # superior frontal
+    [(145, 134), (151, 137), (158, 134), (161, 128)],       # middle frontal
+    [(154, 123), (161, 120), (169, 123), (172, 129)],       # inferior frontal
+    [(173, 155), (177, 147), (175, 138), (170, 131)],       # precentral
+    [(186, 158), (189, 149), (188, 140), (196, 131)],       # central sulcus
+    [(200, 156), (204, 148), (201, 140), (197, 132)],       # postcentral
+    [(156, 120), (170, 123), (184, 125), (198, 127)],       # Sylvian fissure
+    [(166, 114), (181, 110), (196, 113), (211, 109)],       # superior temporal
+    [(184, 105), (201, 101), (217, 104), (232, 100)],       # inferior temporal
+    [(235, 156), (243, 160), (255, 156), (252, 147)],       # superior parietal
+    [(260, 152), (268, 148), (272, 140), (266, 134)],       # inferior parietal
+    [(278, 150), (289, 153), (299, 146), (295, 136)],       # superior occipital
+    [(280, 133), (288, 129), (294, 123), (290, 116)],       # inferior occipital
+    [(224, 114), (234, 111), (244, 114), (250, 110)],       # temporal-parietal
+    [(204, 138), (208, 133), (207, 126), (201, 120)],       # central opercular
 ]
 for pts in folds:
-    cpath = Path([(x, y + BD) for x, y in pts],
-                 [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4])
+    cpath = Path(pts, [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4])
     ax.add_patch(PathPatch(cpath, fill=False, lw=1.05, ec=DK, zorder=4, capstyle="round"))
 
-ax.text(235, 143 + BD, "HART", fontsize=16.5, ha="center", va="center", color="black",
+ax.text(232, 132, "HART", fontsize=16.5, ha="center", va="center", color="black",
         zorder=6, bbox=dict(fc="#f4f8fd", ec="none", pad=0.4))
-ax.text(309, 133 + BD, "V1", fontsize=15.5, ha="center", va="center", color="black",
+ax.text(309, 120, "V1", fontsize=15.5, ha="center", va="center", color="black",
         zorder=6, bbox=dict(fc="#f4f8fd", ec="none", pad=0.3))
 
 # ---- the two cortical streams (boxes fed by arrows from the brain) ----
@@ -127,9 +130,9 @@ for x0, x1 in [(12, 171), (181, 340)]:
                                 fc="#f7fafd", ec=DK, lw=1.4, ls="-", zorder=1))
 
 # arrows: brain -> dorsal box (left), brain -> ventral box (right)
-ax.add_patch(FancyArrowPatch((193, 111 + BD), (94, 81.5), arrowstyle="-|>", mutation_scale=13,
+ax.add_patch(FancyArrowPatch((187, 104), (94, 81.5), arrowstyle="-|>", mutation_scale=13,
                              lw=1.8, color=DK, connectionstyle="arc3,rad=-0.10", zorder=5))
-ax.add_patch(FancyArrowPatch((229, 97), (260, 81.0), arrowstyle="-|>", mutation_scale=13,
+ax.add_patch(FancyArrowPatch((226, 96), (260, 81.0), arrowstyle="-|>", mutation_scale=13,
                              lw=1.8, color=DK, connectionstyle="arc3,rad=-0.06", zorder=5))
 
 # Dorsal stream (left box)
