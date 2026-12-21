@@ -1,20 +1,30 @@
 # -*- coding: utf-8 -*-
-"""Composite the redrawn left column into Fig. 1, replace the "4-DoF pose" caption text,
-and shift Fig. 2 panel (c) down so its bottom aligns with (a)/(b)."""
+"""Compose the revised Fig. 1 and Fig. 2 from their original vectors.
+
+Fig. 1: replace the left column with the redrawn brain/pathway panel, bring the
+three top group labels closer to the dashed boxes, and replace the old
+"4-DoF pose" label under the grid-cell cube with "planar pose".
+
+Fig. 2: keep panels (a)/(b) untouched and replace panel (c) with its redrawn,
+full-height version (title aligned with (a)/(b), bottom aligned with their
+x-axis labels, vertical spacing spread rather than shifted down).
+"""
 import os, shutil, pymupdf
 
-base = r"D:\openhutb\carla-pedestrians\neuro\kbs"
+base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 figdir = os.path.join(base, "fig")
-bak = os.path.join(figdir, "_extract", "backup_advisor_20261219")
+extract = os.path.join(figdir, "_extract")
+bak = os.path.join(extract, "backup_advisor_20261219")
 os.makedirs(bak, exist_ok=True)
 
 # ---------- Figure 1 ----------
 f1 = os.path.join(figdir, "2_framework.pdf")
-if not os.path.exists(os.path.join(bak, "2_framework.pdf")):
-    shutil.copy2(f1, os.path.join(bak, "2_framework.pdf"))
-panel = os.path.join(figdir, "_extract", "framework_left_panel_new.pdf")
+orig_f1 = os.path.join(bak, "2_framework.pdf")
+if not os.path.exists(orig_f1):
+    raise FileNotFoundError("Need the pre-edit Fig. 1 backup at %s" % orig_f1)
+panel = os.path.join(extract, "framework_left_panel_new.pdf")
 
-src = pymupdf.open(f1)
+src = pymupdf.open(orig_f1)
 pnl = pymupdf.open(panel)
 print("src pages", src.page_count, "panel", pnl[0].rect)
 
@@ -22,6 +32,18 @@ doc = pymupdf.open()
 pg = doc.new_page(width=960, height=464)
 pg.show_pdf_page(pg.rect, src, 0)
 
+# Bring the three top group labels closer to the dashed boxes (box top y=51.5).
+pg.draw_rect(pymupdf.Rect(0, 0, 960, 48.5), color=None, fill=(1, 1, 1), fill_opacity=1)
+labels = [
+    (175.6, "canals \u00b7 otoliths"),
+    (539.4, "thalamo-cortical gate"),
+    (827.2, "hippocampus \u00b7 entorhinal grid"),
+]
+for cx, text in labels:
+    r = pymupdf.Rect(cx - 150, 19, cx + 150, 49)
+    pg.insert_textbox(r, text, fontsize=17.5, fontname="helv", align=1, color=(0, 0, 0))
+
+# Paste the redrawn left column into the dashed box.
 box = pymupdf.Rect(0, 51.5, 350.4, 409.3)
 pg.draw_rect(box, color=None, fill=(1, 1, 1), fill_opacity=1)
 pg.show_pdf_page(box, pnl, 0)
@@ -38,20 +60,27 @@ print("fig1 written", os.path.getsize(f1))
 
 # ---------- Figure 2 ----------
 f2 = os.path.join(figdir, "imu_visual_complementary_fusion.pdf")
-if not os.path.exists(os.path.join(bak, "imu_visual_complementary_fusion.pdf")):
-    shutil.copy2(f2, os.path.join(bak, "imu_visual_complementary_fusion.pdf"))
-src = pymupdf.open(f2)
+orig_f2 = os.path.join(bak, "imu_visual_complementary_fusion.pdf")
+if not os.path.exists(orig_f2):
+    raise FileNotFoundError("Need the pre-edit Fig. 2 backup at %s" % orig_f2)
+panel2 = os.path.join(extract, "fusion_right_panel_new.pdf")
+
+src = pymupdf.open(orig_f2)
+pnl = pymupdf.open(panel2)
 W, H = src[0].rect.width, src[0].rect.height
-clip = pymupdf.Rect(254, 0, W, 133)
-dy = 16.6
+print("fig2 page", W, H, "panel2", pnl[0].rect)
+
 doc = pymupdf.open()
 pg = doc.new_page(width=W, height=H)
-pg.show_pdf_page(pg.rect, src, 0)
-pg.draw_rect(clip, color=None, fill=(1, 1, 1), fill_opacity=1)
-target = pymupdf.Rect(clip.x0, clip.y0 + dy, clip.x1, clip.y1 + dy)
-pg.show_pdf_page(target, src, 0, clip=clip)
+# panels (a) and (b) stay exactly as in the original; clip off the old (c)
+left = pymupdf.Rect(0, 0, 252.5, H)
+pg.show_pdf_page(left, src, 0, clip=left)
+# new full-height panel (c)
+right = pymupdf.Rect(254, 0, W, H)
+pg.show_pdf_page(right, pnl, 0)
+
 tmp = f2 + ".new.pdf"
 doc.save(tmp, garbage=3, deflate=True)
-doc.close(); src.close()
+doc.close(); src.close(); pnl.close()
 os.replace(tmp, f2)
-print("fig2 written", os.path.getsize(f2), "page", W, H, "target", target)
+print("fig2 written", os.path.getsize(f2))
