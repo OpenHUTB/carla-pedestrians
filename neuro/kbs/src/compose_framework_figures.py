@@ -35,7 +35,7 @@ pg.show_pdf_page(pg.rect, src, 0)
 # Bring the three top group labels closer to the dashed boxes (box top y=51.5).
 pg.draw_rect(pymupdf.Rect(0, 0, 960, 48.5), color=None, fill=(1, 1, 1), fill_opacity=1)
 labels = [
-    (175.6, "canals \u00b7 otoliths"),
+    (175.6, "dorsal \u00b7 ventral streams"),
     (539.4, "thalamo-cortical gate"),
     (827.2, "hippocampus \u00b7 entorhinal grid"),
 ]
