@@ -41,6 +41,7 @@
 \widowpenalty=10000
 \clubpenalty=10000
 \usepackage{graphicx}
+\usepackage{float}
 % graphics path (points to the local fig/ directory)
 \graphicspath{{fig/}}
 \usepackage{xcolor}
@@ -125,7 +126,7 @@ Transferring the principle to a working system runs into difficulties that compo
 
 This paper presents Brain-Inspired Location and Mapping (BILM), a localisation-mapping framework formulated in the pose $(x,y,z,\psi)$. Its visual pathway separates appearance from ego-motion into a ventral stream for scene recognition and a dorsal stream for motion extraction; its vestibular pathway processes inertial data; and a frequency-domain fusion core combines the two pathways by instantiating complementary filtering as a fixed-dimension ten-state EKF. Position is encoded by three-dimensional grid cells, heading by multilayered head-direction cells, and place by a multilayer experience map that serves as an episodic memory for recognition and drift correction. The pose is restricted to planar motion because on road and indoor surfaces the orientation is dominated by yaw, while pitch and roll stay within $5^\circ$ on three of the five routes evaluated here and exceed it on two, so the reduced pose captures the motion that matters at a fraction of the state dimension of a full pose graph~\cite{milford2004ratslam,milford2010persistent}. The name is unrelated to the NeuroSLAM of Yu et al.~\cite{Yu2019}; what separates the two is taken up in the next section.
 
-The contributions follow from that coupling and are structural rather than competitive. One planar pipeline carries dual-stream visual processing, vestibular modelling and hippocampal--entorhinal spatial representations on a single ten-state EKF, so the per-update cost stays independent of feature count, and an explicit template-creation operator replaces the five fixed templates of RatSLAM, letting the map grow from 67 to 929 templates as the route becomes less repetitive. Each module maps to one operation a navigator performs---perception separates appearance from motion, memory holds the graph of places, recall proposes a candidate, revision pulls the estimate back---and that correspondence is auditable rather than asserted: every state can be printed and set against the map, every loop candidate that clears similarity leaves a record with fixed fields, and each ablation isolates a module or a declared coupled pair. The evidence follows the same order. The scale branch carries the metric gain on the simulated towns, the loop line lowers terminal drift on the closed-loop benchmark in all six pairs, and an untuned gate cuts shape error on a held-out real sequence. Because the map, the gate constants and the observation models are held rather than learned, the knowledge stays inspectable: the experience graph stores local metric poses and increments, the grid-cell and head-direction populations are a distributed code whose readout is a weighted mean, and the learned parts---the embedding index and the scale head---are confined to proposing candidates and to writing one scalar into the tenth state.
+The contributions are structural rather than competitive. One planar pipeline carries dual-stream visual processing, vestibular modelling and hippocampal--entorhinal representations on a single ten-state EKF, so per-update cost stays independent of feature count, while an explicit template-creation rule replaces RatSLAM's five fixed templates and lets the map grow from 67 to 929 templates as the route becomes less repetitive. Each module maps to one operation a navigator performs---perceive, hold, retrieve, revise---and the correspondence is auditable: every state can be printed, every loop candidate that clears similarity leaves a fixed-field record, and each ablation isolates a module or a declared coupled pair. The scale branch carries the metric gain on simulated towns, the loop line lowers terminal drift on the closed-loop benchmark in all six pairs, and an untuned gate cuts shape error on a held-out real sequence. Because the map, gate constants and observation models are held rather than learned, the learned parts---the embedding index and scale head---are confined to proposing candidates and writing one scalar into the tenth state.
 
 %% ==================== RELATED WORK ====================
 \input{sec_related_work.tex}
@@ -181,8 +182,11 @@ During preparation, the authors used a large language model assistant for langua
 %% ==================== SUPPLEMENTARY MATERIAL (after the references) ====================
 \clearpage
 \setcounter{table}{0}
+\setcounter{figure}{0}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\theHtable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{S\arabic{figure}}
 \phantomsection
 \input{supplementary.tex}
 

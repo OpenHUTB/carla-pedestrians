@@ -420,3 +420,242 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
 \textbf{Fixed-weight reference implementation (ablation only).} The MATLAB reference implementation realises the principle of Section~\ref{sec:principle} directly, as a fixed-weight convex combination with binary activity gating: $\eta=0.3$ for translation, $\eta_r=0.7$ for yaw and $0.5$ for height, with the fallback cue taken from the gravity-compensated specific-force magnitude when the visual channel is inactive. The weights and clamps were fixed once and kept identical across all sequences. This component is the fixed-weight reference of the ablation and the object of the runtime measurements, not the source of the main results; its per-update cost is $\mathcal{O}(1)$ with two scalar states per fused channel.
 
 \textbf{Covariance coordinates and units.} $\mathbf{Q}_c$ and $\mathbf{P}_0$ are diagonal in the coordinates $(p,v,\Theta,\log s)$, carrying units m$^2$/s, m$^2$/s$^3$, rad$^2$/s, 1/s and m$^2$, m$^2$\,s$^{-2}$, rad$^2$, 1 respectively.
+
+
+\subsection*{S.12 Deferred Method Tables}
+
+\begin{table}[!htbp]
+    \centering
+    \setlength{\tabcolsep}{3pt}
+    \footnotesize
+    \caption{The ten state entries, six estimated and four clamped: meaning, unit, driver, and the check a reader can run. Row~U of Table~\ref{tab:gates} pins roll, pitch and altitude; that clamp is why the attitude columns carry a stated failure mode on sustained grades rather than an estimate.}
+    \label{tab:states}
+    \begin{tabularx}{\textwidth}{@{}l l l >{\raggedright\arraybackslash}p{3.05cm} >{\raggedright\arraybackslash}X@{}}
+        \toprule
+        Symbol & Quantity & Unit & Driven by & Read-out and failure signature \\
+        \midrule
+        $(x,y)$ & position & m & IMU prediction; VO position & plotted over the graph; a wrong value leaves the mapped corridor \\
+        $z$ & altitude & m & propagated; clamped to $z_0$ & inert by design, never estimated, no claim rests on it \\
+        $(v_x,v_y)$ & planar velocity & m/s & IMU acceleration; VO velocity & must match the VO increment; a persistent offset marks a scale error \\
+        $v_z$ & vertical velocity & m/s & clamped to zero & fixed by the planar motion model \\
+        $(\phi,\theta)$ & roll, pitch & rad & pinned level by row~U & exceeded on a sustained grade; cost measured in Supplementary Table~S4 \\
+        $\psi$ & heading & rad & gyroscope; VO heading & compared with the head-direction population read-out \\
+        $\log s$ & VO scale & -- & depth-scale branch; kinematic fallback & $\exp(\log s)$ converts VO units to metres; drift here leaves the shape right and the length wrong \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Path-integration gains and cell sizes of the spatial layers (values from the released implementation; the height channels are nominal because the deployed filter freezes the vertical channel).}
+    \label{tab:gains}
+    \footnotesize
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        Axis & Gain & Cell size & Toroidal period \\
+        \midrule
+        Grid $x,y$ & $\gamma_x=\gamma_y=1$ cell/m & 1 m & 36 m \\
+        Grid $z$ & $\gamma_z=36/(2\pi)\approx5.73$ cells/m & $\approx0.17$ m & $\approx6.3$ m \\
+        HD azimuth & $\gamma_\psi=36/(2\pi)\approx5.73$ bins/rad & $10^{\circ}$ & $360^{\circ}$ \\
+        HD height & $\gamma_h=36/(2\pi)\approx5.73$ layers/m & $\approx0.17$ m & $\approx6.3$ m \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \caption{The functional chain: the four operations a navigator performs, the module that implements each, the state or record field that carries it, and the form a failure takes at that stage.}
+    \label{tab:chain}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm}@{}}
+        \toprule
+        Operation & Module & Carried by & Failure at this stage \\
+        \midrule
+        Recognise the place & visual template, head-direction state & pooled similarity $s$ to the recalled node, heading $\theta$ & a true revisit below $\tau$ leaves no candidate, and the miss is silent \\
+        Recall a route through it & experience map & node index $j$ and its sequential edges & the candidate arrives as a single frame without the local transition, or the map is too sparse to hold one \\
+        Check the recall & gate & one record, among others $s$, inlier share, heading difference, frame gap, budget, verdict & reject(geom) or reject(timing), with every scalar retained \\
+        Revise & EKF re-anchoring and pose-graph solve & the pulled-back tail and the loop edge it is pulled to & the correction can cost more than it removes, and the loop line as a whole adds 0.85~m on Town07 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Deployed loop-closure gate set used for every reported number; distinct from the node-level reference thresholds in Supplementary Section~S.6.}
+    \label{tab:deployed_gates}
+    \footnotesize
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        Role & Symbol & Value \\
+        \midrule
+        Embedding similarity gate & $\tau$ & 0.94 \\
+        Minimum arc separation & $\mathrm{arc}_{\min}$ & 50~m \\
+        Persistence streak & --- & 15 frames ($\pm10$) \\
+        Orientation gate & $|\Delta\psi|$ & $60^{\circ}$ \\
+        Minimum frame separation & $t-j^{*}$ & 300 frames \\
+        Map-distance gate & $\lVert\mathbf{c}\rVert$ & disabled ($10^{9}$~m) \\
+        Correction budget per sequence & $\sum_i\lVert\mathbf{c}_i\rVert$ & 35~m \\
+        Pull-back step size & $\beta$ & 1.0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection*{S.13 Deferred Experimental Tables and Figures}
+
+\begin{table}[!htbp]
+    \centering
+    \setlength{\tabcolsep}{4pt}
+    \footnotesize
+    \caption{Single-module and coupled-pair ablation of the bio-inspired spatial networks (Sim(3)-aligned ATE, RMSE, m; single run). The disabled network is replaced by its dead-reckoning readout; the loop line (fine-tuned embeddings, $\tau=0.94$, A-fix, with the position pull-back enabled on KITTI~07) remains active. The grid-cell and head-direction rows form one coupled encoder and are not separately attributable.}
+    \label{tab:ablation_bio}
+    \begin{tabular}{@{}l ccccc@{}}
+        \toprule
+        Configuration & Town05 & Town03 & Town07 & Town10HD & KITTI~07 \\
+        \midrule
+        Full system               & \textbf{18.07} & \textbf{15.31} & \textbf{28.75} & \textbf{14.44} & \textbf{13.94} \\
+        w/o grid cells            & 41.14 & 22.77 & 39.65 & 18.60 & 13.94 \\
+        w/o head-direction cells  & 41.14 & 22.54 & 39.49 & 18.60 & 13.94 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \setlength{\tabcolsep}{3pt}
+    \footnotesize
+    \caption{Per-module runtime measured with the MATLAB profiler (KITTI~07, 250-frame subset, densest map). Profiler overhead inflates absolute values; end-to-end wall-clock on this sequence is 25.6~ms/frame (39~FPS). The CLAHE row times the profiled reference build, and the shipped MATLAB path substitutes a fixed contrast stretch over the same tile grid, so re-running the bundle does not reproduce that row. The Python front-end figure in the text ($22.4$~ms/frame) covers a shorter pipeline, not a row of this table.}
+    \label{tab:runtime}
+    \begin{tabular}{lcc}
+        \toprule
+        Component                            & Mean (ms/frame) & Share          \\
+        \midrule
+        Image input + CLAHE enhancement      & 7.5             & 22\%           \\
+        Ventral template extraction \& matching & 6.9          & 20\%           \\
+        Dorsal scanline visual odometry (MATLAB ref.\ impl.)      & 1.5             & 4\%            \\
+        Visual-vestibular pathway fusion      & 0.06            & $<$0.2\%       \\
+        Grid cell update (3D CAN)            & 16.8            & 49\%           \\
+        HDC update                           & 0.9             & 3\%            \\
+        Experience map update + pose readout & 0.8             & 2\%            \\
+        \midrule
+        \textbf{Total (profiled)}            & \textbf{34.4}   & \textbf{100\%} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \setlength{\tabcolsep}{3.2pt}
+    \footnotesize
+    \caption{Candidate pairs from the gate sweep on KITTI~07, ordered by embedding similarity and read against the geometric residual to ground truth. The two admissible pairs close within 4.5~m; the two that a lower threshold would admit close to 74~m and 117~m, so a 10~m geometric check separates them without touching the score.}
+    \label{tab:loop_edges}
+    \begin{threeparttable}
+        \begin{tabular}{@{}lccc@{}}
+            \toprule
+            Pair & Embedding similarity & Residual to GT (m) & Reading \\
+            \midrule
+            $1065\rightarrow7$   & 0.975 & 0.98   & true revisit, main run \\
+            $1048\rightarrow2$   & 0.941 & 4.45   & genuine near-revisit \\
+            $1101\rightarrow148$ & 0.935 & 73.80  & not the same place \\
+            $954\rightarrow189$  & 0.932 & 116.63 & not the same place \\
+            \bottomrule
+        \end{tabular}
+        \begin{tablenotes}
+            \scriptsize
+            \item Similarity is the embedding score of the pair, residual the distance between the two estimated positions after both are mapped to ground truth. The other two KITTI~07 records in Table~\ref{tab:audit}, $1043\rightarrow7$ (accepted at $\tau=0.90$) and $1094\rightarrow149$ (rejected), are left out.
+        \end{tablenotes}
+    \end{threeparttable}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \setlength{\tabcolsep}{2.5pt}
+    \footnotesize
+    \caption{Comparison with published baselines on the KITTI odometry benchmark. Panel (a): each system's own reported value on the official benchmark protocol, a mean over the odometry sequences, not re-run on our frames. Panel (b): measured here on sequence~07 under two protocols. RTE: relative trajectory error (\% of traversed distance); ATE: 7-DoF Sim(3)-aligned RMSE on sequence~07 (m). The two panels are not comparable, since (a) quotes each system on other sequences under its own protocol while (b) measures 07 here; the dashes in (a) are values those reports do not give.}
+    \label{tab:external}
+    \begin{threeparttable}
+        \begin{tabular}{@{}l l c c@{}}
+            \toprule
+            \multicolumn{4}{@{}p{0.96\textwidth}@{}}{\emph{(a) published systems, official KITTI odometry protocol, as reported}}\\
+            Method & Sensors (scale source) & RTE (\%) raw / aligned & ATE (m) \\
+            \midrule
+            SOFT2~\cite{cvisic2023soft2}      & stereo (baseline)      & --- / 0.53  & --- \\
+            SOFT-SLAM~\cite{Cvisic2017}       & stereo (baseline)      & --- / 0.65  & --- \\
+            VINS-Fusion~\cite{VinsFusion2018} & stereo (baseline)      & --- / 1.09  & --- \\
+            ORB-SLAM2~\cite{MurArtal2017}     & stereo (baseline)      & --- / 1.15  & --- \\
+            MonoDepth2~\cite{Godard2021}      & monocular (metric) & --- / 12.59 & --- \\
+            \midrule
+            \multicolumn{4}{@{}p{0.96\textwidth}@{}}{\emph{(b) this work, sequence 07 only, re-scored here}}\\
+            Method & Sensors (scale source) & RTE (\%) raw / aligned & ATE (m) \\
+            \midrule
+            BILM (EKF core) & mono+IMU (none)     & 40.4 / 38.0 & 17.35 \\
+            BILM (full)     & mono+IMU (in-sample) & 32.3 / 32.4 & \textbf{13.94} \\
+            \bottomrule
+        \end{tabular}
+        \begin{tablenotes}
+            \scriptsize
+            \item Panel (a) is context, not a controlled comparison: those values are the submissions reported by each system on the KITTI odometry benchmark, and none was run on our data, so no row of (a) shares a sequence, a sensor set or an evaluation window with (b).
+            \item SOFT2 is the current top entry on the official KITTI odometry leaderboard; its 0.53\% submission uses recalibrated camera parameters.
+            \item BILM RTE on sequence~07 is given under two protocols, raw (unaligned) and after 7-DoF Sim(3) alignment; the published entries are scored under the official benchmark protocol, which is an aligned caliber, so their raw entry does not apply. ATE: Sim(3)-aligned RMSE. Panel (a) is scale-consistent by construction (stereo baseline or metric depth), whereas BILM is mono+IMU without an external scale reference, which is why the two panels are set side by side rather than ranked.
+            \item The same-sensor, same-sequence comparisons are the true-VIO pairing of Section~\ref{sec:performance} (17.44~m on 07) and the 120~s mono-inertial re-collection of Section~\ref{sec:mono_inertial}.
+        \end{tablenotes}
+    \end{threeparttable}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/performance_summary.pdf}
+    \caption{Performance summary across the five tuned scenarios.
+        (a) RMSE comparison for BILM (full system), EKF, and VO (Sim(3) caliber).
+        (b) Improvement vs.\ EKF (bubble size indicates trajectory length).
+        (c) Improvement vs.\ monocular VO.}
+    \label{fig:performance_summary}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/patch_agreement.pdf}
+    \caption{Where a loop candidate's similarity comes from. (a)~Cosine of the row-mean patch token against patch row, row~0 at the top of the frame and row~27 at the bottom; shading marks the sky/roofline and road bands. (b)~The full $28\times37$ patch cosine map for one true and one false edge on a shared colour scale, with the share of patch pairs above a cosine of 0.9 given in each title.}
+    \label{fig:patch}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/KITTI_07_input_output_visualization.pdf}
+    \caption{Input-output visualisation for the KITTI~07 highway sequence (692~m, 1101 frames).
+        (a) Representative RGB frames with the heading readout overlaid.
+        (b) Output loop-line trajectory against ground truth under the official 7-DoF alignment (RMSE 13.94~m, against 17.35~m for the EKF and 27.84~m for VO), matching the full-system entry in Table~\ref{tab:results}.
+        (c) IMU stream (10~Hz, resampled from 100~Hz): acceleration norm in m/s$^2$ (solid; dashed reference at 9.81) and gyro $z$ in rad/s.
+        (d) Experience map the run builds: 949 nodes, the revisit links the place recogniser proposes drawn dashed, and the single link the gate accepts starred.}
+    \label{fig:kitti_input_output}
+\end{figure}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{fig/representative_performance.pdf}
+    \caption{Representative performance for Town05 (486~m, candidate-rich) and Town10HD (452~m, open layout). Top/bottom: Town05/Town10HD; left: per-method metrics (RMSE, drift, RPE, template/loop counts); right: position error. On Town10HD the EKF+scale entry shows that the 22.4\% gain is carried entirely by the scale branch (single inert loop link).}
+    \label{fig:representative_performance}
+\end{figure}
+
+\subsection*{S.14 Dataset Characteristics}
+
+\begin{table}[!htbp]
+    \centering
+    \setlength{\tabcolsep}{2.8pt} % slightly tighter column separation
+    \footnotesize
+    \caption{Dataset characteristics and evaluation scenarios. All CARLA scenarios were re-collected with the final EKF implementation at a commanded speed of 12~km/h and with background traffic (20 autopilot vehicles + 20 kinematically driven pedestrians); frames are logged at 20~Hz and include the stationary start-up window and slow turning segments, so the mean along-route speed is below the commanded value (6.5--8.9~km/h realised across the four towns); KITTI is a fixed public benchmark. The ``Loop links'' column counts the loop-closure edges admitted by the persistence and orientation gates. $^{\dagger}$KITTI~09 enters no threshold sweep and no training step, so its single link is the one piece of evidence in this table that no constant was fitted to.}
+    \label{tab:datasets}
+    \vspace{10pt}
+    \begin{tabular}{@{}llccl@{}}
+        \toprule
+        Dataset  & Environment & Length & Frames & Characteristics                    \\
+        \midrule
+        Town05   & Urban mixed & 486~m  & 5000   & Dense candidate field, 7 links admitted \\
+        Town03   & Urban alleys& 474~m  & 5000   & Narrow alleys, view change, 7 loop links \\
+        Town07   & Suburban loop& 618~m & 5000   & Low-texture loop, 7 loop links \\
+        Town10HD & Urban open  & 452~m  & 5000   & Open layout, one inert link \\
+        KITTI~07 & Highway     & 692~m  & 1101   & Real-world highway, 11 map links \\
+        KITTI~09$^{\dagger}$ & Urban loop & 1705~m & 1591 & Held-out second drive, 1 map link \\
+        \bottomrule
+    \end{tabular}
+\end{table}
