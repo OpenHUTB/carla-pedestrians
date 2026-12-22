@@ -12,7 +12,7 @@ Superscripts denote modality ($^{\text{vis}}$, $^{\text{imu}}$, fused $^f$) or c
 \begin{figure*}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{fig/2_framework.pdf}
-    \caption{BILM drawn as the four stages it executes. Vestibular: inner-ear canal yaw rate $r^{\mathrm{imu}}$ and gravity-compensated otolith integrals act through brainstem vestibular nuclei and supply the high-frequency band vision lacks. Visual cortex: a MonocularTown frame becomes the $12\times16$ map, and HART splits it into dorsal ($V1\!\Rightarrow\!MT\!\Rightarrow\!MST$, upper arc) and ventral ($V1\!\Rightarrow\!V2\!\Rightarrow\!V4\!\Rightarrow\!IT$, lower arc) streams, so recognition and ego-motion do not share one descriptor. Temporal processing: the streams enter fixed gates ($i_0=0.55$, $f_0=0.60$, $o_0=0.92$) and fuse with the inertial band ($H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$, crossover $\omega_c=10$~rad/s) into the $36\times36$ head-direction ring and $36^3$ grid-cell cube. Location and mapping: decoded poses form the trajectory and experience nodes, joined by sequential links (blue) and closed by drift-relaxed loop edges (red). Every number is a released constant.}
+    \caption{BILM drawn as the four stages it executes. Vestibular: inner-ear canal yaw rate $\omega_z^{\mathrm{imu}}$ and otolith specific force $a^{\mathrm{imu}}$, integrated after gravity compensation, act through brainstem vestibular nuclei and supply the high-frequency band vision lacks. Visual cortex: a MonocularTown frame becomes the $12\times16$ map, and HART splits it into dorsal ($V1\!\Rightarrow\!MT\!\Rightarrow\!MST$, upper arc) and ventral ($V1\!\Rightarrow\!V2\!\Rightarrow\!V4\!\Rightarrow\!IT$, lower arc) streams, so recognition and ego-motion do not share one descriptor. Temporal processing: the streams enter fixed gates ($i_0=0.55$, $f_0=0.60$, $o_0=0.92$) and fuse with the inertial band ($H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$, crossover $\omega_c=10$~rad/s) into the $36\times36$ head-direction ring and $36^3$ grid-cell cube. Location and mapping: decoded poses form the trajectory and experience nodes, joined by sequential links (blue) and closed by drift-relaxed loop edges (red). Every number is a released constant.}
     \label{fig:system_overview}
 \end{figure*}
 
@@ -52,9 +52,9 @@ For ego-motion, the dorsal stream extracts $N$ ORB keypoints per frame; mutual-n
 \subsection{Vestibular System}
 \label{sec:vestibular}
 
-The vestibular front-end reads inertial measurements as canal (angular velocity) and otolith (linear acceleration) cues. The horizontal canal carries nearly all yaw signal and is faithful above 1--2~Hz; the otoliths sense specific force, and without a gravity-vector state the accelerometer serves as a high-frequency speed channel. The gyroscope enters through its $z$-axis channel after one bias from the static start-up window (first 200 samples) is subtracted:
+The vestibular front-end reads inertial measurements as canal (angular velocity, yaw-axis rate $\omega_z^{\mathrm{imu}}=\mathbf{e}_z^\top\boldsymbol{\omega}_t$) and otolith (linear acceleration, measured as specific force $a^{\mathrm{imu}}=\lVert\mathbf{a}_t\rVert$) cues. The horizontal canal carries nearly all yaw signal and is faithful above 1--2~Hz; the otoliths sense specific force, and without a gravity-vector state the accelerometer serves as a high-frequency speed channel. The gyroscope enters through its $z$-axis channel after the static-start bias $\mathbf{b}_g$ (first 200 samples) is subtracted, yielding the bias-corrected yaw rate $r_t$ used below:
 \begin{equation}
-    r_t \approx \mathbf{e}_z^\top\boldsymbol{\omega}_t^g,\quad \mathbf{e}_z=(0,0,1)^\top.
+    r_t \approx \mathbf{e}_z^\top(\boldsymbol{\omega}_t-\mathbf{b}_g),\quad \mathbf{e}_z=(0,0,1)^\top.
 \end{equation}
 Roll and pitch are integrated in propagation and then reset to zero by the ungated level update (row~U of Table~\ref{tab:gates}) after every visual correction, so the planar-pose label is literal. Along-track and vertical speed cues are
 \begin{equation}

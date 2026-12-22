@@ -129,7 +129,7 @@ Results are saved to `neuro/data/`:
 
 **Title**: BILM: Brain-Inspired Location and Mapping with Visual–Vestibular Pathway Fusion and Hippocampal–Entorhinal Spatial Representations
 
-**Status**: Under review (Knowledge-Based Systems)
+**Status**: Submitted to Knowledge-Based Systems (December 2026)
 
 **Paper code**: `neuro/kbs/` — manuscript sources, evaluation and reproduction scripts, figure sources, and the table-by-table reproduction guide in `neuro/kbs/REPRODUCE.md`.
 

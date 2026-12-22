@@ -177,6 +177,20 @@ P.~Yin, J.~Jiao, S.~Zhao, L.~Xu, G.~Huang, H.~Choset, S.~Scherer, J.~Han,
 \newblock \href {https://doi.org/10.1109/tro.2025.3550771}
   {\path{doi:10.1109/tro.2025.3550771}}.
 
+\bibitem{li2025multimodal}
+Z.~Li, T.~Shang, P.~Xu, Z.~Deng, Place recognition meet multiple modalities: A
+  comprehensive review, current challenges and future development, Artificial
+  Intelligence Review 58~(11) (2025) 363.
+\newblock \href {https://doi.org/10.1007/s10462-025-11367-8}
+  {\path{doi:10.1007/s10462-025-11367-8}}.
+
+\bibitem{schubert2024vpr}
+S.~Schubert, P.~Neubert, S.~Garg, M.~Milford, T.~Fischer, Visual place
+  recognition: A tutorial, IEEE Robotics \& Automation Magazine 31~(3) (2024)
+  139--153.
+\newblock \href {https://doi.org/10.1109/mra.2023.3310859}
+  {\path{doi:10.1109/mra.2023.3310859}}.
+
 \bibitem{lu2026selavpr}
 F.~Lu, T.~Jin, X.~Lan, L.~Zhang, Y.~Liu, Y.~Wang, C.~Yuan, {SelaVPR++}: Towards
   seamless adaptation of foundation models for efficient place recognition,
@@ -185,12 +199,12 @@ F.~Lu, T.~Jin, X.~Lan, L.~Zhang, Y.~Liu, Y.~Wang, C.~Yuan, {SelaVPR++}: Towards
 \newblock \href {https://doi.org/10.1109/tpami.2025.3629287}
   {\path{doi:10.1109/tpami.2025.3629287}}.
 
-\bibitem{li2025multimodal}
-Z.~Li, T.~Shang, P.~Xu, Z.~Deng, Place recognition meet multiple modalities: A
-  comprehensive review, current challenges and future development, Artificial
-  Intelligence Review 58~(11) (2025) 363.
-\newblock \href {https://doi.org/10.1007/s10462-025-11367-8}
-  {\path{doi:10.1007/s10462-025-11367-8}}.
+\bibitem{anyloc2024}
+N.~Keetha, A.~Mishra, J.~Karhade, K.~Jatavallabhula, S.~Scherer, M.~Krishna,
+  S.~Garg, Anyloc : Towards universal visual place recognition, IEEE Robotics
+  and Automation Letters 9~(2) (2024) 1286--1293.
+\newblock \href {https://doi.org/10.1109/lra.2023.3343602}
+  {\path{doi:10.1109/lra.2023.3343602}}.
 
 \bibitem{wu2026pevpr}
 Q.~Wu, L.~Li, H.~Zhu, P.~Yao, X.~Wu, Y.~Cui, W.~Zhu, Y.~Wu, Parameter-efficient
@@ -199,14 +213,6 @@ Q.~Wu, L.~Li, H.~Zhu, P.~Yao, X.~Wu, Y.~Cui, W.~Zhu, Y.~Wu, Parameter-efficient
 \newblock \href {https://doi.org/10.1016/j.knosys.2025.115021}
   {\path{doi:10.1016/j.knosys.2025.115021}}.
 
-\bibitem{shen2025structvpr}
-Y.~Shen, S.~Zhou, J.~Fu, R.~Wang, S.~Chen, N.~Zheng, {StructVPR++}: Distill
-  structural and semantic knowledge with weighting samples for visual place
-  recognition, IEEE Transactions on Pattern Analysis and Machine Intelligence
-  47~(8) (2025) 6338--6351.
-\newblock \href {https://doi.org/10.1109/TPAMI.2025.3556859}
-  {\path{doi:10.1109/TPAMI.2025.3556859}}.
-
 \bibitem{wang2026hlvpr}
 L.~Wang, C.~Lan, B.~Wu, Z.~Wei, T.~Gao, H.~Yu, High-level adaptive feature
   enhancement and attention mask-guided aggregation for visual place
@@ -214,19 +220,13 @@ L.~Wang, C.~Lan, B.~Wu, Z.~Wei, T.~Gao, H.~Yu, High-level adaptive feature
 \newblock \href {https://doi.org/10.1016/j.knosys.2026.115285}
   {\path{doi:10.1016/j.knosys.2026.115285}}.
 
-\bibitem{anyloc2024}
-N.~Keetha, A.~Mishra, J.~Karhade, K.~Jatavallabhula, S.~Scherer, M.~Krishna,
-  S.~Garg, Anyloc : Towards universal visual place recognition, IEEE Robotics
-  and Automation Letters 9~(2) (2024) 1286--1293.
-\newblock \href {https://doi.org/10.1109/lra.2023.3343602}
-  {\path{doi:10.1109/lra.2023.3343602}}.
-
-\bibitem{schubert2024vpr}
-S.~Schubert, P.~Neubert, S.~Garg, M.~Milford, T.~Fischer, Visual place
-  recognition: A tutorial, IEEE Robotics \& Automation Magazine 31~(3) (2024)
-  139--153.
-\newblock \href {https://doi.org/10.1109/mra.2023.3310859}
-  {\path{doi:10.1109/mra.2023.3310859}}.
+\bibitem{shen2025structvpr}
+Y.~Shen, S.~Zhou, J.~Fu, R.~Wang, S.~Chen, N.~Zheng, {StructVPR++}: Distill
+  structural and semantic knowledge with weighting samples for visual place
+  recognition, IEEE Transactions on Pattern Analysis and Machine Intelligence
+  47~(8) (2025) 6338--6351.
+\newblock \href {https://doi.org/10.1109/TPAMI.2025.3556859}
+  {\path{doi:10.1109/TPAMI.2025.3556859}}.
 
 \bibitem{huang2024dinomix}
 G.~Huang, Y.~Zhou, X.~Hu, C.~Zhang, L.~Zhao, W.~Gan, Dino-mix enhancing visual
@@ -559,23 +559,6 @@ J.~Sturm, N.~Engelhard, F.~Endres, W.~Burgard, D.~Cremers, A benchmark for the
 \newblock \href {https://doi.org/10.1109/IROS.2012.6385773}
   {\path{doi:10.1109/IROS.2012.6385773}}.
 
-\bibitem{teed2021droid}
-Z.~Teed, J.~Deng, Droid-slam: Deep visual slam for monocular, stereo, and rgb-d
-  cameras, in: Advances in Neural Information Processing Systems (NeurIPS),
-  Vol.~34, 2021, pp. 16558--16569.
-
-\bibitem{wang2021tartanvo}
-W.~Wang, Y.~Hu, S.~Scherer, Tartanvo: A generalizable learning-based vo, in:
-  Conference on Robot Learning (CoRL), 2021, pp. 1761--1772.
-
-\bibitem{wang2017deepvo}
-S.~Wang, R.~Clark, H.~Wen, N.~Trigoni, Deepvo: Towards end-to-end visual
-  odometry with deep recurrent convolutional neural networks, in: 2017 IEEE
-  International Conference on Robotics and Automation (ICRA), IEEE, 2017, pp.
-  2043--2050.
-\newblock \href {https://doi.org/10.1109/ICRA.2017.7989236}
-  {\path{doi:10.1109/ICRA.2017.7989236}}.
-
 \bibitem{cvisic2023soft2}
 I.~Cvi{\v{s}}i{\'c}, I.~Markovi{\'c}, I.~Petrovi{\'c}, Soft2: Stereo visual
   odometry for road vehicles based on a point-to-epipolar-line metric, IEEE
@@ -604,5 +587,22 @@ C.~Godard, O.~Mac~Aodha, M.~Firman, G.~J. Brostow, Digging into self-supervised
   Conference on Computer Vision (ICCV), 2019, pp. 3828--3838.
 \newblock \href {https://doi.org/10.1109/ICCV.2019.00393}
   {\path{doi:10.1109/ICCV.2019.00393}}.
+
+\bibitem{teed2021droid}
+Z.~Teed, J.~Deng, Droid-slam: Deep visual slam for monocular, stereo, and rgb-d
+  cameras, in: Advances in Neural Information Processing Systems (NeurIPS),
+  Vol.~34, 2021, pp. 16558--16569.
+
+\bibitem{wang2021tartanvo}
+W.~Wang, Y.~Hu, S.~Scherer, Tartanvo: A generalizable learning-based vo, in:
+  Conference on Robot Learning (CoRL), 2021, pp. 1761--1772.
+
+\bibitem{wang2017deepvo}
+S.~Wang, R.~Clark, H.~Wen, N.~Trigoni, Deepvo: Towards end-to-end visual
+  odometry with deep recurrent convolutional neural networks, in: 2017 IEEE
+  International Conference on Robotics and Automation (ICRA), IEEE, 2017, pp.
+  2043--2050.
+\newblock \href {https://doi.org/10.1109/ICRA.2017.7989236}
+  {\path{doi:10.1109/ICRA.2017.7989236}}.
 
 \end{thebibliography}

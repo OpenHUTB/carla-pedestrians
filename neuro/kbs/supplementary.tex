@@ -285,7 +285,7 @@ VINS-Fusion VI, CARLA 10~Hz & 120--180~s & 274 & 457.30 & wrong from 125~s \\
 
 \subsection*{S.8 What the Drift Interface Can Bound}
 
-\textbf{Protocol.} The third query was first specified as an interval over a route segment assembled from frame gap, correction budget and covariance. The audit below tested that proposal against realised drift, and the query was redesigned on its result: it now returns a calibrated envelope with its coverage and the re-anchor rule, and no covariance interval. The main text exercises it only as the alarm of Section~4.5, and the reported runs store no covariance for the corrected map, only for the uncorrected core, so the measurement is made on the core. Between anchors the corrected map runs the same filter, so the core rate is the rate that applies to an unanchored interval, and a correction can only shorten that interval, not lengthen it. That is the demanding case for a covariance-based interval, because the core accumulates drift without an anchor. Each trajectory is aligned to ground truth once by SE(3) Umeyama over its full length, so the segment measure is the residual drift after global alignment and is not comparable to the terminal drift of Table~15. A segment is 500 frames, 25~s at 20~Hz. The realised drift of a segment is the norm of the difference between the estimated and the true displacement over that segment. Three intervals are tested, the covariance interval $3\sqrt{2}\,(\bar\sigma_i+\bar\sigma_j)$ with $\bar\sigma$ the logged per-axis uncertainty read as a variance and square-rooted, the calibrated envelope $\rho L$ with $\rho$ the 95th percentile of drift per metre on the six closed-loop repeats ($\rho=1.71$), and the widest envelope tested, $2L$. Coverage is the share of segments whose realised drift falls inside the interval.
+\textbf{Protocol.} The third query was first specified as an interval over a route segment assembled from frame gap, correction budget and covariance. The audit below tested that proposal against realised drift, and the query was redesigned on its result: it now returns a calibrated envelope with its coverage and the re-anchor rule, and no covariance interval. The main text exercises it only through the tolerance result quoted in Section~3.9, and the reported runs store no covariance for the corrected map, only for the uncorrected core, so the measurement is made on the core. Between anchors the corrected map runs the same filter, so the core rate is the rate that applies to an unanchored interval, and a correction can only shorten that interval, not lengthen it. That is the demanding case for a covariance-based interval, because the core accumulates drift without an anchor. Each trajectory is aligned to ground truth once by SE(3) Umeyama over its full length, so the segment measure is the residual drift after global alignment and is not comparable to the terminal drift of Table~8 of the main text. A segment is 500 frames, 25~s at 20~Hz. The realised drift of a segment is the norm of the difference between the estimated and the true displacement over that segment. Three intervals are tested, the covariance interval $3\sqrt{2}\,(\bar\sigma_i+\bar\sigma_j)$ with $\bar\sigma$ the logged per-axis uncertainty read as a variance and square-rooted, the calibrated envelope $\rho L$ with $\rho$ the 95th percentile of drift per metre on the six closed-loop repeats ($\rho=1.71$), and the widest envelope tested, $2L$. Coverage is the share of segments whose realised drift falls inside the interval.
 
 \textbf{Result.} Table~\ref{tab:driftbound} reports the counts. The covariance interval covers 4\% of the closed-loop segments, none of the control and none of the two KITTI segments, and 8\% of the Town05 segments, while the median segment error is nine times the interval half-width; the filter reports sub-metre confidence while its displacement over 25~s is wrong by tens of metres. The envelopes that do cover, whether calibrated at $\rho=1.71$ or left at $2L$, are wider than the distance travelled inside the segment, so they are conservative and weak for a decision module: they say only that the estimate cannot be trusted beyond the length of the route just driven. The widest of them, $2L$, still misses 2\% of segments, so even that row is an empirical envelope rather than an invariant one.
 
@@ -313,7 +313,7 @@ Widest, $2L$ & 98\% & 100\% & 98\% & 100\% \\
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
-\textbf{The alarm.} The same 184 segments give the tolerance sweep quoted in Section~4.5. With the alarm defined as $\rho L > \tau$, at $\tau = 100$~m it fires on 21 of the 184 segments, no segment that ends beyond the tolerance stays quiet, and the largest quiet error is 96.3~m; at $\tau = 75$~m it stays quiet on two segments that end 86.7 and 75.9~m off; at $\tau = 50$~m it fires on 97\% of segments. The tolerance was read off these same segments; at 100~m no run contributes a miss, an absence that thirteen runs bound only at $3/13 = 23\%$ by the rule of three, and resampling the runs rather than the segments puts the alarm rate between 4.9\% and 21.4\%. The sweep is regenerated by the released drift-bound audit and stored in its JSON output.
+\textbf{The alarm.} The same 184 segments give the tolerance sweep quoted in Section~3.9. With the alarm defined as $\rho L > \tau$, at $\tau = 100$~m it fires on 21 of the 184 segments, no segment that ends beyond the tolerance stays quiet, and the largest quiet error is 96.3~m; at $\tau = 75$~m it stays quiet on two segments that end 86.7 and 75.9~m off; at $\tau = 50$~m it fires on 97\% of segments. The tolerance was read off these same segments; at 100~m no run contributes a miss, an absence that thirteen runs bound only at $3/13 = 23\%$ by the rule of three, and resampling the runs rather than the segments puts the alarm rate between 4.9\% and 21.4\%. The sweep is regenerated by the released drift-bound audit and stored in its JSON output.
 
 \subsection*{S.9 Scope Conditions of the Planar Model}
 
@@ -323,7 +323,7 @@ This section carries the measurements behind the scope claim of Section~4: how f
 
 The distributions separate two cases that a maximum cannot. On Town07 the band is crossed on 1.3\% of frames and the 99th percentile is $5.05^\circ$, so its $15.5^\circ$ maximum is a spike lasting 0.55\,s; the 62 frames above the band span four stretches and 3.10\,s in total, they account for 14.3\% of the route's 21.66\,m of accumulated vertical path, and the 9.86\,m range of that route is built elsewhere by stretches that stay inside $5.2^\circ$. On Town03 the band is crossed on 11.3\% of frames, all of them inside one continuous stretch from 52.4 to 80.6\,s, with the pitch negative throughout and lying between $-5.0^\circ$ and $-10.02^\circ$; that stretch covers 49.45\,m of route and drops 7.15\,m, a grade of $8.2^\circ$, and it accumulates 7.18\,m of vertical path, which is 85.4\% of the sequence's 8.40\,m of that quantity. The 8.01\,m in Table~\ref{tab:terrain} is a different quantity and the two are not interchangeable: the range between the highest and the lowest point of a route counts only its endpoints, whereas the path sums every step, so a stretch can carry most of the path while accounting for less of the range. Town03 is therefore a sustained descent rather than a body rocking on level ground, and the 0.11$^\circ$ agreement between its p95 and p99 is what a plateau looks like rather than a tail. KITTI~07 keeps its maximum roll at $4.35^\circ$, 0.65° inside the band, and no frame of it crosses the boundary.
 
-None of this puts the planar model outside its specification, but it does say what the specification costs. Pitch and roll are carried in the state and pinned level by row~U of Table~3 of the main text, so a route that holds a $10^\circ$ attitude is one the model declines to represent rather than one it fails to estimate; the vertical translation channel is frozen in the same way, so the two freezes are not free. On $8.2^\circ$ of pitch the gravity component that a level attitude fails to cancel is $g\sin 8.2^\circ\approx1.4$\,m/s$^2$ of horizontal specific force, and a filter that ignored it across the 28.3\,s of that stretch would accumulate on the order of 40\,m/s of velocity error. What the reported run shows instead is a final error of 15.3\,m on that route, and that number is the measure of how much of the leak the per-frame VO observation absorbs: the leak is a constant bias rather than a growing drift, and the observation pays it down on every frame. The $5^\circ$ band is therefore a design width with demonstrated margin: at $8.2^\circ$ the bias adds about $0.07$\,m/s of velocity per frame, still an order of magnitude below the noise one update carries, and the run lands at 15.3\,m all the same. Town03 is the route where a genuine descent meets both, so the cost of the descent sits inside the error reported for that route, and the 8.40\,m of accumulated vertical path that the clamp refuses to track is the measured size of what is given up. What limits the consequence is what the filter does with the vertical channel: $z$ and $v_z$ are propagated and clamped rather than observed, so altitude is never estimated and no claim here concerns it, both calibers absorb a constant vertical offset through their translation term while only the rigid one is exposed to accumulated vertical drift, and the height axis of the head-direction layer is nominal for the same reason (Section~3.7). A route with sustained grade thus costs this framework its vertical estimate, which is one of the reasons the pose is called planar rather than three-dimensional: the freely estimated quantities are the planar position, the planar velocity, the heading and the scale, while altitude is propagated but never estimated.
+None of this puts the planar model outside its specification, but it does say what the specification costs. Pitch and roll are carried in the state and pinned level by row~U of Table~2 of the main text, so a route that holds a $10^\circ$ attitude is one the model declines to represent rather than one it fails to estimate; the vertical translation channel is frozen in the same way, so the two freezes are not free. On $8.2^\circ$ of pitch the gravity component that a level attitude fails to cancel is $g\sin 8.2^\circ\approx1.4$\,m/s$^2$ of horizontal specific force, and a filter that ignored it across the 28.3\,s of that stretch would accumulate on the order of 40\,m/s of velocity error. What the reported run shows instead is a final error of 15.3\,m on that route, and that number is the measure of how much of the leak the per-frame VO observation absorbs: the leak is a constant bias rather than a growing drift, and the observation pays it down on every frame. The $5^\circ$ band is therefore a design width with demonstrated margin: at $8.2^\circ$ the bias adds about $0.07$\,m/s of velocity per frame, still an order of magnitude below the noise one update carries, and the run lands at 15.3\,m all the same. Town03 is the route where a genuine descent meets both, so the cost of the descent sits inside the error reported for that route, and the 8.40\,m of accumulated vertical path that the clamp refuses to track is the measured size of what is given up. What limits the consequence is what the filter does with the vertical channel: $z$ and $v_z$ are propagated and clamped rather than observed, so altitude is never estimated and no claim here concerns it, both calibers absorb a constant vertical offset through their translation term while only the rigid one is exposed to accumulated vertical drift, and the height axis of the head-direction layer is nominal for the same reason (Section~3.7). A route with sustained grade thus costs this framework its vertical estimate, which is one of the reasons the pose is called planar rather than three-dimensional: the freely estimated quantities are the planar position, the planar velocity, the heading and the scale, while altitude is propagated but never estimated.
 
 \begin{table}[!htbp]
     \centering
@@ -347,7 +347,7 @@ None of this puts the planar model outside its specification, but it does say wh
 
 \textbf{What the same signals give without observation.} The cost of the frozen channel is measurable: a pure inertial copy integrates the same aligned IMU stream at 20\,Hz for the full 250\,s of each route, given only the first-frame attitude and the initial velocity from the reference, with no bias estimation and no gravity update. It stays within 1.0--1.6\,m at 10\,s and 4.7--7.6\,m at 30\,s on all four towns, which is the horizon over which 20\,Hz integration alone carries useful information, and then diverges: 696\,m on Town05, 1.29\,km on Town03 and 1.34\,km on Town10HD by the end of the sequence. Town07 separates from the rest by a factor of 74 to 142, and it is the route whose peak pitch is $15.5^\circ$: it sits inside the same short-horizon band as the others ($1.58$\,m at 10\,s, $4.68$\,m at 30\,s) and then leaves it, reaching 414\,m at 60\,s and 98.7\,km at 250\,s. Over that window the error grows 238-fold while elapsed time grows 4.17-fold, against 17-fold for a $t^2$ integral, and no single polynomial order fits the whole window: the growth is steepest between 60 and 120\,s and relaxes towards quadratic afterwards, because the leak is not a constant acceleration.
 
-Attitude error itself grows with time in this diagnostic copy, because nothing pins it, so the horizontal acceleration error $g\sin\delta\theta$ grows with it and position integrates one order above the quadratic a fixed tilt would give. The reported filter is the opposite case: its attitude is pinned level by row~U of Table~3 of the main text, so its leak is a constant bias of the size computed above rather than a growing one, and the visual observation pays it down frame by frame; the 98.7\,km and the 15.3\,m describe the same inertial stream under two filters that differ in whether attitude may drift and in whether an observation pays the resulting bias down, and on these routes the second difference decides the order of magnitude. This is why the frozen-gravity assumption is stated as a scope condition rather than as a modelling convenience, and why every reported run keeps an observation in the loop. The script that produces this diagnostic, and its output, are part of the released reproduction bundle.
+Attitude error itself grows with time in this diagnostic copy, because nothing pins it, so the horizontal acceleration error $g\sin\delta\theta$ grows with it and position integrates one order above the quadratic a fixed tilt would give. The reported filter is the opposite case: its attitude is pinned level by row~U of Table~2 of the main text, so its leak is a constant bias of the size computed above rather than a growing one, and the visual observation pays it down frame by frame; the 98.7\,km and the 15.3\,m describe the same inertial stream under two filters that differ in whether attitude may drift and in whether an observation pays the resulting bias down, and on these routes the second difference decides the order of magnitude. This is why the frozen-gravity assumption is stated as a scope condition rather than as a modelling convenience, and why every reported run keeps an observation in the loop. The script that produces this diagnostic, and its output, are part of the released reproduction bundle.
 
 \subsection*{S.10 Repeat-Run, Bound and Query-Trace Records}
 
@@ -421,6 +421,8 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
 
 \textbf{Covariance coordinates and units.} $\mathbf{Q}_c$ and $\mathbf{P}_0$ are diagonal in the coordinates $(p,v,\Theta,\log s)$, carrying units m$^2$/s, m$^2$/s$^3$, rad$^2$/s, 1/s and m$^2$, m$^2$\,s$^{-2}$, rad$^2$, 1 respectively.
 
+
+\clearpage
 
 \subsection*{S.12 Deferred Method Tables}
 
@@ -503,7 +505,7 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
 
 \subsection*{S.13 Deferred Experimental Tables and Figures}
 
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \setlength{\tabcolsep}{4pt}
     \footnotesize
@@ -520,7 +522,7 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \end{tabular}
 \end{table}
 
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \setlength{\tabcolsep}{3pt}
     \footnotesize
@@ -543,7 +545,7 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \end{tabular}
 \end{table}
 
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \setlength{\tabcolsep}{3.2pt}
     \footnotesize
@@ -567,7 +569,7 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \end{threeparttable}
 \end{table}
 
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \setlength{\tabcolsep}{2.5pt}
     \footnotesize
@@ -602,7 +604,7 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \end{threeparttable}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{fig/performance_summary.pdf}
     \caption{Performance summary across the five tuned scenarios.
@@ -612,14 +614,14 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \label{fig:performance_summary}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{fig/patch_agreement.pdf}
     \caption{Where a loop candidate's similarity comes from. (a)~Cosine of the row-mean patch token against patch row, row~0 at the top of the frame and row~27 at the bottom; shading marks the sky/roofline and road bands. (b)~The full $28\times37$ patch cosine map for one true and one false edge on a shared colour scale, with the share of patch pairs above a cosine of 0.9 given in each title.}
     \label{fig:patch}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{fig/KITTI_07_input_output_visualization.pdf}
     \caption{Input-output visualisation for the KITTI~07 highway sequence (692~m, 1101 frames).
@@ -630,16 +632,18 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \label{fig:kitti_input_output}
 \end{figure}
 
-\begin{figure}[!t]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{fig/representative_performance.pdf}
     \caption{Representative performance for Town05 (486~m, candidate-rich) and Town10HD (452~m, open layout). Top/bottom: Town05/Town10HD; left: per-method metrics (RMSE, drift, RPE, template/loop counts); right: position error. On Town10HD the EKF+scale entry shows that the 22.4\% gain is carried entirely by the scale branch (single inert loop link).}
     \label{fig:representative_performance}
 \end{figure}
 
+\clearpage
+
 \subsection*{S.14 Dataset Characteristics}
 
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \setlength{\tabcolsep}{2.8pt} % slightly tighter column separation
     \footnotesize

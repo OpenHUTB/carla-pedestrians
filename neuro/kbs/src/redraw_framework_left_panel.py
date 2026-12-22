@@ -96,21 +96,23 @@ T(122, 164, "Ventral: V1\u2192V2\u2192V4\u2192IT", fs=16.0, weight="bold", ha="c
 T(152, 140, "Vestibular System", fs=FSH, weight="bold", ha="center", va="top")
 
 # three semicircular canals (loops) in steel blue
-ax.add_patch(Ellipse((37, 102), 18, 38, angle=28, fill=False, lw=2.0, ec=DK))
-ax.add_patch(Ellipse((63, 102), 18, 38, angle=-28, fill=False, lw=2.0, ec=DK))
-ax.add_patch(Ellipse((50, 89), 38, 17, angle=0, fill=False, lw=2.0, ec=DK))
-T(100, 112, "Canals:", fs=FS)
-T(100, 91, r"yaw rate $r^{\mathrm{imu}}$", fs=FS)
+ax.add_patch(Ellipse((47, 102), 18, 38, angle=28, fill=False, lw=2.0, ec=DK))
+ax.add_patch(Ellipse((73, 102), 18, 38, angle=-28, fill=False, lw=2.0, ec=DK))
+ax.add_patch(Ellipse((60, 89), 38, 17, angle=0, fill=False, lw=2.0, ec=DK))
+# two aligned label/value rows use the full panel width instead of leaving the
+# lower-right quadrant blank.
+T(183, 103, "Canals:", fs=FS, ha="right")
+T(194, 103, r"yaw rate $\omega_z^{\mathrm{imu}}$", fs=FS)
 
 # otolith organ: a gel strip with otoconia and hair cells
-ax.add_patch(Rectangle((23, 54), 54, 16, fc=FILL, ec=DK, lw=1.4))
+ax.add_patch(Rectangle((33, 54), 54, 16, fc=FILL, ec=DK, lw=1.4))
 rs = np.random.default_rng(7)
-ax.scatter(26 + rs.random(18) * 48, 59 + rs.random(18) * 7, s=10, c=DK, linewidths=0)
+ax.scatter(36 + rs.random(18) * 48, 59 + rs.random(18) * 7, s=10, c=DK, linewidths=0)
 for i in range(8):
-    ax.plot([27 + i * 6.6, 27 + i * 6.6], [54, 46], lw=1.3, color=DK)
-T(100, 68, "Otoliths:", fs=FS)
-T(100, 47, r"specific force $v^{\mathrm{imu}}$", fs=FS)
-T(50, 30, "Inner ear", fs=15.0, ha="center", style="italic", color=DK)
+    ax.plot([37 + i * 6.6, 37 + i * 6.6], [54, 46], lw=1.3, color=DK)
+T(183, 61, "Otoliths:", fs=FS, ha="right")
+T(194, 61, r"specific force $a^{\mathrm{imu}}$", fs=FS)
+T(60, 30, "Inner ear", fs=15.0, ha="center", style="italic", color=DK)
 
 # vestibular nuclei in the brainstem (lower centre of the brain)
 ax.add_patch(Ellipse((233, 193), 18, 25, angle=-12, fc=VEST, ec=VEST,
