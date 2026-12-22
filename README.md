@@ -1,6 +1,6 @@
-# NeuroLocMap: Brain-Inspired 4-DoF Localization-Mapping
+# BILM: Brain-Inspired Location and Mapping with Visual–Vestibular Pathway Fusion and Hippocampal–Entorhinal Spatial Representations
 
-A brain-inspired 4-DoF localization-mapping system: hippocampal-entorhinal spatial representations, dual-stream visual processing, vestibular IMU fusion on a fixed-dimension 10-state EKF core, and a learned loop-closure line.
+BILM (Brain-Inspired Location and Mapping) couples dual-stream visual processing with vestibular IMU fusion on a fixed-dimension 10-state EKF core, hippocampal–entorhinal spatial representations, and a learned loop-closure line.
 
 ## 🎯 Key Features
 
@@ -51,7 +51,7 @@ neuro/
 We provide pre-processed datasets with aligned IMU-visual data:
 - **Format**: MATLAB `.mat` files with synchronized timestamps
 - **Structure**: RGB images, IMU measurements, ground truth trajectories
-- **Download**: [repro-assets-kbs branch](https://github.com/82540295/carla-pedestrians/tree/repro-assets-kbs) — 1,027 files, 235 MB, checksummed by `MANIFEST.sha256`
+- **Download**: the frames-free reproduction bundle is available from the corresponding author on reasonable request (it is not stored in this repository).
 
 ## 🚀 Quick Start
 
@@ -127,13 +127,15 @@ Results are saved to `neuro/data/`:
 
 ## 📝 Paper
 
-**Title**: NeuroLocMap: Brain-Inspired 4-DoF Localization-Mapping with Hippocampal--Entorhinal Spatial Representations
+**Title**: BILM: Brain-Inspired Location and Mapping with Visual–Vestibular Pathway Fusion and Hippocampal–Entorhinal Spatial Representations
 
-**Status**: Under review (Knowledge-Based Systems)
+**Status**: Submitted to Knowledge-Based Systems (December 2026)
+
+**Paper code**: `neuro/kbs/` — manuscript sources, evaluation and reproduction scripts, figure sources, and the table-by-table reproduction guide in `neuro/kbs/REPRODUCE.md`.
 
 **LaTeX Source**: `neuro/kbs/NeuroSLAM_KBS.tex`
 
-**PDF**: `neuro/kbs/NeuroSLAM_KBS.pdf`
+**Compiled PDF**: `neuro/kbs/NeuroSLAM_KBS.pdf` (generated from the LaTeX source).
 
 
 ## 🔧 Requirements

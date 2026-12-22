@@ -14,10 +14,10 @@
 % PDF document information, so the submitted file carries a title and authors
 % instead of an empty metadata block
 \pdfinfo{
-  /Title (Brain-Inspired 4-DoF Localisation-Mapping with Hippocampal-Entorhinal Spatial Representations)
+  /Title (BILM: Brain-Inspired Location and Mapping with Visual-Vestibular Pathway Fusion and Hippocampal-Entorhinal Spatial Representations)
   /Author (Haidong Wang; Rongbo Yang; Caixia Ning; Yang Gao; Xiangyu Liu)
-  /Subject (Knowledge-Based Systems - NeuroLocMap)
-  /Keywords (Brain-inspired localisation-mapping; Vestibular-visual fusion; Hippocampal-entorhinal spatial cells; Grid cells; Visual place recognition; Cognitive mapping; Auditable spatial knowledge)
+  /Subject (Knowledge-Based Systems - BILM)
+  /Keywords (Brain-inspired localisation and mapping; Visual--vestibular pathway fusion; Hippocampal--entorhinal spatial cells; Grid cells; Auditable spatial knowledge)
   /Creator (LaTeX with elsarticle)
 }
 % \usepackage{algorithmic}   % no algorithm environment in the body; switch to algorithm2e if the journal requires it
@@ -41,6 +41,7 @@
 \widowpenalty=10000
 \clubpenalty=10000
 \usepackage{graphicx}
+\usepackage{float}
 % graphics path (points to the local fig/ directory)
 \graphicspath{{fig/}}
 \usepackage{xcolor}
@@ -80,7 +81,7 @@
 
 \begin{frontmatter}
 
-\title{Brain-Inspired 4-DoF Localisation-Mapping with Hippocampal--Entorhinal Spatial Representations}
+\title{BILM: Brain-Inspired Location and Mapping with Visual--Vestibular Pathway Fusion and Hippocampal--Entorhinal Spatial Representations}
 
 % corresponding e-mail (HUTB domain, hutb.edu.cn)
 % co-author e-mails are entered in the submission system rather than the
@@ -104,11 +105,11 @@
 
 \begin{abstract}
     \sloppy
-    Monocular visual-inertial odometry recovers shape but not metric scale, and drift is removed only where the vehicle recognises mapped ground. NeuroLocMap keeps both operations auditable by holding the map, gate constants and decision records as explicit knowledge: a 4-DoF pose in a ten-state EKF whose tenth state holds the log-scale, vestibular--visual fusion mirroring the inner ear, and an explicit experience graph with grid-cell and head-direction readouts. The contribution is a functional chain: each stage maps to one navigator operation, every state carries a physical or cognitive meaning, every loop candidate clearing similarity leaves a fixed-field record behind three queries, and each ablation removes a module or a declared coupled pair, with interface effects noted. Two design decisions are priced by removal and sweep, and no planner benefit is claimed. Accuracy is comparable to the EKF and VO baselines, not to OpenVINS. The scale branch carries the metric gain on the CARLA towns, the loop line is worth $-0.64 \pm 0.58$~m over five Town10HD repeats, and on a closed-loop benchmark it cuts terminal drift from $765.84\,\pm\,24.57$~m to a median of 6.69~m (mean $15.23\,\pm\,23.11$~m), lower in all six pairs. On held-out KITTI~09 the untuned gate fires once, lowering shape error by 6.8\%. On a separate 120~s re-collection NeuroLocMap and EKF are comparable (53.76 vs.\ 53.91~m Sim(3)); OpenVINS is stronger (9.73~m) and reported as an upper bound. What this offers is a way to see which stage failed, not only how far the estimate drifted.
+    Monocular visual-inertial localisation recovers trajectory shape but not metric scale, and drift is removed only where the vehicle recognises mapped ground. This paper presents BILM (Brain-Inspired Location and Mapping), a framework that couples a visual pathway with a vestibular pathway and holds the result in hippocampal--entorhinal spatial representations. The visual pathway splits into a ventral stream for appearance and a dorsal stream for ego-motion, while the vestibular pathway supplies angular rate and specific force. Because the two pathways are reliable in complementary frequency bands, they are fused in the frequency domain, so slow visual motion and fast inertial transients are weighted without arbitration. Grid-cell and head-direction populations hold position and heading as activity, an experience map stores places as discrete nodes, and every loop candidate that clears similarity leaves a fixed-field record behind three queries. On a closed-loop benchmark the re-anchoring operator cuts terminal drift from 765.84~m to a median of 6.69~m in all six pairs, and on a held-out real sequence an untuned gate lowers shape error by 6.8\%. Because the state, gate constants and decision records remain inspectable, the framework shows which stage failed, not only how far the estimate drifted.
 \end{abstract}
 
 \begin{keyword}
-Brain-inspired localisation-mapping \sep Vestibular-visual fusion \sep Hippocampal--entorhinal spatial cells \sep Grid cells \sep Visual place recognition \sep Cognitive mapping \sep Auditable spatial knowledge
+Brain-inspired localisation and mapping \sep Visual--vestibular pathway fusion \sep Hippocampal--entorhinal spatial cells \sep Grid cells \sep Auditable spatial knowledge
 \end{keyword}
 
 \end{frontmatter}
@@ -117,15 +118,15 @@ Brain-inspired localisation-mapping \sep Vestibular-visual fusion \sep Hippocamp
 \section{Introduction}
 \label{sec:intro}
 
-Localisation and mapping in three-dimensional environments underpins autonomous driving, mobile robotics and intelligent transportation systems~\cite{cadena2016past}. Practical systems combine cameras, inertial measurement units and, where available, satellite positioning to obtain a pose estimate, and the estimate itself is almost always produced by an optimiser or a filter~\cite{saputra2018visual}. That choice has two costs. The map is an artefact of the solver, so the quantities that produced it, feature tracks and marginal covariances, carry no spatial meaning that a human or a planner can read. Where visual features enter the state, the per-update cost grows with their number, the customary obstacle to deployment on embedded hardware.
+Localisation and mapping in three-dimensional environments underpins autonomous driving, mobile robotics and intelligent transportation systems~\cite{activeslam2023}. Practical systems combine cameras, inertial measurement units and, where available, satellite positioning to obtain a pose estimate, and the estimate itself is almost always produced by an optimiser or a filter~\cite{subtslam2024}. That choice has two costs. The map is an artefact of the solver, so the quantities that produced it, feature tracks and marginal covariances, carry no spatial meaning that a human or a planner can read. Where visual features enter the state, the per-update cost grows with their number, the customary obstacle to deployment on embedded hardware.
 
-Biological navigation pays neither cost. Bats localise in three dimensions by combining visual and vestibular signals with spatially selective cells of the hippocampal formation~\cite{jeffery2013navigating,hafting2005microstructure,taube1990head,finkelstein2016three,solstad2008representation}. The circuits involved, grid cells, head-direction cells and place cells, hold position and orientation in a representation that is at once metric, low-dimensional and readable as a map. The appeal of this architecture for robotics is therefore not metaphorical: it suggests a state whose dimension is fixed by the encoding rather than by scene complexity.
+Biological navigation pays neither cost. Bats localise in three dimensions by combining visual and vestibular signals with spatially selective cells of the hippocampal formation~\cite{hafting2005microstructure,taube1990head,finkelstein2016three,solstad2008representation,lachance2025grid}, and recent reviews describe how visual and vestibular cues are integrated in cortex for self-motion perception~\cite{keshavarzi2023cortical,liu2025visualvest}. The circuits involved, grid cells, head-direction cells and place cells, hold position and orientation in a representation that is at once metric, low-dimensional and readable as a map. The appeal of this architecture for robotics is therefore not metaphorical: it suggests a state whose dimension is fixed by the encoding rather than by scene complexity.
 
-Transferring the principle to a working system runs into difficulties that compound. Most existing bio-inspired frameworks are planar, whereas road and indoor deployment requires a three-dimensional representation together with heading. Their visual front-ends rest on intensity templates whose discrimination degrades under illumination and viewpoint change, so place recognition fails exactly where it is most needed. Fusion, where it exists at all, is either ad hoc or borrowed from tightly coupled optimisation, which reintroduces the feature-dependent cost the biological architecture was meant to avoid.
+Transferring the principle to a working system runs into difficulties that compound. Most existing bio-inspired frameworks are planar, whereas road and indoor deployment requires a three-dimensional representation together with heading~\cite{milford2004ratslam,milford2010persistent,Yu2019,shen2024orbneuro,lu2025hybridneuro,bai2024review}. Many visual front-ends rest on intensity templates whose discrimination degrades under illumination and viewpoint change, so place recognition fails exactly where it is most needed~\cite{milford2010persistent,steckel2013batslam,Yu2019}. Fusion, where it exists at all, is either ad hoc or borrowed from tightly coupled optimisation~\cite{VinsFusion2018,zhu2024lvif}, which reintroduces the feature-dependent cost the biological architecture was meant to avoid. Recent brain-inspired navigation models have begun to close these gaps~\cite{zou2023hierarchical,yuan2024hippocampus,simkuns2025grid,coppolino2023explainable}, yet most of them remain planar and leave metric scale to a separate estimator.
 
-This paper presents NeuroLocMap, a brain-inspired localisation-mapping framework formulated in the 4-DoF pose $(x,y,z,\psi)$. A dual-stream visual front-end separates appearance from motion (ventral for scene recognition, dorsal for motion extraction), a vestibular front-end processes inertial data, and a frequency-domain fusion core combines the two by instantiating complementary filtering as a fixed-dimension (10-state) EKF. Position is encoded by three-dimensional grid cells, heading by multilayered head-direction cells, and place by a multilayer experience map that is an episodic memory for recognition and drift correction. The restriction to four degrees of freedom is deliberate. On road and indoor surfaces the orientation is dominated by yaw, while pitch and roll stay within $5^\circ$ on three of the five routes evaluated here and exceed it on two, the extremes being measured in Supplementary Table~S4, so a 4-DoF pose captures the motion that matters at a fraction of the state dimension of a full pose graph~\cite{milford2004ratslam,milford2010persistent}. The name is not the NeuroSLAM of Yu et al., the three-dimensional grid-cell model that Section~\ref{sec:related} treats as the closest predecessor and whose place recognition is learned; what separates the two is taken up there.
+This paper presents Brain-Inspired Location and Mapping (BILM), a localisation-mapping framework formulated in the pose $(x,y,z,\psi)$. Its visual pathway separates appearance from ego-motion into a ventral stream for scene recognition and a dorsal stream for motion extraction; its vestibular pathway processes inertial data; and a frequency-domain fusion core combines the two pathways by instantiating complementary filtering as a fixed-dimension ten-state EKF. Position is encoded by three-dimensional grid cells, heading by multilayered head-direction cells, and place by a multilayer experience map that serves as an episodic memory for recognition and drift correction. The pose is restricted to planar motion because on road and indoor surfaces the orientation is dominated by yaw, while pitch and roll stay within $5^\circ$ on three of the five routes evaluated here and exceed it on two, so the reduced pose captures the motion that matters at a fraction of the state dimension of a full pose graph~\cite{milford2004ratslam,milford2010persistent}. The name is unrelated to the NeuroSLAM of Yu et al.~\cite{Yu2019}; what separates the two is taken up in the next section.
 
-The contributions follow from that coupling and are structural rather than competitive. One 4-DoF pipeline carries dual-stream visual processing, vestibular modelling and hippocampal--entorhinal spatial representations on a single ten-state EKF, so the per-update cost stays independent of feature count, and an explicit template-creation operator replaces the five fixed templates of RatSLAM, letting the map grow from 67 to 929 templates as the route becomes less repetitive. Each module maps to one operation a navigator performs---perception separates appearance from motion, memory holds the graph of places, recall proposes a candidate, revision pulls the estimate back---and that correspondence is auditable rather than asserted: every state can be printed and set against the map, every loop candidate that clears similarity leaves a record with fixed fields, and each ablation isolates a module or a declared coupled pair. The evidence follows the same order. On the towns the scale branch carries the metric gain; the loop line is worth $-0.64 \pm 0.58$~m over five Town10HD repeats and is unresolved elsewhere; on the closed-loop benchmark terminal drift falls from a mean $765.84 \pm 24.57$~m to $15.23 \pm 23.11$~m (median 6.69~m) in all six pairs; on held-out KITTI~09 the untuned gate fires on the one genuine revisit and cuts shape-only error by 6.8\%; and on a separate 120~s re-collection a tightly coupled reference is stronger (9.73~m against 53.76~m), reported as an upper bound rather than a baseline to be beaten. Because the map, the gate constants and the observation models are held rather than learned, the knowledge stays inspectable: the experience graph stores local metric poses and increments, the grid-cell and head-direction populations are a distributed code whose readout is a weighted mean, and the learned parts---the embedding index and the scale head---are confined to proposing candidates and to writing one scalar into the tenth state, with their failure signatures reported in Section~\ref{sec:failure_analysis} and Supplementary Section~S.1.
+The contributions are structural rather than competitive. One planar pipeline carries dual-stream visual processing, vestibular modelling and hippocampal--entorhinal representations on a single ten-state EKF, so per-update cost stays independent of feature count, while an explicit template-creation rule replaces RatSLAM's five fixed templates and lets the map grow from 67 to 929 templates as the route becomes less repetitive. Each module maps to one operation a navigator performs---perceive, hold, retrieve, revise---and the correspondence is auditable: every state can be printed, every loop candidate that clears similarity leaves a fixed-field record, and each ablation isolates a module or a declared coupled pair. The scale branch carries the metric gain on simulated towns, the loop line lowers terminal drift on the closed-loop benchmark in all six pairs, and an untuned gate cuts shape error on a held-out real sequence. Because the map, gate constants and observation models are held rather than learned, the learned parts---the embedding index and scale head---are confined to proposing candidates and writing one scalar into the tenth state.
 
 %% ==================== RELATED WORK ====================
 \input{sec_related_work.tex}
@@ -138,14 +139,14 @@ The contributions follow from that coupling and are structural rather than compe
 %% ==================== EXPERIMENT ====================
 \input{experiment_section.tex}
 
-%% Supplementary Material is submitted as a separate file (supplementary_KBS.pdf);
-%% in-text references "Supplementary Section S.x" point to it.
+%% Supplementary Material is typeset once, after the reference list (see the end of this file);
+%% in-text references "Supplementary Section S.x" point to it. supplementary_KBS.tex builds the same content as a standalone PDF.
 
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented NeuroLocMap, a 4-DoF framework whose claim is structural: perception separates appearance from motion, memory holds an explicit graph, recall proposes a candidate, revision pulls the estimate back. On the four CARLA towns the full system reads 18.07, 15.31, 28.75 and 14.44~m against 44.44, 23.36, 40.64 and 18.61~m for the filter core; closed-loop re-anchoring cuts terminal drift from $765.84 \pm 24.57$~m to $15.23 \pm 23.11$~m (median 6.69~m) in all six pairs; on held-out KITTI~09 the untuned gate still finds the one genuine revisit and lowers shape-only error by 6.8\%. The limits carry the same precision: the loop line trails a public true-VIO core by 25.2\% (21.83 against 17.44~m), a tightly coupled mono-inertial reference reads 9.73~m against our 53.76~m and is reported as an upper bound, and the scale head does not transfer to real imagery. A 6-DoF state, paired real and simulated data, and a neuromorphic implementation of the attractor dynamics remain open.
+We presented BILM, a brain-inspired localisation and mapping framework whose claim is structural: the visual pathway separates appearance from motion, the vestibular pathway supplies the high-frequency band, the two are fused in the frequency domain, memory holds an explicit graph of places, and every loop decision leaves an auditable record. Across simulated towns, a closed-loop benchmark and public real sequences, frequency-domain fusion corrects the scale error that dominates monocular odometry, and re-anchoring at verified revisits bounds the drift that the filter alone cannot observe. The limits are stated with equal care: the scale head does not transfer to real imagery, loop closure cannot rescue a core whose drift is already large, and a tightly coupled mono-inertial reference remains more accurate on a short real route. A full six-degree-of-freedom state, paired real and simulated data, and a neuromorphic implementation of the attractor dynamics remain open.
 
 \section*{Acknowledgements}
 
@@ -155,7 +156,7 @@ This work was partially supported by the Key Project of Xiangjiang Laboratory (N
 
 \section*{Code availability}
 
-The NeuroLocMap code and repeat scripts are available in the \href{https://github.com/OpenHUTB/carla-pedestrians}{public repository}; the submitted state is tagged \texttt{kbs-submission-20261211}. Trained weights and the frames-free reproduction bundle ship with the repository on the \href{https://github.com/82540295/carla-pedestrians/tree/repro-assets-kbs/neuro/kbs/repro_assets}{\texttt{repro-assets-kbs} branch}; the original CARLA frame trees are available from the corresponding author on reasonable request.
+The BILM code, repeat scripts and a table-by-table reproduction guide are available in the \texttt{neuro/kbs} directory of the \href{https://github.com/OpenHUTB/carla-pedestrians}{OpenHUTB/carla-pedestrians} repository on its default branch; the repository README describes the directory layout.
 
 \section*{Declaration of competing interest}
 
@@ -167,16 +168,27 @@ The authors declare that they have no known competing financial interests or per
 
 \section*{Data availability}
 
-Code is in the \href{https://github.com/OpenHUTB/carla-pedestrians}{public repository} under tag \texttt{kbs-submission-20261211}, and the table-by-table reproduction guide is \href{https://github.com/OpenHUTB/carla-pedestrians/blob/kbs-submission-20261211/neuro/kbs/REPRODUCE.md}{released alongside it}. The frames-free reproduction bundle (six sequences, the KITTI baseline records, the trained heads, about 235\,MB) is published on the \href{https://github.com/82540295/carla-pedestrians/tree/repro-assets-kbs/neuro/kbs/repro_assets}{\texttt{repro-assets-kbs} branch} of the same codebase, with a manifest that verifies every shipped file. The \href{https://www.cvlibs.net/datasets/kitti/}{KITTI odometry benchmark} is publicly available. The original CARLA frame trees (about 1.4\,GB) are available from the corresponding author on reasonable request; Supplementary Section~S.4 gives the release procedure.
+The \href{https://www.cvlibs.net/datasets/kitti/}{KITTI odometry benchmark} is publicly available. The processed, frames-free reproduction bundle is published on the \texttt{repro-assets-kbs} branch of the \href{https://github.com/OpenHUTB/carla-pedestrians}{OpenHUTB/carla-pedestrians} repository (about 235\,MB, with a per-file manifest). The original CARLA frame trees and the SynPerData ground truth are available from the corresponding author on reasonable request.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the writing process}
 
-During preparation, the authors used a large language model assistant for language editing and for checking numbers against tables and bibliography completeness. It generated no scientific content, results, figures, or citations. The authors reviewed and edited the content and take full responsibility.
+During preparation, the authors used a large language model assistant for language editing and for checking numbers against tables and bibliography completeness, and a generative image tool to draft the brain illustration in Fig.~1; the authors revised the illustration and integrated it into the figure. No scientific claims, results, or citations were generated. The authors reviewed and edited the content and take full responsibility.
 
 %% Bibliography
 \setlength{\bibsep}{4pt plus 0.3ex}
 \bibliographystyle{elsarticle-num}
 \bibliography{NeuroSLAM_KBS_all}
+
+%% ==================== SUPPLEMENTARY MATERIAL (after the references) ====================
+\clearpage
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theHtable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{S\arabic{figure}}
+\phantomsection
+\input{supplementary.tex}
 
 \end{document}
 
