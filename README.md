@@ -135,7 +135,7 @@ Results are saved to `neuro/data/`:
 
 **LaTeX Source**: `neuro/kbs/NeuroSLAM_KBS.tex`
 
-**Compiled PDF**: `neuro/kbs/NeuroSLAM_KBS.pdf` (generated from the LaTeX source).
+**Compiled PDF**: generated locally from the LaTeX source (`NeuroSLAM_KBS.pdf` is not tracked in Git).
 
 
 ## 🔧 Requirements
