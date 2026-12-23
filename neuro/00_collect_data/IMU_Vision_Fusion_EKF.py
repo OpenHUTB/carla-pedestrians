@@ -322,6 +322,29 @@ def wait_vehicle_deploy(vehicle, target_loc, timeout=2.0, settle=0.15):
     time.sleep(settle)
 
 
+def configure_agent_speed(agent):
+    """按 AGENT_MAX_SPEED 设置 BehaviorAgent 巡航速度。
+
+    BehaviorAgent 的 set_target_speed 参数单位是 km/h，且 run_step 每帧会用
+    min(behavior.max_speed, speed_limit - speed_lim_dist) 覆盖目标速度，
+    所以必须同时修改 _behavior.max_speed 与 speed_lim_dist，否则限速无效。
+    """
+    agent.follow_speed_limits(False)
+    try:
+        agent._behavior.max_speed = float(AGENT_MAX_SPEED)
+        agent._behavior.speed_lim_dist = 0
+    except Exception:
+        pass
+    try:
+        agent.set_target_speed(AGENT_MAX_SPEED)
+    except AttributeError:
+        try:
+            agent.set_max_speed(AGENT_MAX_SPEED)
+        except AttributeError:
+            pass
+    return agent
+
+
 def make_fresh_agent(vehicle, world):
     """创建全新 BehaviorAgent(不设目的地)。
 
@@ -331,14 +354,8 @@ def make_fresh_agent(vehicle, world):
     所有瞬移点统一先换新 agent 再 set_destination。
     """
     agent = BehaviorAgent(vehicle, behavior=AGENT_BEHAVIOR)
-    agent.follow_speed_limits(False)
-    try:
-        agent.set_max_speed(AGENT_MAX_SPEED / 3.6)
-    except AttributeError:
-        try:
-            agent.set_target_speed(AGENT_MAX_SPEED / 3.6)
-        except AttributeError:
-            agent._max_speed = AGENT_MAX_SPEED / 3.6
+    configure_agent_speed(agent)
+
     try:
         if hasattr(agent, '_vehicle_controller') and agent._vehicle_controller is not None:
             agent._vehicle_controller._args_lateral_dict['K_P'] = 0.3
@@ -963,15 +980,7 @@ def _spawn_agent_for_vehicle(world, bp_lib, vehicle, spawn_points):
     避免 init 路径与主循环内重置路径两处参数漂移。
     """
     agent = BehaviorAgent(vehicle, behavior=AGENT_BEHAVIOR)
-    agent.follow_speed_limits(False)
-    try:
-        agent.set_max_speed(AGENT_MAX_SPEED / 3.6)
-    except AttributeError:
-        try:
-            agent.set_target_speed(AGENT_MAX_SPEED / 3.6)
-        except AttributeError:
-            agent._max_speed = AGENT_MAX_SPEED / 3.6
-            print(f"使用备用方式设置速度: {AGENT_MAX_SPEED} km/h")
+    configure_agent_speed(agent)
 
     # 降低横向 PID 增益防转向过猛；纵向降低 I 项防积分饱和
     # 自适应安全距离：按道路宽度动态调整，窄路降低避免误触发避险刹车
@@ -1202,16 +1211,7 @@ def init_carla_environment(host=DEFAULT_CARLA_HOST, port=DEFAULT_CARLA_PORT):
         print(f"[ERROR] 智能体初始化失败: {e}")
         vehicle.destroy()
         raise RuntimeError(f"智能体初始化失败: {e}") from e
-    agent.follow_speed_limits(False)
-
-    try:
-        agent.set_max_speed(AGENT_MAX_SPEED / 3.6)
-    except AttributeError:
-        try:
-            agent.set_target_speed(AGENT_MAX_SPEED / 3.6)
-        except AttributeError:
-            agent._max_speed = AGENT_MAX_SPEED / 3.6
-            print(f"使用备用方式设置速度: {AGENT_MAX_SPEED} km/h")
+    configure_agent_speed(agent)
 
     # 增强避障参数：自适应安全距离（窄路降低避免误触发避险刹车）
     road_width = estimate_road_width(vehicle, world)
