@@ -9,15 +9,15 @@
 
 ## 1. 运行前准备
 
-默认路径已按当前电脑配置：
+默认按仓库相对位置查找（以下均相对于仓库根目录 `carla-pedestrians/`）：
 
-- 模拟器：`D:\openhutb\hutb_simulator\hutb\CarlaUE4.exe`
-- 模拟器 Python API：`D:\openhutb\hutb_simulator\pyapi312`
-- 采集脚本：`D:\openhutb\carla-pedestrians\neuro\00_collect_data\IMU_Vision_Fusion_EKF.py`
-- Python 3.12：`C:\Users\82540\AppData\Local\Programs\Python\Python312\python.exe`
+- 模拟器：`../hutb_simulator/hutb/CarlaUE4.exe`
+- 模拟器 Python API：`../hutb_simulator/pyapi312`
+- 采集脚本：`neuro/00_collect_data/IMU_Vision_Fusion_EKF.py`
+- Python 3.12：双击入口优先使用 PATH 中的 `py -3.12`；如果使用其它 `python` 启动，脚本也会自动切换到 3.12 解释器
 - CARLA 服务：`localhost:2000`
 
-脚本会自动查找 Python 3.12；如果当前用的不是 3.12，会自动切到 3.12 重新运行。一般不需要手动配置环境变量。
+一般不需要手动配置环境变量。如果目录位置不同，可用 `--sim-dir` / `--pyapi-dir` / `--python` 传入相对仓库根目录的路径，或设置 `HUTB_SIM_DIR` / `HUTB_PYAPI_DIR` / `HUTB_PYTHON`。
 
 ---
 
@@ -31,10 +31,9 @@
 
 ### 方式 B：命令行运行
 
-建议在仓库根目录执行：
+在仓库根目录（包含 `neuro/` 的目录）执行：
 
 ```powershell
-cd D:\openhutb\carla-pedestrians
 python neuro/run_hutb_all_maps.py
 ```
 
@@ -126,7 +125,7 @@ python neuro/run_hutb_all_maps.py --traffic-vehicles 20 --pedestrians 10
 |---|---:|---|
 | `--maps` | `town` | `town`=全部 Town*；`all`=服务器全部地图；或逗号分隔地图名，如 `Town02,Town03` |
 | `--max-frames` | `5000` | 每张地图采集帧数；快速验证可用 `40` |
-| `--output-root` | `neuro/data_hutb` | 输出根目录，每张图写到 `<root>/<地图名>/` |
+| `--output-root` | `neuro/data_hutb` | 输出根目录（相对仓库根目录），每张图写到 `<root>/<地图名>/` |
 | `--retries` | `2` | 单张地图失败后最多重试次数；每次重试会重启模拟器并重新随机出生点 |
 | `--force` | 关闭 | 忽略已完成数据强制重采，旧目录移到 `_backups/` |
 | `--timeout` | `0` | 单张地图绝对超时秒数；`0` 表示不设绝对超时 |
@@ -140,9 +139,9 @@ python neuro/run_hutb_all_maps.py --traffic-vehicles 20 --pedestrians 10
 | `--reuse-simulator` | 关闭 | 不在每张图前重启模拟器；更快但当前 HUTB 连续切图容易异常，不推荐 |
 | `--traffic-vehicles` | `0` | 背景车辆数量 |
 | `--pedestrians` | `0` | 背景行人数量 |
-| `--sim-dir` | `D:\openhutb\hutb_simulator\hutb` | 模拟器目录（含 `CarlaUE4.exe`） |
-| `--pyapi-dir` | `<sim-dir>/../pyapi312` | CARLA Python API 目录 |
-| `--python` | 自动找 3.12 | 指定运行采集器的 Python 解释器 |
+| `--sim-dir` | `../hutb_simulator/hutb` | 模拟器目录（含 `CarlaUE4.exe`，相对仓库根目录） |
+| `--pyapi-dir` | `../hutb_simulator/pyapi312` | CARLA Python API 目录（相对仓库根目录） |
+| `--python` | 自动查找 3.12 | 指定 Python 解释器（建议传相对仓库根目录的路径） |
 | `--host` / `--port` | `localhost` / `2000` | CARLA 服务地址与端口 |
 | `--list-maps` | 关闭 | 只打印服务器返回的地图列表并退出 |
 

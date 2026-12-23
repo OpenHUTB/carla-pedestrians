@@ -34,9 +34,16 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
-DEFAULT_SIM_DIR = REPO_ROOT.parent / "hutb_simulator" / "hutb"
+DEFAULT_SIM_DIR = Path("..") / "hutb_simulator" / "hutb"
+DEFAULT_PYAPI_DIR = Path("..") / "hutb_simulator" / "pyapi312"
 COLLECTOR_REL = Path("00_collect_data") / "IMU_Vision_Fusion_EKF.py"
-DEFAULT_OUTPUT_ROOT = SCRIPT_DIR / "data_hutb"
+DEFAULT_OUTPUT_ROOT = Path("neuro") / "data_hutb"
+
+
+def resolve_repo_path(value):
+    """把相对路径按仓库根目录解析；绝对路径仅用于调用方显式传入时兼容。"""
+    p = Path(value).expanduser()
+    return p if p.is_absolute() else (REPO_ROOT / p).resolve()
 
 REQUIRED_DATASET_FILES = (
     "ground_truth.txt",
@@ -110,11 +117,21 @@ def choose_python(explicit=None):
     cur = Path(sys.executable).resolve()
     if sys.version_info[:2] == (3, 12):
         return cur
-    local_app = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Python"
-    for name in ("Python312", "Python313"):
-        cand = local_app / name / "python.exe"
-        if cand.exists():
-            return cand
+    # 通过 PATH 中的 py 启动器/命令查找 3.12，不写死任何本机绝对路径
+    py_launcher = shutil.which("py")
+    if py_launcher:
+        try:
+            out = subprocess.check_output(
+                [py_launcher, "-3.12", "-c", "import sys; print(sys.executable)"],
+                text=True, timeout=10).strip()
+            if out:
+                return Path(out).resolve()
+        except Exception:
+            pass
+    for name in ("python3.12", "python312"):
+        cand = shutil.which(name)
+        if cand:
+            return Path(cand).resolve()
     return cur
 
 
@@ -130,9 +147,9 @@ def build_parser():
     p.add_argument("--output-root", default=str(DEFAULT_OUTPUT_ROOT),
                    help="输出根目录，每张地图存到 <root>/<地图名>/")
     p.add_argument("--sim-dir", default=os.environ.get("HUTB_SIM_DIR", str(DEFAULT_SIM_DIR)),
-                   help="HUTB 模拟器目录（含 CarlaUE4.exe）")
-    p.add_argument("--pyapi-dir", default=os.environ.get("HUTB_PYAPI_DIR", ""),
-                   help="HUTB Python API 目录（默认 <sim-dir>/../pyapi312）")
+                   help="HUTB 模拟器目录（含 CarlaUE4.exe，默认相对仓库根目录）")
+    p.add_argument("--pyapi-dir", default=os.environ.get("HUTB_PYAPI_DIR", str(DEFAULT_PYAPI_DIR)),
+                   help="HUTB Python API 目录（默认相对仓库根目录的 ../hutb_simulator/pyapi312）")
     p.add_argument("--python", default="",
                    help="运行采集器的 Python 解释器（默认自动找 Python 3.12）")
     p.add_argument("--host", default="localhost", help="CARLA 服务地址")
@@ -182,7 +199,7 @@ def reexec_with_python(args):
     env = os.environ.copy()
     env["HUTB_RUNNER_REEXEC"] = "1"
     cmd = [str(target), "-u", str(Path(__file__).resolve())] + sys.argv[1:]
-    print(f"[INFO] 切换到 Python 3.12: {target}")
+    print("[INFO] 切换到 Python 3.12 解释器重新运行...")
     raise SystemExit(subprocess.call(cmd, env=env))
 
 
@@ -612,12 +629,12 @@ def main():
     if args.max_frames <= 0:
         parser.error("--max-frames 必须为正整数")
 
-    sim_dir = Path(args.sim_dir).expanduser().resolve()
+    sim_dir = resolve_repo_path(args.sim_dir)
     if not (sim_dir / "CarlaUE4.exe").exists():
         alt = sim_dir / "hutb"
         if (alt / "CarlaUE4.exe").exists():
             sim_dir = alt
-    pyapi_dir = Path(args.pyapi_dir).expanduser().resolve() if args.pyapi_dir else (
+    pyapi_dir = resolve_repo_path(args.pyapi_dir) if args.pyapi_dir else (
         sim_dir.parent / f"pyapi{sys.version_info.major}{sys.version_info.minor}")
     if not pyapi_dir.exists():
         for cand in (sim_dir.parent / "pyapi312", sim_dir.parent / "pyapi"):
@@ -625,7 +642,7 @@ def main():
                 pyapi_dir = cand
                 break
 
-    output_root = Path(args.output_root).expanduser().resolve()
+    output_root = resolve_repo_path(args.output_root)
     collector = SCRIPT_DIR / COLLECTOR_REL
     if not collector.exists():
         raise FileNotFoundError(f"未找到采集脚本: {collector}")
@@ -634,12 +651,17 @@ def main():
     logs_dir.mkdir(parents=True, exist_ok=True)
 
     sim = Simulator(args, sim_dir, pyapi_dir)
+    try:
+        sim_rel = os.path.relpath(sim_dir, REPO_ROOT)
+        out_rel = os.path.relpath(output_root, REPO_ROOT)
+    except ValueError:
+        sim_rel, out_rel = str(sim_dir), str(output_root)
     summary = {
         "started_at": now_str(),
-        "sim_dir": str(sim_dir),
-        "output_root": str(output_root),
+        "sim_dir": sim_rel,
+        "output_root": out_rel,
         "max_frames": args.max_frames,
-        "python": sys.executable,
+        "python": f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
         "maps": [],
     }
     failed = 0
