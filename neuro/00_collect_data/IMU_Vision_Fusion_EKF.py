@@ -780,6 +780,37 @@ def _get_available_vehicle_blueprint(bp_lib):
     return fallback
 
 
+def settle_vehicle_on_ground(vehicle, timeout=5.0, stable_ticks=4, dt=0.1):
+    """等待刚生成的车辆落稳到地面（HUTB 部分地图如 Town15 的出生点悬空约 4m）。
+
+    在异步模式下轮询位置：若连续若干次 z 几乎不变且垂直速度≈0，认为已落地。
+    落稳后再创建 BehaviorAgent/规划目的地，避免一开始的采样帧全在自由落体。
+    返回 (是否落稳, 高度下降量)。
+    """
+    t0 = time.time()
+    z_first = None
+    last_z = None
+    stable = 0
+    while time.time() - t0 < timeout:
+        try:
+            loc = vehicle.get_location()
+            vz = vehicle.get_velocity().z
+        except Exception:
+            return False, 0.0
+        if z_first is None:
+            z_first = loc.z
+        if last_z is not None and abs(loc.z - last_z) < 0.002 and abs(vz) < 0.05:
+            stable += 1
+            if stable >= stable_ticks:
+                dropped = (z_first - loc.z) if z_first is not None else 0.0
+                return True, dropped
+        else:
+            stable = 0
+        last_z = loc.z
+        time.sleep(dt)
+    return False, ((z_first - last_z) if (z_first is not None and last_z is not None) else 0.0)
+
+
 def safe_spawn_vehicle(world, bp_lib, max_attempts=10):
     """安全生成车辆"""
     spawn_points = world.get_map().get_spawn_points()
@@ -1073,7 +1104,8 @@ def load_map_with_retry(client, host, port, map_name, max_retries=3):
                 new_client.set_timeout(10.0)
                 world = new_client.get_world()
                 actual_name = world.get_map().name
-                if map_name in actual_name:
+                actual_base = actual_name.rstrip('/').split('/')[-1]
+                if actual_base == map_name or actual_name == map_name:
                     print(f"地图加载完成: {actual_name}")
                     return new_client, world
                 else:
@@ -1118,7 +1150,8 @@ def init_carla_environment(host=DEFAULT_CARLA_HOST, port=DEFAULT_CARLA_PORT):
 
     # 4) 加载目标地图（如果当前地图不是目标地图）
     current_map = world.get_map().name
-    if TARGET_MAP in current_map:
+    current_base = current_map.rstrip('/').split('/')[-1]
+    if current_base == TARGET_MAP:
         print(f"当前地图已是 {current_map}，跳过地图加载")
     else:
         print(f"当前地图 {current_map}，需要切换到 {TARGET_MAP}")
@@ -1153,6 +1186,14 @@ def init_carla_environment(host=DEFAULT_CARLA_HOST, port=DEFAULT_CARLA_PORT):
         vehicle.apply_physics_control(physics_control)
     except Exception as e:
         print(f"配置车辆物理参数警告: {e}")
+
+    # 7b) 等车辆落稳（Town15 出生点悬空约 4m；落稳后再规划路线/开采集）
+    try:
+        settled, dropped = settle_vehicle_on_ground(vehicle)
+        if dropped > 0.3:
+            print(f"[SETTLE] 车辆落地: 下降 {dropped:.2f}m (settled={settled})")
+    except Exception as e:
+        print(f"[WARN] 等待车辆落地失败(忽略): {e}")
 
     # 8) 初始化智能体
     try:
@@ -3520,6 +3561,11 @@ if __name__ == "__main__":
     _parser.add_argument('--fresh', action='store_true',
                          help='全新采集（监督器首轮透传）。注: 本采集器无断点续采, '
                               '每次启动都从第0帧重采, 旧目录在 step 11 备份后清空重跑')
+    _parser.add_argument('--max-frames', type=int, default=None,
+                         help='覆盖采集帧数上限（默认 5000；仅用于批量监督器/快速验证）')
+    _parser.add_argument('--output-dir', type=str, default=None,
+                         help='覆盖输出目录（默认 neuro/data/{map}Data_IMU_Fusion；'
+                              '批量监督器用于输出到独立目录，避免动论文旧数据）')
     _parser.add_argument('--traffic-vehicles', type=int, default=0,
                          help='背景车辆数 (0 = 空城, 与旧数据同口径)')
     _parser.add_argument('--pedestrians', type=int, default=0,
@@ -3550,5 +3596,11 @@ if __name__ == "__main__":
                                   f'{TARGET_MAP}Turnaround_IMU_Fusion')
     else:
         OUTPUT_DIR = os.path.join(current_dir, '..', 'data', f'{TARGET_MAP}Data_IMU_Fusion')
+    if _args.output_dir:
+        OUTPUT_DIR = os.path.abspath(_args.output_dir)
+    if _args.max_frames is not None:
+        if _args.max_frames <= 0:
+            _parser.error('--max-frames 必须为正整数')
+        MAX_SAVE_IMG = _args.max_frames
 
     main(headless=_args.headless, host=_args.host, port=_args.port)
