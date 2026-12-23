@@ -1571,8 +1571,9 @@ class EKF_VIO:
         self._scale_rejected = 0
         self._scale_obs_hist = []    # [调试] s_obs 原始分布(EKF_DEBUG_SCALE)
         self._scale_dr_vel_hist = [] # [调试] 观测时 DR 速度幅值
-        self._kin_win = deque(maxlen=200)   # 运动学速度比样本（转弯帧，尺度观测用）
-        self._scale_kin_count = 0           # 运动学尺度观测节奏计数（每 5 帧取窗中值一次）
+        self._kin_win = deque(maxlen=200)   # 尺度样本（早期IMU前向速度比 / 转弯窗口运动学比）
+        self._kin_raw_win = deque(maxlen=30)  # 转弯窗口原始 (a_lat, w, v_vo_rec)，聚合去噪
+        self._scale_kin_count = 0           # 尺度观测节奏计数（每 5 帧取窗中值一次）
         # 免零偏航向基准: 转弯时按 dψ/dt=a_lat/v 累积, 直道冻结
         self._heading_base = float(init_pose[5])
 
@@ -1601,7 +1602,9 @@ class EKF_VIO:
                       f"(s={math.exp(self._depth_init_log):.3f})")
         self._accel_bias = np.zeros(3)
         self._bias_samples = 0
-        self._bias_max_samples = 200
+        # 只在车辆起步前的静止帧估计零偏；运动中的悬架/控制振动会被误判为“静止”，
+        # 若继续吸收会污染加速度零偏并让 IMU 速度积分衰减，因此限制为前 10 帧。
+        self._bias_max_samples = 10
         self._last_accel_raw = None   # 最近一次 IMU 原始加速度（转弯航向观测用）
         self._last_gyro_raw = None    # 最近一次 IMU 原始角速度（转弯航向观测用）
 
@@ -2008,20 +2011,38 @@ class EKF_VIO:
                 else:
                     self._depth_scale_rejected += 1
 
-        # === 尺度观测（独立分支：转弯运动学速度 / VO 记录速度，H 仅含尺度行） ===
-        # s_obs = median(v_kin / v_VO)，v_kin = |a_lat|/|ω|（原始 IMU 读数，
-        # 无积分、无尺度依赖、无零偏累积）。只在转弯帧可观测（直道 ω→0 病态）：
-        # 样本入窗，每 5 帧取窗中值更新，直道段尺度冻结。
-        # (#100 形态: 等权中值 + 无步限钳位; 速度形状/加权截尾分支已回退,
-        #  它们把尺度水平压低, 导致 EKF 融合大幅退化)
+        # === 尺度观测（独立分支：早期起步 IMU 前向速度比 + 转弯窗口运动学，H 仅含尺度行） ===
+        # 1) 起步直道段(前 8 秒): 车辆从静止加速到巡航，原始 IMU 前向速度积分误差小，
+        #    s_obs = v_imu_fwd / v_VO_rec，可在第一次转弯前就锁定尺度，避免直道段整体缩尺。
+        #    只使用早期窗口，避免长时间积分漂移污染尺度。
+        # 2) 转弯段: 单帧 |a_lat|/|w| 对传感器噪声极敏感(小 w 放大)，改为 30 帧窗口
+        #    sum(a_lat)/sum(w) 聚合后再除以窗口平均 VO 速度，剔除小转角噪声窗口。
         if not depth_used:
-            if (self._last_accel_raw is not None and self._last_gyro_raw is not None
-                    and v_vo_rec > 0.3):
+            k_scale = frame_idx if frame_idx is not None else self._update_call_count
+            if self._last_accel_raw is not None and self._last_gyro_raw is not None:
                 a_lat_k = float((self._last_accel_raw - self._accel_bias)[1])
                 w_k = float((self._last_gyro_raw - self._gyro_bias)[2])
-                if abs(w_k) > 0.10 and abs(a_lat_k) > 0.3:
-                    self._kin_win.append(
-                        abs(a_lat_k) / (abs(w_k) * v_vo_rec))
+                # 早期 IMU 前向速度尺度样本
+                if 35 <= k_scale <= 160 and v_vo_rec > 0.3:
+                    cy, sy = math.cos(self.x[8]), math.sin(self.x[8])
+                    v_imu_fwd = float(self._raw_vel[0] * cy + self._raw_vel[1] * sy)
+                    if v_imu_fwd > 1.0:
+                        s_imu = v_imu_fwd / v_vo_rec
+                        if 0.3 < s_imu < 10.0:
+                            self._kin_win.append(s_imu)
+                # 转弯窗口运动学样本
+                if v_vo_rec > 0.1:
+                    self._kin_raw_win.append((a_lat_k, w_k, v_vo_rec))
+                if len(self._kin_raw_win) == 30:
+                    sa = sum(x[0] for x in self._kin_raw_win)
+                    sw = sum(x[1] for x in self._kin_raw_win)
+                    vv = sum(x[2] for x in self._kin_raw_win) / 30.0
+                    if (abs(sw) >= 3.0 and vv > 0.3
+                            and self._scale_kin_count % 5 == 0):
+                        v_kin = abs(sa / sw)
+                        s_turn = v_kin / vv
+                        if 0.5 < s_turn < 12.0:
+                            self._kin_win.append(s_turn)
             self._scale_kin_count += 1
             if (self._scale_kin_count >= 5
                     and len(self._kin_win) >= 5):
